@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { ApiResponse } from '@models/ms-clasificator';
+import { ApiResponse, PageRequest, PagedResponse } from '@models/ms-clasificator';
 import { DatasetCategory, DatasetCategoryExtended } from '@models/ms-clasificator/DatasetCategory/DatasetCategory';
 
 const apiUrl = `${environment.url_backend_clasificator}/api/dataset-categories`;
@@ -13,9 +13,10 @@ const apiUrl = `${environment.url_backend_clasificator}/api/dataset-categories`;
 export class DatasetCategoryService {
   constructor(private http: HttpClient) {}
 
-  /** Obtener todas las categorías → List<DatasetCategoryResponseDTO> */
-  findAll(): Observable<ApiResponse<DatasetCategoryExtended[]>> {
-    return this.http.get<ApiResponse<DatasetCategoryExtended[]>>(`${apiUrl}`);
+  /** Obtener todas las categorías paginado → PagedResponse<DatasetCategoryResponseDTO> */
+  findAll(pageRequest: PageRequest = {}): Observable<ApiResponse<PagedResponse<DatasetCategoryExtended>>> {
+    const params = new HttpParams({ fromObject: { ...pageRequest } as Record<string, string> });
+    return this.http.get<ApiResponse<PagedResponse<DatasetCategoryExtended>>>(`${apiUrl}`, { params });
   }
 
   /** Obtener una categoría por ID → DatasetCategoryResponseDTO */

@@ -18,6 +18,7 @@ import { MedicalDiagnosticService } from '@app/services/ms-clasificator/medical-
 import { MedicalImageTypeService } from '@app/services/ms-clasificator/medical-image-type.service';
 
 import { DatasetExtended } from '@app/models/ms-clasificator/Dataset/Dataset';
+import { extractContent, extractPaginationMeta } from '@app/models/ms-clasificator/Pagination';
 import { DatasetCategory } from '@app/models/ms-clasificator/DatasetCategory/DatasetCategory';
 import { DaignosticCategoryDataset } from '@app/models/ms-clasificator/DiagnosticCategoryDataset/DiagnosticCategoryDataset';
 import { MedicalDiagnostic, MedicalDiagnosticExtended } from '@app/models/ms-clasificator/MedicalDiagnostic/MedicalDiagnostic';
@@ -65,8 +66,12 @@ export class DatasetListComponent implements OnInit {
   private toastTimer: any;
 
   // ─── DATA ────────────────────────────────────────────────────────────────────
-  datasets = signal<DatasetExtended[]>([]);
-  loading  = signal(true);
+  readonly PAGE_SIZE = 10;
+  datasets      = signal<DatasetExtended[]>([]);
+  currentPage   = signal(0);
+  totalPages    = signal(1);
+  totalElements = signal(0);
+  loading       = signal(true);
 
   // ─── PANEL INFERIOR ──────────────────────────────────────────────────────────
   panelOpen      = signal(false);
@@ -131,13 +136,21 @@ export class DatasetListComponent implements OnInit {
 
   ngOnInit(): void { this.loadDatasets(); }
 
+  onPageChange(apiPage: number): void {
+    this.loadDatasets(apiPage);
+  }
+
   // ─── CARGA TABLA ─────────────────────────────────────────────────────────────
 
-  loadDatasets(): void {
+  loadDatasets(page = this.currentPage()): void {
     this.loading.set(true);
-    this.datasetService.findAll().subscribe({
+    this.datasetService.findAll({ page, size: this.PAGE_SIZE }).subscribe({
       next: (res) => {
-        const flat = (res.data ?? []).map(d => ({
+        const meta = extractPaginationMeta(res.data);
+        this.totalPages.set(meta.totalPages);
+        this.totalElements.set(meta.totalElements);
+        this.currentPage.set(page);
+        const flat = extractContent(res.data).map(d => ({
           ...d,
           diagnosticCode: (d as any).medicalDiagnostic?.diagnosticCode ?? '—',
           diagnosticName: (d as any).medicalDiagnostic?.diagnosticName ?? '—',
@@ -266,12 +279,12 @@ export class DatasetListComponent implements OnInit {
     if (this.allDiagnostics().length === 0 || this.allImageTypes().length === 0) {
       this.loadingCatalogs.set(true);
       forkJoin([
-        this.medDiagService.findAll(),
-        this.imageTypeService.findAll(),
+        this.medDiagService.findAll({ size: 100 }),
+        this.imageTypeService.findAll({ size: 100 }),
       ]).subscribe({
         next: ([diags, imageTypesRes]) => {
-          this.allDiagnostics.set(diags ?? []);
-          this.allImageTypes.set(imageTypesRes.data ?? []);
+          this.allDiagnostics.set(extractContent(diags.data));
+          this.allImageTypes.set(extractContent(imageTypesRes.data));
           this.loadingCatalogs.set(false);
         },
         error: () => {

@@ -13,6 +13,7 @@ import { EntityDetailComponent, EntityDetailConfig, DetailSectionConfig } from '
 import { ConfirmDeleteComponent } from '@app/components/confirm-delete/confirm-delete.component';
 import { MedicalDiagnostic, MedicalDiagnosticExtended } from '@app/models/ms-clasificator/MedicalDiagnostic/MedicalDiagnostic';
 import { MedicalDiagnosticService } from '@app/services/ms-clasificator/medical-diagnostic.service';
+import { extractContent, extractPaginationMeta } from '@app/models/ms-clasificator/Pagination';
 
 interface Toast {
   message: string;
@@ -43,8 +44,12 @@ export class ListComponent implements OnInit {
   private toastTimer: any;
 
   // ─── TABLE STATE ─────────────────────────────────────────────────────────────
-  diagnostics = signal<MedicalDiagnosticExtended[]>([]);
-  loading     = signal(true);
+  readonly PAGE_SIZE = 10;
+  diagnostics   = signal<MedicalDiagnosticExtended[]>([]);
+  currentPage   = signal(0);
+  totalPages    = signal(1);
+  totalElements = signal(0);
+  loading       = signal(true);
 
   // ─── PANEL STATE ─────────────────────────────────────────────────────────────
   panelOpen           = signal(false);
@@ -85,11 +90,15 @@ export class ListComponent implements OnInit {
 
   // ─── CARGA DE TABLA ───────────────────────────────────────────────────────────
 
-  loadDiagnostics(): void {
+  loadDiagnostics(page = this.currentPage()): void {
     this.loading.set(true);
-    this.medicalDiagnosticService.findAll().subscribe({
+    this.medicalDiagnosticService.findAll({ page, size: this.PAGE_SIZE }).subscribe({
       next: (response) => {
-        this.diagnostics.set(response);
+        this.diagnostics.set(extractContent(response.data));
+        const meta = extractPaginationMeta(response.data);
+        this.totalPages.set(meta.totalPages);
+        this.totalElements.set(meta.totalElements);
+        this.currentPage.set(page);
         this.loading.set(false);
       },
       error: (error) => {
@@ -97,6 +106,10 @@ export class ListComponent implements OnInit {
         this.loading.set(false);
       },
     });
+  }
+
+  onPageChange(apiPage: number): void {
+    this.loadDiagnostics(apiPage);
   }
 
   // ─── ACCIONES DE TABLA ────────────────────────────────────────────────────────
@@ -118,9 +131,9 @@ export class ListComponent implements OnInit {
     this.panelOpen.set(true);
     this.isViewMode.set(false);
 
-    this.medicalDiagnosticService.findAll().subscribe({
-      next: (allDiagnostics) => {
-        this.buildFormConfig(1, null, allDiagnostics);
+    this.medicalDiagnosticService.findAll({ size: 100 }).subscribe({
+      next: (res) => {
+        this.buildFormConfig(1, null, extractContent(res.data));
         this.panelLoading.set(false);
         this.cdr.detectChanges();
       },
@@ -177,10 +190,10 @@ export class ListComponent implements OnInit {
         const diagnostic = response.data ?? null;
         if (!diagnostic) { this.closePanel(); return; }
 
-        this.medicalDiagnosticService.findAll().subscribe({
-          next: (allDiagnostics) => {
+        this.medicalDiagnosticService.findAll({ size: 100 }).subscribe({
+          next: (res) => {
             const modelForForm = { ...diagnostic, parentDiagnosticId: diagnostic.parentDiagnostic?.id ?? null };
-            this.buildFormConfig(2, modelForForm as any, allDiagnostics);
+            this.buildFormConfig(2, modelForForm as any, extractContent(res.data));
             this.panelLoading.set(false);
             this.cdr.detectChanges();
           },

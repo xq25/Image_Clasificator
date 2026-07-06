@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { ApiResponse } from '@models/ms-clasificator';
+import { ApiResponse, PageRequest, PagedResponse } from '@models/ms-clasificator';
 import { MedicalImageType, MedicalImageTypeExtended } from '@models/ms-clasificator/MedicalImageType/MedicalImageType';
 
 const apiUrl = `${environment.url_backend_clasificator}/api/medical-image-types`;
@@ -13,9 +13,10 @@ const apiUrl = `${environment.url_backend_clasificator}/api/medical-image-types`
 export class MedicalImageTypeService {
   constructor(private http: HttpClient) {}
 
-  /** Obtener todos los tipos de imagen médica → List<MedicalImageTypeSummaryDTO> */
-  findAll(): Observable<ApiResponse<MedicalImageType[]>> {
-    return this.http.get<ApiResponse<MedicalImageType[]>>(`${apiUrl}`);
+  /** Obtener todos los tipos de imagen médica paginado → PagedResponse<MedicalImageTypeSummaryDTO> */
+  findAll(pageRequest: PageRequest = {}): Observable<ApiResponse<PagedResponse<MedicalImageType>>> {
+    const params = new HttpParams({ fromObject: { ...pageRequest } as Record<string, string> });
+    return this.http.get<ApiResponse<PagedResponse<MedicalImageType>>>(`${apiUrl}`, { params });
   }
 
   /** Obtener un tipo de imagen médica por ID → MedicalImageTypeResponseDTO */

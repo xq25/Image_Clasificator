@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { ApiResponse } from '@models/ms-clasificator';
+import { ApiResponse, PageRequest, PagedResponse } from '@models/ms-clasificator';
 import { Dataset, DatasetExtended } from '@app/models/ms-clasificator/Dataset/Dataset';
 
 const apiUrl = `${environment.url_backend_clasificator}/api/datasets`;
@@ -13,9 +13,10 @@ const apiUrl = `${environment.url_backend_clasificator}/api/datasets`;
 export class DatasetService {
   constructor(private http: HttpClient) {}
 
-  /** Obtener todos los datasets → List<DatasetSummaryDTO> */
-  findAll(): Observable<ApiResponse<Dataset[]>> {
-    return this.http.get<ApiResponse<Dataset[]>>(`${apiUrl}`);
+  /** Obtener todos los datasets paginado → PagedResponse<DatasetResponseDTO> */
+  findAll(pageRequest: PageRequest = {}): Observable<ApiResponse<PagedResponse<Dataset>>> {
+    const params = new HttpParams({ fromObject: { ...pageRequest } as Record<string, string> });
+    return this.http.get<ApiResponse<PagedResponse<Dataset>>>(`${apiUrl}`, { params });
   }
 
   /** Obtener un dataset por ID → DatasetResponseDTO */

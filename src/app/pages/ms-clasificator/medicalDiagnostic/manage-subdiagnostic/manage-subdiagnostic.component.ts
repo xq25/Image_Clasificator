@@ -7,6 +7,7 @@ import { Observable } from 'rxjs';
 
 import { MedicalDiagnosticService } from '@app/services/ms-clasificator/medical-diagnostic.service';
 import { MedicalDiagnostic } from '@app/models/ms-clasificator';
+import { extractContent } from '@app/models/ms-clasificator/Pagination';
 import {
   EntityAssociationComponent,
   AssociationConfig,
@@ -75,8 +76,8 @@ export class ManageSubDiagnosticComponent implements OnInit {
 
   private loadAll(): void {
     this.loadingAll.set(true);
-    this.medicalDiagnosticService.findAll().subscribe({
-      next: (data) => { this.allDiagnostics.set(data); this.loadingAll.set(false); },
+    this.medicalDiagnosticService.findAll({ size: 100 }).subscribe({
+      next: (res) => { this.allDiagnostics.set(extractContent(res.data)); this.loadingAll.set(false); },
       error: () => this.loadingAll.set(false),
     });
   }

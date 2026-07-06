@@ -106,8 +106,12 @@
             [data]="records()"
             [columns]="columns"
             [actionButtons]="actionButtons"
-            [pageSize]="pageSize"
             searchKey="chiefComplaint"
+            [serverPagination]="true"
+            [serverCurrentPage]="currentPage() + 1"
+            [serverTotalPages]="totalPages()"
+            [serverTotal]="totalElements()"
+            (pageChange)="onPageChange($event)"
             (actionClicked)="handleAction($event)"
           />
         }

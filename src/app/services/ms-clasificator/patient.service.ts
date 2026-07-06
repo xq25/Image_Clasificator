@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { ApiResponse } from '@models/ms-clasificator';
+import { ApiResponse, PageRequest, PagedResponse } from '@models/ms-clasificator';
 import { Patient, PatientExtended } from '@app/models/ms-clasificator/Patient/Patient';
 
 const apiUrl = `${environment.url_backend_clasificator}/api/patients`;
@@ -13,9 +13,10 @@ const apiUrl = `${environment.url_backend_clasificator}/api/patients`;
 export class PatientService {
   constructor(private http: HttpClient) {}
 
-  /** Obtener todos los pacientes → List<PatientSummaryDTO> */
-  findAll(): Observable<Patient[]> {
-    return this.http.get<Patient[]>(`${apiUrl}`);
+  /** Obtener todos los pacientes paginado → PagedResponse<PatientSummaryDTO> */
+  findAll(pageRequest: PageRequest = {}): Observable<ApiResponse<PagedResponse<Patient>>> {
+    const params = new HttpParams({ fromObject: { ...pageRequest } as Record<string, string> });
+    return this.http.get<ApiResponse<PagedResponse<Patient>>>(`${apiUrl}`, { params });
   }
 
   /** Obtener un paciente por ID → PatientResponseDTO */

@@ -60,15 +60,27 @@ export class DynamicTableComponent {
    */
   searchKey = input<string>('');
 
+  // ── Server-side pagination inputs ──────────────────────────────
+  /** Activar modo paginación servidor (el componente padre gestiona las páginas) */
+  serverPagination  = input<boolean>(false);
+  /** Total de páginas que devuelve el servidor */
+  serverTotalPages  = input<number>(1);
+  /** Página actual (1-based) controlada por el padre en modo servidor */
+  serverCurrentPage = input<number>(1);
+  /** Total de elementos en el servidor */
+  serverTotal       = input<number>(0);
+
   // ── Outputs ────────────────────────────────────────────────────
   actionClicked = output<{ action: string; row: any }>();
+  /** Emite la página solicitada (0-based) en modo servidor */
+  pageChange = output<number>();
 
   // ── Estado interno ─────────────────────────────────────────────
   displayedColumns = signal<string[]>([]);
   isMobile         = signal<boolean>(false);
   expandedRows     = signal<Set<any>>(new Set());
 
-  searchTerm = signal<string>('');
+  searchTerm  = signal<string>('');
   currentPage = signal<number>(1);
 
   // ── Computed ───────────────────────────────────────────────────
@@ -81,40 +93,48 @@ export class DynamicTableComponent {
     this.columns().filter(c => c.key !== this.effectiveMobileKey())
   );
 
-  /** Datos filtrados por búsqueda (sin paginar) */
+  /** Datos filtrados por búsqueda (sin paginar). En modo servidor no se filtra. */
   filteredData = computed(() => {
+    if (this.serverPagination()) return this.data();
     const key  = this.searchKey();
     const term = this.searchTerm().trim().toLowerCase();
-
     if (!key || !term) return this.data();
-
     return this.data().filter(row => {
       const value = row[key];
-      return value != null &&
-        String(value).toLowerCase().includes(term);
+      return value != null && String(value).toLowerCase().includes(term);
     });
   });
 
-  /** Total de páginas */
-  totalPages = computed(() => {
+  /** Total de páginas (modo cliente) */
+  clientTotalPages = computed(() => {
     const size = this.pageSize();
     if (!size) return 1;
     return Math.max(1, Math.ceil(this.filteredData().length / size));
   });
 
+  /** Total de páginas efectivo (servidor o cliente) */
+  effectiveTotalPages = computed(() =>
+    this.serverPagination() ? this.serverTotalPages() : this.clientTotalPages()
+  );
+
+  /** Página actual efectiva (servidor o cliente) */
+  effectiveCurrentPage = computed(() =>
+    this.serverPagination() ? this.serverCurrentPage() : this.currentPage()
+  );
+
   /** Datos de la página actual */
   pagedData = computed(() => {
+    if (this.serverPagination()) return this.data();
     const size = this.pageSize();
     if (!size) return this.filteredData();
-
-    const page  = Math.min(this.currentPage(), this.totalPages());
+    const page  = Math.min(this.currentPage(), this.clientTotalPages());
     const start = (page - 1) * size;
     return this.filteredData().slice(start, start + size);
   });
 
   /** Array de números de página para el paginador */
   pageNumbers = computed(() =>
-    Array.from({ length: this.totalPages() }, (_, i) => i + 1)
+    Array.from({ length: this.effectiveTotalPages() }, (_, i) => i + 1)
   );
 
   constructor() {
@@ -142,12 +162,16 @@ export class DynamicTableComponent {
 
   // ── Paginación ─────────────────────────────────────────────────
   goToPage(page: number): void {
-    const clamped = Math.max(1, Math.min(page, this.totalPages()));
+    if (this.serverPagination()) {
+      this.pageChange.emit(page - 1); // 0-based para la API
+      return;
+    }
+    const clamped = Math.max(1, Math.min(page, this.clientTotalPages()));
     this.currentPage.set(clamped);
   }
 
-  prevPage(): void { this.goToPage(this.currentPage() - 1); }
-  nextPage(): void { this.goToPage(this.currentPage() + 1); }
+  prevPage(): void { this.goToPage(this.effectiveCurrentPage() - 1); }
+  nextPage(): void { this.goToPage(this.effectiveCurrentPage() + 1); }
 
   // ── Búsqueda ───────────────────────────────────────────────────
   onSearch(term: string): void {
@@ -194,9 +218,12 @@ export class DynamicTableComponent {
   }
 
   /** Última fila visible en la página actual */
-  pageEnd = computed(() =>
-    Math.min(this.currentPage() * this.pageSize(), this.filteredData().length)
-  );
+  pageEnd = computed(() => {
+    if (this.serverPagination()) {
+      return Math.min(this.serverCurrentPage() * this.data().length, this.serverTotal());
+    }
+    return Math.min(this.currentPage() * this.pageSize(), this.filteredData().length);
+  });
 
   /** Etiqueta del campo de búsqueda */
   searchLabel = computed(() => {

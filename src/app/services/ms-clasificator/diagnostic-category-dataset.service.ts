@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { ApiResponse } from '@models/ms-clasificator';
+import { ApiResponse, PageRequest, PagedResponse } from '@models/ms-clasificator';
 import { DaignosticCategoryDataset, DaignosticCategoryDatasetExtended } from '@models/ms-clasificator/DiagnosticCategoryDataset/DiagnosticCategoryDataset';
 
 const apiUrl = `${environment.url_backend_clasificator}/api/diagnostic-category-datasets`;
@@ -13,9 +13,10 @@ const apiUrl = `${environment.url_backend_clasificator}/api/diagnostic-category-
 export class DiagnosticCategoryDatasetService {
   constructor(private http: HttpClient) {}
 
-  /** Obtener todas las asociaciones diagnóstico-categoría → List<DiagnosticCategoryDatasetSummaryDTO> */
-  findAll(): Observable<ApiResponse<DaignosticCategoryDataset[]>> {
-    return this.http.get<ApiResponse<DaignosticCategoryDataset[]>>(`${apiUrl}`);
+  /** Obtener todas las asociaciones diagnóstico-categoría paginado → PagedResponse<DiagnosticCategoryDatasetSummaryDTO> */
+  findAll(pageRequest: PageRequest = {}): Observable<ApiResponse<PagedResponse<DaignosticCategoryDataset>>> {
+    const params = new HttpParams({ fromObject: { ...pageRequest } as Record<string, string> });
+    return this.http.get<ApiResponse<PagedResponse<DaignosticCategoryDataset>>>(`${apiUrl}`, { params });
   }
 
   /** Obtener una asociación por ID → DiagnosticCategoryDatasetResponseDTO */

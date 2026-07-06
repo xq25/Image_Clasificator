@@ -37,10 +37,14 @@
       <app-dynamic-table
         [data]="datasets()"
         [columns]="columns"
-        [pageSize]="10"
         [searchKey]="'name'"
         [mobileKey]="'name'"
         [actionButtons]="actionButtons"
+        [serverPagination]="true"
+        [serverCurrentPage]="currentPage() + 1"
+        [serverTotalPages]="totalPages()"
+        [serverTotal]="totalElements()"
+        (pageChange)="onPageChange($event)"
         (actionClicked)="handleAction($event)"
       />
     }

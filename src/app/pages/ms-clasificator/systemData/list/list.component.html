@@ -49,10 +49,14 @@
             <app-dynamic-table
               [data]="primitiveDatums()"
               [columns]="primitiveCols"
-              [pageSize]="8"
               [searchKey]="'name'"
               [mobileKey]="'name'"
               [actionButtons]="primitiveActionButtons"
+              [serverPagination]="true"
+              [serverCurrentPage]="primCurrentPage() + 1"
+              [serverTotalPages]="primTotalPages()"
+              [serverTotal]="primTotalElements()"
+              (pageChange)="onPrimPageChange($event)"
               (actionClicked)="handleAction($event)"
             />
           }
@@ -66,10 +70,14 @@
             <app-dynamic-table
               [data]="imageTypes()"
               [columns]="imageCols"
-              [pageSize]="8"
               [searchKey]="'name'"
               [mobileKey]="'name'"
               [actionButtons]="imageTypeActionButtons"
+              [serverPagination]="true"
+              [serverCurrentPage]="imgCurrentPage() + 1"
+              [serverTotalPages]="imgTotalPages()"
+              [serverTotal]="imgTotalElements()"
+              (pageChange)="onImgPageChange($event)"
               (actionClicked)="handleAction($event)"
             />
           }
@@ -171,21 +179,26 @@
             <!-- ══ FORMULARIO DE CREACIÓN ════════════════════════════════════ -->
             <form [formGroup]="createForm" (ngSubmit)="submitCreate()" class="create-form">
 
-              <!-- Selector de tipo (solo en tab primitivos) -->
-              @if (activeTab() === 'primitivos') {
-                <div class="type-selector-section">
-                  <p class="section-label">¿Qué tipo de dato deseas crear?</p>
-                  <div class="type-selector-grid">
-                    <button type="button" class="type-card"
-                      [class.selected]="selectedKind() === 'primitiveDatum'"
-                      (click)="createForm.get('dataKind')!.setValue('primitiveDatum')">
-                      <mat-icon class="type-card-icon">data_object</mat-icon>
-                      <span class="type-card-title">Dato Primitivo</span>
-                      <span class="type-card-desc">Valores numéricos, texto, booleanos, etc.</span>
-                    </button>
-                  </div>
+              <!-- Selector de tipo -->
+              <div class="type-selector-section">
+                <p class="section-label">¿Qué tipo de dato deseas crear?</p>
+                <div class="type-selector-grid">
+                  <button type="button" class="type-card"
+                    [class.selected]="selectedKind() === 'primitiveDatum'"
+                    (click)="createForm.get('dataKind')!.setValue('primitiveDatum')">
+                    <mat-icon class="type-card-icon">data_object</mat-icon>
+                    <span class="type-card-title">Dato Primitivo</span>
+                    <span class="type-card-desc">Valores numéricos, texto, booleanos, etc.</span>
+                  </button>
+                  <button type="button" class="type-card"
+                    [class.selected]="selectedKind() === 'medicalImageType'"
+                    (click)="createForm.get('dataKind')!.setValue('medicalImageType')">
+                    <mat-icon class="type-card-icon">image</mat-icon>
+                    <span class="type-card-title">Tipo de Imagen Médica</span>
+                    <span class="type-card-desc">Radiografías, ecografías, resonancias, etc.</span>
+                  </button>
                 </div>
-              }
+              </div>
 
               <!-- ── Campos Dato Primitivo ── -->
               @if (selectedKind() === 'primitiveDatum') {

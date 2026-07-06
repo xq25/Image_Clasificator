@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { ApiResponse } from '@models/ms-clasificator';
+import { ApiResponse, PageRequest, PagedResponse } from '@models/ms-clasificator';
 import { MedicalDiagnostic, MedicalDiagnosticExtended } from '@app/models/ms-clasificator/MedicalDiagnostic/MedicalDiagnostic';
 
 const apiUrl = `${environment.url_backend_clasificator}/api/medical-diagnostics`;
@@ -13,9 +13,10 @@ const apiUrl = `${environment.url_backend_clasificator}/api/medical-diagnostics`
 export class MedicalDiagnosticService {
   constructor(private http: HttpClient) {}
 
-  /** Obtener todos los diagnósticos médicos → List<MedicalDiagnosticResponseDTO> */
-  findAll(): Observable<MedicalDiagnosticExtended[]> {
-    return this.http.get<MedicalDiagnosticExtended[]>(`${apiUrl}`);
+  /** Obtener todos los diagnósticos médicos paginado → PagedResponse<MedicalDiagnosticResponseDTO> */
+  findAll(pageRequest: PageRequest = {}): Observable<ApiResponse<PagedResponse<MedicalDiagnosticExtended>>> {
+    const params = new HttpParams({ fromObject: { ...pageRequest } as Record<string, string> });
+    return this.http.get<ApiResponse<PagedResponse<MedicalDiagnosticExtended>>>(`${apiUrl}`, { params });
   }
 
   /** Obtener un diagnóstico por ID → MedicalDiagnosticResponseDTO */

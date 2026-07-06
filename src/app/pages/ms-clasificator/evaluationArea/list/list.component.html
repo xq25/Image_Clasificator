@@ -42,10 +42,14 @@
           <app-dynamic-table
             [data]="evaluationAreas()"
             [columns]="columns"
-            [pageSize]="4"
             [searchKey]="'name'"
             [mobileKey]="'codeArea'"
             [actionButtons]="actionButtons"
+            [serverPagination]="true"
+            [serverCurrentPage]="currentPage() + 1"
+            [serverTotalPages]="totalPages()"
+            [serverTotal]="totalElements()"
+            (pageChange)="onPageChange($event)"
             (actionClicked)="handleAction($event)"
           />
         }

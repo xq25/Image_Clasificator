@@ -11,6 +11,7 @@ import { DoctorAreaService } from '@app/services/ms-clasificator/doctor-area.ser
 import { DoctorService } from '@app/services/ms-clasificator/doctor.service';
 import { EvaluationAreaService } from '@app/services/ms-clasificator/evaluation-area.service';
 import { EvaluationArea } from '@models/ms-clasificator/EvaluationArea/EvaluationArea';
+import { extractContent } from '@models/ms-clasificator/Pagination';
 import { DoctorExtended } from '@models/ms-clasificator/Doctor/Doctor';
 import { DoctorArea } from '@models/ms-clasificator/DoctorArea/DoctorArea';
 
@@ -85,9 +86,9 @@ export class ManageAreasComponent implements OnInit {
 
   private loadAllAreas(): void {
     this.loadingAll.set(true);
-    this.evaluationAreaService.findAll().subscribe({
+    this.evaluationAreaService.findAll({ size: 100 }).subscribe({
       next: (res) => {
-        this.allAreas.set(res.data ?? []);
+        this.allAreas.set(extractContent(res.data));
         this.loadingAll.set(false);
       },
       error: () => this.loadingAll.set(false),
@@ -132,10 +133,10 @@ export class ManageAreasComponent implements OnInit {
       this.loadingAssociated.set(false);
     } else {
       // allAreas todavía carga; esperamos su respuesta
-      this.evaluationAreaService.findAll().subscribe({
+      this.evaluationAreaService.findAll({ size: 100 }).subscribe({
         next: (res) => {
           const areas = relations
-            .map(da => (res.data ?? []).find(a => a.id === da.evaluationAreaId))
+            .map(da => extractContent(res.data).find(a => a.id === da.evaluationAreaId))
             .filter((a): a is EvaluationArea => !!a);
           this.associatedAreas.set(areas);
           this.loadingAssociated.set(false);

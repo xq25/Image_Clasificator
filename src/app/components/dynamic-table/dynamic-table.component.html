@@ -151,13 +151,13 @@
   </div>
 }
 
-<!-- ── Paginador (si pageSize > 0 y hay más de una página) ── -->
-@if (pageSize() > 0 && totalPages() > 1) {
+<!-- ── Paginador ── -->
+@if ((pageSize() > 0 || serverPagination()) && effectiveTotalPages() > 1) {
   <div class="paginator">
     <button
       mat-icon-button
       class="page-arrow"
-      [disabled]="currentPage() === 1"
+      [disabled]="effectiveCurrentPage() === 1"
       (click)="prevPage()"
       title="Página anterior"
     >
@@ -167,7 +167,7 @@
     @for (page of pageNumbers(); track page) {
       <button
         class="page-btn"
-        [class.active]="page === currentPage()"
+        [class.active]="page === effectiveCurrentPage()"
         (click)="goToPage(page)"
       >
         {{ page }}
@@ -177,7 +177,7 @@
     <button
       mat-icon-button
       class="page-arrow"
-      [disabled]="currentPage() === totalPages()"
+      [disabled]="effectiveCurrentPage() === effectiveTotalPages()"
       (click)="nextPage()"
       title="Página siguiente"
     >
@@ -185,8 +185,8 @@
     </button>
 
     <span class="page-info">
-      {{ (currentPage() - 1) * pageSize() + 1 }}–{{ pageEnd() }}
-      de {{ filteredData().length }}
+      {{ (effectiveCurrentPage() - 1) * (serverPagination() ? data().length : pageSize()) + 1 }}–{{ pageEnd() }}
+      de {{ serverPagination() ? serverTotal() : filteredData().length }}
     </span>
   </div>
 }

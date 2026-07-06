@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { ApiResponse } from '@models/ms-clasificator';
+import { ApiResponse, PageRequest, PagedResponse } from '@models/ms-clasificator';
 import { ClinicalRecord, ClinicalRecordExtended } from '@models/ms-clasificator/ClinicalRecord/ClinicalRecord';
 
 const apiUrl = `${environment.url_backend_clasificator}/api/clinical-records`;
@@ -13,9 +13,10 @@ const apiUrl = `${environment.url_backend_clasificator}/api/clinical-records`;
 export class ClinicalRecordService {
   constructor(private http: HttpClient) {}
 
-  /** Obtener todos los registros clínicos → List<ClinicalRecordSummaryDTO> */
-  findAll(): Observable<ApiResponse<ClinicalRecord[]>> {
-    return this.http.get<ApiResponse<ClinicalRecord[]>>(`${apiUrl}`);
+  /** Obtener todos los registros clínicos paginado */
+  findAll(pageRequest: PageRequest = {}): Observable<ApiResponse<PagedResponse<ClinicalRecord>>> {
+    const params = new HttpParams({ fromObject: { ...pageRequest } as Record<string, string> });
+    return this.http.get<ApiResponse<PagedResponse<ClinicalRecord>>>(`${apiUrl}`, { params });
   }
 
   /** Obtener un registro clínico por ID → ClinicalRecordResponseDTO */
@@ -23,9 +24,10 @@ export class ClinicalRecordService {
     return this.http.get<ApiResponse<ClinicalRecordExtended>>(`${apiUrl}/${id}`);
   }
 
-  /** Obtener los registros clínicos de un paciente → List<ClinicalRecordSummaryDTO> */
-  findByPatientId(patientId: number): Observable<ApiResponse<ClinicalRecord[]>> {
-    return this.http.get<ApiResponse<ClinicalRecord[]>>(`${apiUrl}/patient/${patientId}`);
+  /** Obtener los registros clínicos de un paciente paginado */
+  findByPatientId(patientId: number, pageRequest: PageRequest = {}): Observable<ApiResponse<PagedResponse<ClinicalRecord>>> {
+    const params = new HttpParams({ fromObject: { ...pageRequest } as Record<string, string> });
+    return this.http.get<ApiResponse<PagedResponse<ClinicalRecord>>>(`${apiUrl}/patient/${patientId}`, { params });
   }
 
   /** Crear un nuevo registro clínico → ClinicalRecordResponseDTO */

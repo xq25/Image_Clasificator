@@ -7,3 +7,5 @@ export { MedicalDiagnostic } from './MedicalDiagnostic/MedicalDiagnostic';
 export { MedicalImg } from './MedicalImage/MedicalImg';
 export { ImageDiagnostic } from './ImageDiagnostic/ImageDiagnostic';
 export type { ApiResponse } from './ApiResponse';
+export type { PageRequest, PagedResponse } from './Pagination';
+export { extractContent, extractPaginationMeta } from './Pagination';

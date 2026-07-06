@@ -21,6 +21,7 @@ import { MedicalDiagnosticService } from '@app/services/ms-clasificator/medical-
 
 import { PrimitiveDatum }       from '@app/models/ms-clasificator/PrimitiveDatum/PrimitiveDatum';
 import { MedicalImageType }     from '@app/models/ms-clasificator/MedicalImageType/MedicalImageType';
+import { extractContent } from '@app/models/ms-clasificator/Pagination';
 import { PatientDatumExtended } from '@app/models/ms-clasificator/PatientDatum/PatientDatum';
 import { MedicalImg }           from '@app/models/ms-clasificator/MedicalImage/MedicalImg';
 import { ClinicalRecordExtended } from '@app/models/ms-clasificator/ClinicalRecord/ClinicalRecord';
@@ -127,13 +128,13 @@ export class UploadComponent implements OnInit {
     let done = 0;
     const checkDone = () => { if (++done === 4) this.loadingCatalogs.set(false); };
 
-    this.primitiveDatumService.findAll().subscribe({
-      next: r => { this.primitiveDatums.set(r.data ?? []); checkDone(); },
+    this.primitiveDatumService.findAll({ size: 100 }).subscribe({
+      next: r => { this.primitiveDatums.set(extractContent(r.data)); checkDone(); },
       error: () => checkDone(),
     });
 
-    this.imageTypeService.findAll().subscribe({
-      next: r => { this.imageTypes.set(r.data ?? []); checkDone(); },
+    this.imageTypeService.findAll({ size: 100 }).subscribe({
+      next: r => { this.imageTypes.set(extractContent(r.data)); checkDone(); },
       error: () => checkDone(),
     });
 
@@ -142,8 +143,8 @@ export class UploadComponent implements OnInit {
       error: () => checkDone(),
     });
 
-    this.medicalDiagnosticService.findAll().subscribe({
-      next: r => { this.medicalDiagnostics.set(r ?? []); checkDone(); },
+    this.medicalDiagnosticService.findAll({ size: 100 }).subscribe({
+      next: r => { this.medicalDiagnostics.set(extractContent(r.data)); checkDone(); },
       error: () => checkDone(),
     });
   }

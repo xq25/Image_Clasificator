@@ -18,6 +18,7 @@ import { DynamicFormComponent, DynamicFormConfig } from '@app/components/dynamic
 
 import { PrimitiveDatum, PrimitiveDatumType, PrimitiveUnit } from '@app/models/ms-clasificator/PrimitiveDatum/PrimitiveDatum';
 import { MedicalImageType, MedicalImageTypeExtended } from '@app/models/ms-clasificator/MedicalImageType/MedicalImageType';
+import { extractContent, extractPaginationMeta } from '@app/models/ms-clasificator/Pagination';
 
 import { PrimitiveDatumService }   from '@app/services/ms-clasificator/primitive-datum.service';
 import { MedicalImageTypeService } from '@app/services/ms-clasificator/medical-image-type.service';
@@ -58,9 +59,19 @@ export class SystemDataListComponent implements OnInit {
   private toastTimer: any;
 
   // ─── DATA ────────────────────────────────────────────────────────────────────
-  primitiveDatums   = signal<PrimitiveDatum[]>([]);
-  imageTypes        = signal<MedicalImageType[]>([]);
-  loading           = signal(true);
+  readonly PAGE_SIZE = 10;
+
+  primitiveDatums      = signal<PrimitiveDatum[]>([]);
+  primCurrentPage      = signal(0);
+  primTotalPages       = signal(1);
+  primTotalElements    = signal(0);
+
+  imageTypes           = signal<MedicalImageType[]>([]);
+  imgCurrentPage       = signal(0);
+  imgTotalPages        = signal(1);
+  imgTotalElements     = signal(0);
+
+  loading              = signal(true);
 
   // ─── TAB ─────────────────────────────────────────────────────────────────────
   activeTab = signal<ActiveTab>('primitivos');
@@ -175,21 +186,45 @@ export class SystemDataListComponent implements OnInit {
     let done = 0;
     const checkDone = () => { if (++done === 3) this.loading.set(false); };
 
-    this.primitiveDatumService.findAll().subscribe({
-      next: r => { this.primitiveDatums.set(r.data ?? []); checkDone(); },
-      error: () => checkDone(),
-    });
+    this.loadPrimitives(0, checkDone);
+    this.loadImageTypes(0, checkDone);
 
-    this.medicalImageTypeService.findAll().subscribe({
-      next: r => { this.imageTypes.set(r.data ?? []); checkDone(); },
-      error: () => checkDone(),
-    });
-
-    this.evaluationAreaService.findAll().subscribe({
-      next: r => { this.evaluationAreas.set(r.data ?? []); checkDone(); },
+    this.evaluationAreaService.findAll({ size: 100 }).subscribe({
+      next: r => { this.evaluationAreas.set(extractContent(r.data)); checkDone(); },
       error: () => checkDone(),
     });
   }
+
+  private loadPrimitives(page: number, done?: () => void): void {
+    this.primitiveDatumService.findAll({ page, size: this.PAGE_SIZE }).subscribe({
+      next: r => {
+        this.primitiveDatums.set(extractContent(r.data));
+        const meta = extractPaginationMeta(r.data);
+        this.primTotalPages.set(meta.totalPages);
+        this.primTotalElements.set(meta.totalElements);
+        this.primCurrentPage.set(page);
+        done?.();
+      },
+      error: () => done?.(),
+    });
+  }
+
+  private loadImageTypes(page: number, done?: () => void): void {
+    this.medicalImageTypeService.findAll({ page, size: this.PAGE_SIZE }).subscribe({
+      next: r => {
+        this.imageTypes.set(extractContent(r.data));
+        const meta = extractPaginationMeta(r.data);
+        this.imgTotalPages.set(meta.totalPages);
+        this.imgTotalElements.set(meta.totalElements);
+        this.imgCurrentPage.set(page);
+        done?.();
+      },
+      error: () => done?.(),
+    });
+  }
+
+  onPrimPageChange(apiPage: number): void { this.loadPrimitives(apiPage); }
+  onImgPageChange(apiPage: number): void  { this.loadImageTypes(apiPage); }
 
   get evaluationAreaOptions() {
     return this.evaluationAreas().map(a => ({ value: a.id!, label: `${a.codeArea} – ${a.name}` }));
@@ -222,10 +257,6 @@ export class SystemDataListComponent implements OnInit {
     this.formConfig.set(null);
     this.detailConfig.set(null);
     this.currentDetail.set(null);
-
-    if (this.activeTab() === 'imagenes') {
-      this.createForm.get('dataKind')!.setValue('medicalImageType');
-    }
   }
 
   openView(id: number): void {

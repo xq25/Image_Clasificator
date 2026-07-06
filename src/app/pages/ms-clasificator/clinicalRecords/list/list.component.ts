@@ -15,6 +15,7 @@ import { ClinicalRecordService } from '@app/services/ms-clasificator/clinical-re
 import { PatientService } from '@app/services/ms-clasificator/patient.service';
 import { ClinicalRecord, ClinicalRecordExtended } from '@models/ms-clasificator/ClinicalRecord/ClinicalRecord';
 import { PatientExtended } from '@models/ms-clasificator/Patient/Patient';
+import { extractContent, extractPaginationMeta } from '@app/models/ms-clasificator/Pagination';
 
 interface Toast {
   message: string;
@@ -41,10 +42,14 @@ interface Toast {
 export class ListComponent implements OnInit {
 
   // ── Estado de la página ──────────────────────────────────────
-  patient   = signal<PatientExtended | null>(null);
-  records   = signal<ClinicalRecord[]>([]);
-  loading   = signal(true);
-  loadError = signal(false);
+  readonly PAGE_SIZE = 10;
+  patient       = signal<PatientExtended | null>(null);
+  records       = signal<ClinicalRecord[]>([]);
+  currentPage   = signal(0);
+  totalPages    = signal(1);
+  totalElements = signal(0);
+  loading       = signal(true);
+  loadError     = signal(false);
 
   // ── Panel lateral ────────────────────────────────────────────
   panelOpen       = signal(false);
@@ -62,8 +67,6 @@ export class ListComponent implements OnInit {
 
   private cdr        = inject(ChangeDetectorRef);
   private toastTimer: any;
-
-  readonly pageSize = 10;
 
   columns: TableColumn[] = [
     { key: 'id',             label: 'ID'                 },
@@ -124,16 +127,7 @@ export class ListComponent implements OnInit {
           return;
         }
 
-        this.clinicalRecordService.findByPatientId(patient.id).subscribe({
-          next: (res) => {
-            this.records.set(this.formatRecords(res.data ?? []));
-            this.loading.set(false);
-          },
-          error: (err) => {
-            console.error('[ClinicalRecords] Error al cargar registros:', err);
-            this.loading.set(false);
-          },
-        });
+        this.loadRecords(patient.id, 0);
       },
       error: (err) => {
         console.error('[ClinicalRecords] Paciente no encontrado:', err);
@@ -157,13 +151,33 @@ export class ListComponent implements OnInit {
     }));
   }
 
+  private loadRecords(patientId: number, page: number): void {
+    this.clinicalRecordService.findByPatientId(patientId, { page, size: this.PAGE_SIZE }).subscribe({
+      next: (res) => {
+        this.records.set(this.formatRecords(extractContent(res.data)));
+        const meta = extractPaginationMeta(res.data);
+        this.totalPages.set(meta.totalPages);
+        this.totalElements.set(meta.totalElements);
+        this.currentPage.set(page);
+        this.loading.set(false);
+      },
+      error: (err) => {
+        console.error('[ClinicalRecords] Error al cargar registros:', err);
+        this.loading.set(false);
+      },
+    });
+  }
+
   private reloadRecords(): void {
     const id = this.patient()?.id;
     if (!id) return;
-    this.clinicalRecordService.findByPatientId(id).subscribe({
-      next: (res) => this.records.set(this.formatRecords(res.data ?? [])),
-      error: (err) => console.error('[ClinicalRecords] Error al recargar:', err),
-    });
+    this.loadRecords(id, this.currentPage());
+  }
+
+  onPageChange(apiPage: number): void {
+    const id = this.patient()?.id;
+    if (!id) return;
+    this.loadRecords(id, apiPage);
   }
 
   // ── Acciones de tabla ────────────────────────────────────────

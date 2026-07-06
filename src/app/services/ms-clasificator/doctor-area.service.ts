@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { ApiResponse } from '@models/ms-clasificator';
+import { ApiResponse, PageRequest, PagedResponse } from '@models/ms-clasificator';
 import { DoctorArea, DoctorAreaExtended } from '@app/models/ms-clasificator/DoctorArea/DoctorArea';
 
 const apiUrl = `${environment.url_backend_clasificator}/api/doctor-areas`;
@@ -13,9 +13,10 @@ const apiUrl = `${environment.url_backend_clasificator}/api/doctor-areas`;
 export class DoctorAreaService {
   constructor(private http: HttpClient) {}
 
-  /** Obtener todas las relaciones DoctorArea → List<DoctorAreaSummaryDTO> */
-  findAll(): Observable<ApiResponse<DoctorArea[]>> {
-    return this.http.get<ApiResponse<DoctorArea[]>>(`${apiUrl}`);
+  /** Obtener todas las relaciones DoctorArea paginado → PagedResponse<DoctorAreaSummaryDTO> */
+  findAll(pageRequest: PageRequest = {}): Observable<ApiResponse<PagedResponse<DoctorArea>>> {
+    const params = new HttpParams({ fromObject: { ...pageRequest } as Record<string, string> });
+    return this.http.get<ApiResponse<PagedResponse<DoctorArea>>>(`${apiUrl}`, { params });
   }
 
   /** Obtener una relación DoctorArea por ID → DoctorAreaResponseDTO */

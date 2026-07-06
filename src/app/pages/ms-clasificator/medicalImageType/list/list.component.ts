@@ -15,6 +15,7 @@ import { ConfirmDeleteComponent } from '@app/components/confirm-delete/confirm-d
 import { DynamicFormComponent, DynamicFormConfig } from '@app/components/dynamic-form/dynamic-form.component';
 
 import { MedicalImageType, MedicalImageTypeExtended } from '@app/models/ms-clasificator/MedicalImageType/MedicalImageType';
+import { extractContent, extractPaginationMeta } from '@app/models/ms-clasificator/Pagination';
 import { EvaluationArea } from '@app/models/ms-clasificator/EvaluationArea/EvaluationArea';
 
 import { MedicalImageTypeService } from '@app/services/ms-clasificator/medical-image-type.service';
@@ -52,7 +53,11 @@ export class MedicalImageTypeListComponent implements OnInit {
   private toastTimer: any;
 
   // ─── DATA ────────────────────────────────────────────────────────────────────
+  readonly PAGE_SIZE = 10;
   imageTypes       = signal<MedicalImageType[]>([]);
+  currentPage      = signal(0);
+  totalPages       = signal(1);
+  totalElements    = signal(0);
   evaluationAreas  = signal<EvaluationArea[]>([]);
   loading          = signal(true);
 
@@ -100,18 +105,30 @@ export class MedicalImageTypeListComponent implements OnInit {
 
   // ─── LOAD ────────────────────────────────────────────────────────────────────
 
-  loadAll(): void {
+  onPageChange(apiPage: number): void {
+    this.currentPage.set(apiPage);
+    this.loadAll(apiPage);
+  }
+
+  loadAll(page = this.currentPage()): void {
     this.loading.set(true);
     let done = 0;
     const checkDone = () => { if (++done === 2) this.loading.set(false); };
 
-    this.medicalImageTypeService.findAll().subscribe({
-      next: r => { this.imageTypes.set(r.data ?? []); checkDone(); },
+    this.medicalImageTypeService.findAll({ page, size: this.PAGE_SIZE }).subscribe({
+      next: r => {
+        this.imageTypes.set(extractContent(r.data));
+        const meta = extractPaginationMeta(r.data);
+        this.totalPages.set(meta.totalPages);
+        this.totalElements.set(meta.totalElements);
+        this.currentPage.set(page);
+        checkDone();
+      },
       error: () => checkDone(),
     });
 
-    this.evaluationAreaService.findAll().subscribe({
-      next: r => { this.evaluationAreas.set(r.data ?? []); checkDone(); },
+    this.evaluationAreaService.findAll({ size: 100 }).subscribe({
+      next: r => { this.evaluationAreas.set(extractContent(r.data)); checkDone(); },
       error: () => checkDone(),
     });
   }

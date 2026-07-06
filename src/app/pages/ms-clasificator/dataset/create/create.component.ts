@@ -19,6 +19,7 @@ import { MedicalImageTypeService } from '@app/services/ms-clasificator/medical-i
 
 import { MedicalDiagnostic, MedicalDiagnosticExtended } from '@app/models/ms-clasificator/MedicalDiagnostic/MedicalDiagnostic';
 import { MedicalImageType } from '@app/models/ms-clasificator/MedicalImageType/MedicalImageType';
+import { extractContent } from '@app/models/ms-clasificator/Pagination';
 
 interface Toast { message: string; type: 'success' | 'error'; }
 
@@ -153,13 +154,13 @@ export class CreateDatasetComponent implements OnInit {
     });
 
     forkJoin([
-      this.medicalDiagnosticService.findAll(),
-      this.medicalImageTypeService.findAll(),
+      this.medicalDiagnosticService.findAll({ size: 100 }),
+      this.medicalImageTypeService.findAll({ size: 100 }),
     ]).subscribe({
       next: ([diagRes, imageTypeRes]) => {
-        this.diagnostics.set(diagRes ?? []);
-        this.imageTypes.set(imageTypeRes.data ?? []);
-        this.filteredDiagnostics.set(diagRes ?? []);
+        this.diagnostics.set(extractContent(diagRes.data));
+        this.imageTypes.set(extractContent(imageTypeRes.data));
+        this.filteredDiagnostics.set(extractContent(diagRes.data));
         this.loadingCatalogs.set(false);
       },
       error: () => {

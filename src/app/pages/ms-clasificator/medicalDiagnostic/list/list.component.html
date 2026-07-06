@@ -42,10 +42,14 @@
           <app-dynamic-table
             [data]="diagnostics()"
             [columns]="columns"
-            [pageSize]="4"
             [searchKey]="'diagnosticName'"
             [mobileKey]="'diagnosticCode'"
             [actionButtons]="actionButtons"
+            [serverPagination]="true"
+            [serverCurrentPage]="currentPage() + 1"
+            [serverTotalPages]="totalPages()"
+            [serverTotal]="totalElements()"
+            (pageChange)="onPageChange($event)"
             (actionClicked)="handleAction($event)"
           />
         }

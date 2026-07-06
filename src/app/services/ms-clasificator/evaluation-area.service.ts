@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { EvaluationArea, ApiResponse } from '@models/ms-clasificator';
+import { EvaluationArea, ApiResponse, PageRequest, PagedResponse } from '@models/ms-clasificator';
 
 const apiUrl = `${environment.url_backend_clasificator}/api/evaluation-areas`;
 
@@ -12,9 +12,10 @@ const apiUrl = `${environment.url_backend_clasificator}/api/evaluation-areas`;
 export class EvaluationAreaService {
   constructor(private http: HttpClient) {}
 
-  /** Obtener todas las áreas de evaluación → List<EvaluationAreaResponseDTO> */
-  findAll(): Observable<ApiResponse<EvaluationArea[]>> {
-    return this.http.get<ApiResponse<EvaluationArea[]>>(`${apiUrl}`);
+  /** Obtener todas las áreas de evaluación paginado → PagedResponse<EvaluationAreaResponseDTO> */
+  findAll(pageRequest: PageRequest = {}): Observable<ApiResponse<PagedResponse<EvaluationArea>>> {
+    const params = new HttpParams({ fromObject: { ...pageRequest } as Record<string, string> });
+    return this.http.get<ApiResponse<PagedResponse<EvaluationArea>>>(`${apiUrl}`, { params });
   }
 
   /** Obtener un área por ID → EvaluationAreaResponseDTO */

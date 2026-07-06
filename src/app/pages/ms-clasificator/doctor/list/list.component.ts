@@ -19,6 +19,7 @@ import { DoctorAreaService } from '@app/services/ms-clasificator/doctor-area.ser
 import { EvaluationAreaService } from '@app/services/ms-clasificator/evaluation-area.service';
 import { UserService } from '@app/services/ms-security/user-service';
 import { Doctor, DoctorExtended } from '@app/models/ms-clasificator/Doctor/Doctor';
+import { extractContent, extractPaginationMeta } from '@app/models/ms-clasificator/Pagination';
 import { EvaluationArea } from '@app/models/ms-clasificator/EvaluationArea/EvaluationArea';
 import { DoctorArea } from '@app/models/ms-clasificator/DoctorArea/DoctorArea';
 import { User } from '@app/models/User';
@@ -55,8 +56,12 @@ export class ListComponent implements OnInit {
   private toastTimer: any;
 
   // ─── TABLE STATE ─────────────────────────────────────────────────────────────
-  doctors = signal<Doctor[]>([]);
-  loading = signal(true);
+  readonly PAGE_SIZE = 10;
+  doctors       = signal<Doctor[]>([]);
+  currentPage   = signal(0);
+  totalPages    = signal(1);
+  totalElements = signal(0);
+  loading       = signal(true);
 
   // ─── PANEL STATE ─────────────────────────────────────────────────────────────
   panelOpen       = signal(false);
@@ -132,18 +137,25 @@ export class ListComponent implements OnInit {
 
   // ─── CARGA DE TABLA ───────────────────────────────────────────────────────────
 
-  loadDoctors(): void {
+  loadDoctors(page = this.currentPage()): void {
     this.loading.set(true);
-    this.doctorService.findAll().subscribe({
+    this.doctorService.findAll({ page, size: this.PAGE_SIZE }).subscribe({
       next: (response) => {
-        this.doctors.set(response.data ?? []);
+        this.doctors.set(extractContent(response.data));
+        const meta = extractPaginationMeta(response.data);
+        this.totalPages.set(meta.totalPages);
+        this.totalElements.set(meta.totalElements);
+        this.currentPage.set(page);
         this.loading.set(false);
       },
-      error: (error) => {
-        console.error('Error al cargar doctores:', error);
+      error: () => {
         this.loading.set(false);
       },
     });
+  }
+
+  onPageChange(apiPage: number): void {
+    this.loadDoctors(apiPage);
   }
 
   // ─── ACCIONES DE TABLA ────────────────────────────────────────────────────────
@@ -261,9 +273,9 @@ export class ListComponent implements OnInit {
       error: () => {},
     });
 
-    this.evaluationAreaService.findAll().subscribe({
+    this.evaluationAreaService.findAll({ size: 100 }).subscribe({
       next: (areasRes) => {
-        this.allAreas.set(areasRes.data ?? []);
+        this.allAreas.set(extractContent(areasRes.data));
 
         this.doctorAreaService.findByDoctorId(doctor.id!).subscribe({
           next: (res) => {

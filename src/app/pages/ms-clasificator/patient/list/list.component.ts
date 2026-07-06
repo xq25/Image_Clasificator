@@ -14,6 +14,7 @@ import { ConfirmDeleteComponent } from '@app/components/confirm-delete/confirm-d
 import { PatientService } from '@app/services/ms-clasificator/patient.service';
 import { UserService } from '@app/services/ms-security/user-service';
 import { Patient, PatientExtended, Sex } from '@app/models/ms-clasificator/Patient/Patient';
+import { extractContent, extractPaginationMeta } from '@app/models/ms-clasificator/Pagination';
 import { User } from '@app/models/User';
 
 interface Toast {
@@ -46,8 +47,12 @@ export class ListComponent implements OnInit {
   private readonly sexOptions = Object.values(Sex).map(v => ({ value: v, label: v }));
 
   // ─── TABLE STATE ──────────────────────────────────────────────────────────────
-  patients = signal<Patient[]>([]);
-  loading  = signal(true);
+  readonly PAGE_SIZE = 10;
+  patients      = signal<Patient[]>([]);
+  currentPage   = signal(0);
+  totalPages    = signal(1);
+  totalElements = signal(0);
+  loading       = signal(true);
 
   // ─── PANEL STATE ──────────────────────────────────────────────────────────────
   panelOpen       = signal(false);
@@ -95,11 +100,15 @@ export class ListComponent implements OnInit {
 
   // ─── CARGA DE TABLA ───────────────────────────────────────────────────────────
 
-  loadPatients(): void {
+  loadPatients(page = this.currentPage()): void {
     this.loading.set(true);
-    this.patientService.findAll().subscribe({
+    this.patientService.findAll({ page, size: this.PAGE_SIZE }).subscribe({
       next: (response) => {
-        this.patients.set(response);
+        this.patients.set(extractContent(response.data));
+        const meta = extractPaginationMeta(response.data);
+        this.totalPages.set(meta.totalPages);
+        this.totalElements.set(meta.totalElements);
+        this.currentPage.set(page);
         this.loading.set(false);
       },
       error: (error) => {
@@ -107,6 +116,10 @@ export class ListComponent implements OnInit {
         this.loading.set(false);
       },
     });
+  }
+
+  onPageChange(apiPage: number): void {
+    this.loadPatients(apiPage);
   }
 
   // ─── ACCIONES DE TABLA ────────────────────────────────────────────────────────

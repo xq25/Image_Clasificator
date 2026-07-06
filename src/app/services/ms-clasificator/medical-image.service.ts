@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { ApiResponse } from '@models/ms-clasificator';
+import { ApiResponse, PageRequest, PagedResponse } from '@models/ms-clasificator';
 import { MedicalImg, MedicalImgExtended } from '@app/models/ms-clasificator/MedicalImage/MedicalImg';
 
 const apiUrl = `${environment.url_backend_clasificator}/api/medical-images`;
@@ -28,9 +28,10 @@ export class MedicalImageService {
     return this.http.get<ApiResponse<MedicalImgExtended[]>>(`${apiUrl}/image-type/${medicalImageTypeId}`);
   }
 
-  /** Obtener imágenes por clinical record → List<MedicalImgSummaryDTO> */
-  findByClinicalRecord(clinicalRecordId: number): Observable<ApiResponse<MedicalImg[]>> {
-    return this.http.get<ApiResponse<MedicalImg[]>>(`${apiUrl}/clinical-record/${clinicalRecordId}`);
+  /** Obtener imágenes por clinical record paginado */
+  findByClinicalRecord(clinicalRecordId: number, pageRequest: PageRequest = {}): Observable<ApiResponse<PagedResponse<MedicalImg>>> {
+    const params = new HttpParams({ fromObject: { ...pageRequest } as Record<string, string> });
+    return this.http.get<ApiResponse<PagedResponse<MedicalImg>>>(`${apiUrl}/clinical-record/${clinicalRecordId}`, { params });
   }
 
   /**

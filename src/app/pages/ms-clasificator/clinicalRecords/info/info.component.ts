@@ -21,6 +21,7 @@ import { PatientExtended } from '@models/ms-clasificator/Patient/Patient';
 import { PatientDatumExtended } from '@models/ms-clasificator/PatientDatum/PatientDatum';
 import { MedicalImg } from '@models/ms-clasificator/MedicalImage/MedicalImg';
 import { Diagnosis } from '@models/ms-clasificator/Diagnosis/Diagnosis';
+import { extractContent } from '@app/models/ms-clasificator/Pagination';
 
 @Component({
   selector: 'app-info',
@@ -94,9 +95,9 @@ export class InfoComponent implements OnInit {
         if (!record) { this.error.set(true); this.loading.set(false); return; }
         this.record.set(record);
         this.patient.set(patRes.data ?? null);
-        this.datums.set(datRes.data ?? []);
-        this.images.set(imgRes.data ?? []);
-        this.diagnoses.set(diagRes.data ?? []);
+        this.datums.set(extractContent(datRes.data));
+        this.images.set(extractContent(imgRes.data));
+        this.diagnoses.set(extractContent(diagRes.data));
         this.loading.set(false);
       },
       error: () => { this.error.set(true); this.loading.set(false); },

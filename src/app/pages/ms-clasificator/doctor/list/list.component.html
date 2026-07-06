@@ -52,6 +52,11 @@
             [data]="doctors()"
             [columns]="columns"
             [actionButtons]="actionButtons"
+            [serverPagination]="true"
+            [serverCurrentPage]="currentPage() + 1"
+            [serverTotalPages]="totalPages()"
+            [serverTotal]="totalElements()"
+            (pageChange)="onPageChange($event)"
             (actionClicked)="handleAction($event)"
           />
         }

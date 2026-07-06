@@ -15,6 +15,7 @@ import { DynamicFormComponent, DynamicFormConfig } from '@app/components/dynamic
 import { EntityDetailComponent, EntityDetailConfig, DetailSectionConfig } from '@app/components/entity-detail/entity-detail.component';
 import { ConfirmDeleteComponent } from '@app/components/confirm-delete/confirm-delete.component';
 import { EvaluationArea } from '@app/models/ms-clasificator';
+import { extractContent, extractPaginationMeta } from '@app/models/ms-clasificator/Pagination';
 import { EvaluationAreaService } from '@app/services/ms-clasificator/evaluation-area.service';
 import { DoctorAreaService } from '@app/services/ms-clasificator/doctor-area.service';
 import { DoctorService } from '@app/services/ms-clasificator/doctor.service';
@@ -52,7 +53,11 @@ export class ListComponent implements OnInit {
   private toastTimer: any;
 
   // ─── TABLE STATE ─────────────────────────────────────────────────────────────
+  readonly PAGE_SIZE = 10;
   evaluationAreas    = signal<EvaluationArea[]>([]);
+  currentPage        = signal(0);
+  totalPages         = signal(1);
+  totalElements      = signal(0);
   loading            = signal(true);
 
   // ─── PANEL STATE ─────────────────────────────────────────────────────────────
@@ -124,18 +129,25 @@ export class ListComponent implements OnInit {
 
   // ─── CARGA DE TABLA ───────────────────────────────────────────────────────────
 
-  loadEvaluationAreas(): void {
+  loadEvaluationAreas(page = this.currentPage()): void {
     this.loading.set(true);
-    this.evaluationAreaService.findAll().subscribe({
+    this.evaluationAreaService.findAll({ page, size: this.PAGE_SIZE }).subscribe({
       next: (response) => {
-        this.evaluationAreas.set(response.data ?? []);
+        this.evaluationAreas.set(extractContent(response.data));
+        const meta = extractPaginationMeta(response.data);
+        this.totalPages.set(meta.totalPages);
+        this.totalElements.set(meta.totalElements);
+        this.currentPage.set(page);
         this.loading.set(false);
       },
-      error: (error) => {
-        console.error('Error al cargar áreas de evaluación:', error);
+      error: () => {
         this.loading.set(false);
       },
     });
+  }
+
+  onPageChange(apiPage: number): void {
+    this.loadEvaluationAreas(apiPage);
   }
 
   // ─── ACCIONES DE TABLA ────────────────────────────────────────────────────────
@@ -226,9 +238,9 @@ export class ListComponent implements OnInit {
     this.selectedDoctorIdValue = null;
     this.doctorsLoading.set(true);
 
-    this.doctorService.findAll().subscribe({
+    this.doctorService.findAll({ size: 100 }).subscribe({
       next: (doctorsRes) => {
-        this.allDoctors.set(doctorsRes.data ?? []);
+        this.allDoctors.set(extractContent(doctorsRes.data));
 
         this.doctorAreaService.findByEvaluationAreaId(area.id!).subscribe({
           next: (res) => {

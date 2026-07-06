@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { ApiResponse } from '@models/ms-clasificator';
+import { ApiResponse, PageRequest, PagedResponse } from '@models/ms-clasificator';
 import { PrimitiveDatum } from '@models/ms-clasificator/PrimitiveDatum/PrimitiveDatum';
 
 const apiUrl = `${environment.url_backend_clasificator}/api/primitive-datums`;
@@ -13,9 +13,10 @@ const apiUrl = `${environment.url_backend_clasificator}/api/primitive-datums`;
 export class PrimitiveDatumService {
   constructor(private http: HttpClient) {}
 
-  /** Obtener todos los primitive datums → List<PrimitiveDatumResponseDTO> */
-  findAll(): Observable<ApiResponse<PrimitiveDatum[]>> {
-    return this.http.get<ApiResponse<PrimitiveDatum[]>>(`${apiUrl}`);
+  /** Obtener todos los primitive datums paginado */
+  findAll(pageRequest: PageRequest = {}): Observable<ApiResponse<PagedResponse<PrimitiveDatum>>> {
+    const params = new HttpParams({ fromObject: { ...pageRequest } as Record<string, string> });
+    return this.http.get<ApiResponse<PagedResponse<PrimitiveDatum>>>(`${apiUrl}`, { params });
   }
 
   /** Obtener un primitive datum por ID → PrimitiveDatumResponseDTO */
