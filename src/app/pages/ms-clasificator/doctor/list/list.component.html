@@ -37,6 +37,21 @@
 
       <!-- Tabla -->
       <mat-card class="cardWithShadow table-card">
+
+        <div class="search-bar-row">
+          <div class="search-input-wrap">
+            <mat-icon class="search-icon">search</mat-icon>
+            <input
+              class="search-input"
+              type="text"
+              placeholder="Buscar por Código..."
+              [value]="searchQuery()"
+              (input)="onSearchChange($any($event.target).value)"
+            />
+          </div>
+          <span class="search-results-label">{{ totalElements() }} resultado{{ totalElements() !== 1 ? 's' : '' }}</span>
+        </div>
+
         @if (loading()) {
           <div class="p-8 text-center">
             <mat-icon class="animate-spin text-2xl">cached</mat-icon>

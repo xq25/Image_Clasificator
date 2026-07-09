@@ -33,6 +33,20 @@ export class DoctorService {
     return this.http.get<ApiResponse<DoctorExtended>>(`${apiUrl}/code/${code}`);
   }
 
+  /** Búsqueda dinámica por código (paginada) → PagedResponse<DoctorSummaryDTO> */
+  searchByCode(query: string, pageRequest: PageRequest = {}): Observable<ApiResponse<PagedResponse<Doctor>>> {
+    const params = new HttpParams({ fromObject: this.toStringMap({ query, ...pageRequest }) });
+    return this.http.get<ApiResponse<PagedResponse<Doctor>>>(`${apiUrl}/search/by-code`, { params });
+  }
+
+  private toStringMap(obj: Record<string, unknown>): Record<string, string> {
+    return Object.fromEntries(
+      Object.entries(obj)
+        .filter(([, v]) => v !== undefined && v !== null)
+        .map(([k, v]) => [k, String(v)])
+    );
+  }
+
   /** Crear un nuevo doctor → DoctorSummaryDTO */
   create(doctor: Partial<Doctor>): Observable<ApiResponse<Doctor>> {
     return this.http.post<ApiResponse<Doctor>>(`${apiUrl}`, doctor);

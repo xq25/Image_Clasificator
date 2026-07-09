@@ -53,6 +53,8 @@ export class ListComponent implements OnInit {
   totalPages    = signal(1);
   totalElements = signal(0);
   loading       = signal(true);
+  searchQuery   = signal('');
+  private searchTimer: any;
 
   // ─── PANEL STATE ──────────────────────────────────────────────────────────────
   panelOpen       = signal(false);
@@ -100,9 +102,20 @@ export class ListComponent implements OnInit {
 
   // ─── CARGA DE TABLA ───────────────────────────────────────────────────────────
 
+  onSearchChange(query: string): void {
+    this.searchQuery.set(query);
+    clearTimeout(this.searchTimer);
+    this.searchTimer = setTimeout(() => this.loadPatients(0), 400);
+  }
+
   loadPatients(page = this.currentPage()): void {
     this.loading.set(true);
-    this.patientService.findAll({ page, size: this.PAGE_SIZE }).subscribe({
+    const q = this.searchQuery().trim();
+    const req$ = q
+      ? this.patientService.searchByDocument(q, { page, size: this.PAGE_SIZE })
+      : this.patientService.findAll({ page, size: this.PAGE_SIZE });
+
+    req$.subscribe({
       next: (response) => {
         this.patients.set(extractContent(response.data));
         const meta = extractPaginationMeta(response.data);
@@ -111,8 +124,7 @@ export class ListComponent implements OnInit {
         this.currentPage.set(page);
         this.loading.set(false);
       },
-      error: (error) => {
-        console.error('Error al cargar pacientes:', error);
+      error: () => {
         this.loading.set(false);
       },
     });

@@ -60,6 +60,8 @@ export class MedicalImageTypeListComponent implements OnInit {
   totalElements    = signal(0);
   evaluationAreas  = signal<EvaluationArea[]>([]);
   loading          = signal(true);
+  searchQuery      = signal('');
+  private searchTimer: any;
 
   // ─── PANEL ───────────────────────────────────────────────────────────────────
   panelOpen    = signal(false);
@@ -105,6 +107,12 @@ export class MedicalImageTypeListComponent implements OnInit {
 
   // ─── LOAD ────────────────────────────────────────────────────────────────────
 
+  onSearchChange(query: string): void {
+    this.searchQuery.set(query);
+    clearTimeout(this.searchTimer);
+    this.searchTimer = setTimeout(() => this.loadAll(0), 400);
+  }
+
   onPageChange(apiPage: number): void {
     this.currentPage.set(apiPage);
     this.loadAll(apiPage);
@@ -115,7 +123,12 @@ export class MedicalImageTypeListComponent implements OnInit {
     let done = 0;
     const checkDone = () => { if (++done === 2) this.loading.set(false); };
 
-    this.medicalImageTypeService.findAll({ page, size: this.PAGE_SIZE }).subscribe({
+    const q = this.searchQuery().trim();
+    const imageReq$ = q
+      ? this.medicalImageTypeService.searchByName(q, { page, size: this.PAGE_SIZE })
+      : this.medicalImageTypeService.findAll({ page, size: this.PAGE_SIZE });
+
+    imageReq$.subscribe({
       next: r => {
         this.imageTypes.set(extractContent(r.data));
         const meta = extractPaginationMeta(r.data);

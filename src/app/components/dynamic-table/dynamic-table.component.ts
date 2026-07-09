@@ -7,8 +7,6 @@ import { FormsModule } from '@angular/forms';
 import { MatTableModule } from '@angular/material/table';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
-import { MatFormFieldModule } from '@angular/material/form-field';
 
 export interface TableColumn {
   key: string;
@@ -32,8 +30,6 @@ export interface TableAction {
     MatTableModule,
     MatButtonModule,
     MatIconModule,
-    MatInputModule,
-    MatFormFieldModule,
   ],
   templateUrl: './dynamic-table.component.html',
   styleUrl: './dynamic-table.component.scss',
@@ -53,12 +49,6 @@ export class DynamicTableComponent {
   // ── Nuevos inputs ──────────────────────────────────────────────
   /** Número de filas por página. 0 = sin paginación. */
   pageSize  = input<number>(0);
-
-  /**
-   * Key de la columna sobre la que opera la barra de búsqueda.
-   * Si no se provee, la barra no se muestra.
-   */
-  searchKey = input<string>('');
 
   // ── Server-side pagination inputs ──────────────────────────────
   /** Activar modo paginación servidor (el componente padre gestiona las páginas) */
@@ -80,7 +70,6 @@ export class DynamicTableComponent {
   isMobile         = signal<boolean>(false);
   expandedRows     = signal<Set<any>>(new Set());
 
-  searchTerm  = signal<string>('');
   currentPage = signal<number>(1);
 
   // ── Computed ───────────────────────────────────────────────────
@@ -93,17 +82,7 @@ export class DynamicTableComponent {
     this.columns().filter(c => c.key !== this.effectiveMobileKey())
   );
 
-  /** Datos filtrados por búsqueda (sin paginar). En modo servidor no se filtra. */
-  filteredData = computed(() => {
-    if (this.serverPagination()) return this.data();
-    const key  = this.searchKey();
-    const term = this.searchTerm().trim().toLowerCase();
-    if (!key || !term) return this.data();
-    return this.data().filter(row => {
-      const value = row[key];
-      return value != null && String(value).toLowerCase().includes(term);
-    });
-  });
+  filteredData = computed(() => this.data());
 
   /** Total de páginas (modo cliente) */
   clientTotalPages = computed(() => {
@@ -173,15 +152,6 @@ export class DynamicTableComponent {
   prevPage(): void { this.goToPage(this.effectiveCurrentPage() - 1); }
   nextPage(): void { this.goToPage(this.effectiveCurrentPage() + 1); }
 
-  // ── Búsqueda ───────────────────────────────────────────────────
-  onSearch(term: string): void {
-    this.searchTerm.set(term);
-  }
-
-  clearSearch(): void {
-    this.searchTerm.set('');
-  }
-
   // ── Filas móvil ────────────────────────────────────────────────
   toggleRow(row: any): void {
     const current = new Set(this.expandedRows());
@@ -225,9 +195,4 @@ export class DynamicTableComponent {
     return Math.min(this.currentPage() * this.pageSize(), this.filteredData().length);
   });
 
-  /** Etiqueta del campo de búsqueda */
-  searchLabel = computed(() => {
-    const col = this.columns().find(c => c.key === this.searchKey());
-    return col ? `Buscar por ${col.label}` : 'Buscar';
-  });
 }

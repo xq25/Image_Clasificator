@@ -59,6 +59,8 @@ export class ListComponent implements OnInit {
   totalPages         = signal(1);
   totalElements      = signal(0);
   loading            = signal(true);
+  searchQuery        = signal('');
+  private searchTimer: any;
 
   // ─── PANEL STATE ─────────────────────────────────────────────────────────────
   panelOpen              = signal(false);
@@ -129,9 +131,20 @@ export class ListComponent implements OnInit {
 
   // ─── CARGA DE TABLA ───────────────────────────────────────────────────────────
 
+  onSearchChange(query: string): void {
+    this.searchQuery.set(query);
+    clearTimeout(this.searchTimer);
+    this.searchTimer = setTimeout(() => this.loadEvaluationAreas(0), 400);
+  }
+
   loadEvaluationAreas(page = this.currentPage()): void {
     this.loading.set(true);
-    this.evaluationAreaService.findAll({ page, size: this.PAGE_SIZE }).subscribe({
+    const q = this.searchQuery().trim();
+    const req$ = q
+      ? this.evaluationAreaService.searchByName(q, { page, size: this.PAGE_SIZE })
+      : this.evaluationAreaService.findAll({ page, size: this.PAGE_SIZE });
+
+    req$.subscribe({
       next: (response) => {
         this.evaluationAreas.set(extractContent(response.data));
         const meta = extractPaginationMeta(response.data);

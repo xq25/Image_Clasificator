@@ -33,6 +33,26 @@ export class EvaluationAreaService {
     return this.http.put<ApiResponse<EvaluationArea>>(`${apiUrl}/${id}`, evaluationArea);
   }
 
+  /** Búsqueda dinámica por nombre (paginada) → PagedResponse<EvaluationAreaSummaryDTO> */
+  searchByName(query: string, pageRequest: PageRequest = {}): Observable<ApiResponse<PagedResponse<EvaluationArea>>> {
+    const params = new HttpParams({ fromObject: this.toStringMap({ query, ...pageRequest }) });
+    return this.http.get<ApiResponse<PagedResponse<EvaluationArea>>>(`${apiUrl}/search/by-name`, { params });
+  }
+
+  /** Búsqueda dinámica por código (paginada) → PagedResponse<EvaluationAreaSummaryDTO> */
+  searchByCode(query: string, pageRequest: PageRequest = {}): Observable<ApiResponse<PagedResponse<EvaluationArea>>> {
+    const params = new HttpParams({ fromObject: this.toStringMap({ query, ...pageRequest }) });
+    return this.http.get<ApiResponse<PagedResponse<EvaluationArea>>>(`${apiUrl}/search/by-code`, { params });
+  }
+
+  private toStringMap(obj: Record<string, unknown>): Record<string, string> {
+    return Object.fromEntries(
+      Object.entries(obj)
+        .filter(([, v]) => v !== undefined && v !== null)
+        .map(([k, v]) => [k, String(v)])
+    );
+  }
+
   /** Eliminar un área de evaluación */
   delete(id: number): Observable<ApiResponse<void>> {
     return this.http.delete<ApiResponse<void>>(`${apiUrl}/${id}`);

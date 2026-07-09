@@ -29,6 +29,20 @@ export class MedicalImageTypeService {
     return this.http.get<ApiResponse<MedicalImageType[]>>(`${apiUrl}/area/${evaluationAreaId}`);
   }
 
+  /** Búsqueda dinámica por nombre (paginada) → PagedResponse<MedicalImageTypeSummaryDTO> */
+  searchByName(query: string, pageRequest: PageRequest = {}): Observable<ApiResponse<PagedResponse<MedicalImageType>>> {
+    const params = new HttpParams({ fromObject: this.toStringMap({ query, ...pageRequest }) });
+    return this.http.get<ApiResponse<PagedResponse<MedicalImageType>>>(`${apiUrl}/search/by-name`, { params });
+  }
+
+  private toStringMap(obj: Record<string, unknown>): Record<string, string> {
+    return Object.fromEntries(
+      Object.entries(obj)
+        .filter(([, v]) => v !== undefined && v !== null)
+        .map(([k, v]) => [k, String(v)])
+    );
+  }
+
   /** Crear un nuevo tipo de imagen médica → MedicalImageTypeResponseDTO */
   create(dto: Partial<MedicalImageType>): Observable<ApiResponse<MedicalImageTypeExtended>> {
     return this.http.post<ApiResponse<MedicalImageTypeExtended>>(`${apiUrl}`, dto);
