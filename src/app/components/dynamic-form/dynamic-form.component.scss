@@ -3,13 +3,13 @@
 // ─────────────────────────────────────────────────────────────
 @use 'sass:color';
 
-$primary:       #4f46e5;
-$primary-light: #ede9fe;
-$primary-dark:  #3730a3;
-$border:        #e8eaf0;
-$text-main:     #1f2937;
-$text-muted:    #6b7280;
-$error:         #ef4444;
+$primary:       var(--med-primary);
+$primary-light: var(--med-primary-soft);
+$primary-dark:  var(--med-primary-strong);
+$border:        var(--med-border);
+$text-main:     var(--med-text);
+$text-muted:    var(--med-text-muted);
+$error:         var(--med-danger);
 
 // ── Root ──────────────────────────────────────────────────────
 .dynamic-form-root {
@@ -19,16 +19,15 @@ $error:         #ef4444;
 
 // ── Header ────────────────────────────────────────────────────
 .form-header {
-  background: linear-gradient(135deg, $primary 0%, color.adjust($primary, $lightness: 8%) 100%);
-  color: #fff;
+  background: linear-gradient(135deg, $primary 0%, var(--med-primary-hover) 100%);
+  color: var(--med-on-primary);
   padding: 18px 20px 16px;
   border-radius: 13px 13px 0 0;
   margin: 0 0 20px;
 
   h2 {
-    font-size: 15px !important;
-    font-weight: 700 !important;
-    letter-spacing: .01em;
+    font: var(--med-h3);   // DD-003
+    color: inherit;   // va sobre la cabecera azul (--med-on-primary)
     margin: 0;
   }
 }
@@ -44,9 +43,9 @@ $error:         #ef4444;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: .05em;
-  background: rgba(255, 255, 255, .18);
-  color: #fff;
-  border: 1px solid rgba(255, 255, 255, .28);
+  background: color-mix(in srgb, var(--med-on-primary) 18%, transparent);
+  color: var(--med-on-primary);
+  border: 1px solid color-mix(in srgb, var(--med-on-primary) 28%, transparent);
 
   mat-icon {
     font-size: 15px !important;
@@ -58,9 +57,9 @@ $error:         #ef4444;
 .mode-badge-1,
 .mode-badge-2,
 .mode-badge-3 {
-  background: rgba(255, 255, 255, .18);
-  color: #fff;
-  border: 1px solid rgba(255, 255, 255, .28);
+  background: color-mix(in srgb, var(--med-on-primary) 18%, transparent);
+  color: var(--med-on-primary);
+  border: 1px solid color-mix(in srgb, var(--med-on-primary) 28%, transparent);
 }
 
 // ── Form fields ───────────────────────────────────────────────
@@ -116,9 +115,9 @@ form .border-t {
   mat-icon { margin-right: 4px; font-size: 17px; width: 17px; height: 17px; }
 
   &:hover {
-    background: #f5f3ff !important;
+    background: var(--med-primary-soft) !important;
     color: $primary !important;
-    border-color: color.adjust($primary, $lightness: 20%) !important;
+    border-color: var(--med-primary-hover) !important;
   }
 }
 
@@ -126,18 +125,18 @@ form .border-t {
 .btn-create,
 .btn-update,
 .btn-send {
-  background: linear-gradient(135deg, $primary 0%, color.adjust($primary, $lightness: 8%) 100%) !important;
-  color: #fff !important;
+  background: linear-gradient(135deg, $primary 0%, var(--med-primary-hover) 100%) !important;
+  color: var(--med-on-primary) !important;
   border-radius: 9px !important;
   font-size: 13px !important;
   font-weight: 600 !important;
-  box-shadow: 0 2px 8px rgba(79, 70, 229, .32) !important;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--med-primary) 32%, transparent) !important;
   transition: box-shadow .2s, transform .15s !important;
 
   mat-icon { margin-right: 4px; font-size: 17px; width: 17px; height: 17px; }
 
   &:not(:disabled):hover {
-    box-shadow: 0 4px 14px rgba(79, 70, 229, .44) !important;
+    box-shadow: 0 4px 14px color-mix(in srgb, var(--med-primary) 44%, transparent) !important;
     transform: translateY(-1px);
   }
 

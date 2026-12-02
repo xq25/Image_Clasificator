@@ -14,7 +14,7 @@
 // ─────────────────────────────────────────────────────────────
 
 // Único token fijo: el color de marca
-$primary: #4f46e5;
+$primary: var(--med-primary);
 
 // ── Host ──────────────────────────────────────────────────────
 :host {
@@ -42,7 +42,7 @@ $primary: #4f46e5;
 
     .mat-mdc-header-row,
     .mat-mdc-header-cell {
-      background: linear-gradient(90deg, $primary 0%, #6366f1 100%) !important;
+      background: linear-gradient(90deg, $primary 0%, var(--med-primary) 100%) !important;
       position: sticky !important;
       top: 0 !important;
       z-index: 2 !important;
@@ -53,8 +53,8 @@ $primary: #4f46e5;
       font-size: 11px;
       letter-spacing: .06em;
       text-transform: uppercase;
-      color: #fff;
-      background: linear-gradient(90deg, $primary 0%, #6366f1 100%) !important;
+      color: var(--med-on-primary);
+      background: linear-gradient(90deg, $primary 0%, var(--med-primary) 100%) !important;
       border-bottom: none !important;
       padding: 14px 16px;
       position: sticky;
@@ -75,7 +75,7 @@ $primary: #4f46e5;
       transition: background-color .15s ease;
 
       &:hover {
-        background-color: rgba($primary, .08) !important;
+        background-color: color-mix(in srgb, $primary 8%, transparent) !important;
       }
       &:last-child .mdc-data-table__cell {
         border-bottom: none !important;
@@ -86,7 +86,7 @@ $primary: #4f46e5;
 
 // ── ID / uuid ─────────────────────────────────────────────────
 .col-id {
-  font-family: 'Courier New', Courier, monospace;
+  font-family: var(--med-font-mono);
   font-size: 11px !important;
   color: var(--mat-app-on-surface-variant) !important;
   max-width: 130px;
@@ -106,8 +106,8 @@ $primary: #4f46e5;
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    background: linear-gradient(135deg, $primary 0%, #7c73f1 100%);
-    color: #fff;
+    background: linear-gradient(135deg, $primary 0%, var(--med-primary) 100%);
+    color: var(--med-on-primary);
     font-size: 11px;
     font-weight: 700;
     display: flex;
@@ -156,11 +156,11 @@ $primary: #4f46e5;
   &:hover { transform: translateY(-1px); }
 }
 
-.btn-view   { color: #0ea5e9 !important; &:hover { background: rgba(14,  165, 233, .15) !important; } }
-.btn-edit   { color: $primary !important; &:hover { background: rgba(79,  70,  229, .15) !important; } }
-.btn-delete { color: #ef4444 !important; &:hover { background: rgba(239, 68,  68,  .15) !important; } }
-.btn-manage-roles       { color: #10b981 !important; &:hover { background: rgba(16, 185, 129, .15) !important; } }
-.btn-manage-permissions { color: #10b981 !important; &:hover { background: rgba(16, 185, 129, .15) !important; } }
+.btn-view   { color: var(--med-secondary) !important; &:hover { background: rgba(14,  165, 233, .15) !important; } }
+.btn-edit   { color: $primary !important; &:hover { background: color-mix(in srgb, var(--med-primary) 15%, transparent) !important; } }
+.btn-delete { color: var(--med-danger) !important; &:hover { background: color-mix(in srgb, var(--med-danger) 15%, transparent) !important; } }
+.btn-manage-roles       { color: var(--med-success) !important; &:hover { background: color-mix(in srgb, var(--med-success) 15%, transparent) !important; } }
+.btn-manage-permissions { color: var(--med-success) !important; &:hover { background: color-mix(in srgb, var(--med-success) 15%, transparent) !important; } }
 
 // ── Empty state ───────────────────────────────────────────────
 .empty-state {
@@ -193,8 +193,8 @@ $primary: #4f46e5;
 }
 
 .mobile-header {
-  background: linear-gradient(90deg, $primary 0%, #6366f1 100%);
-  color: #fff;
+  background: linear-gradient(90deg, $primary 0%, var(--med-primary) 100%);
+  color: var(--med-on-primary);
   font-weight: 700;
   font-size: 11px;
   letter-spacing: .06em;
@@ -213,7 +213,7 @@ $primary: #4f46e5;
   border-bottom: 1px solid var(--mat-app-outline-variant);
   cursor: pointer;
   transition: background-color .15s ease;
-  &:hover { background-color: rgba($primary, .08); }
+  &:hover { background-color: color-mix(in srgb, $primary 8%, transparent); }
 }
 
 .mobile-row-value {
@@ -352,7 +352,7 @@ $primary: #4f46e5;
   }
 
   &:hover:not([disabled]) {
-    background: rgba($primary, .1) !important;
+    background: color-mix(in srgb, $primary 10%, transparent) !important;
     color: $primary !important;
   }
 }
@@ -371,13 +371,13 @@ $primary: #4f46e5;
   transition: background-color .15s, color .15s;
 
   &:hover:not(.active) {
-    background: rgba($primary, .08);
+    background: color-mix(in srgb, $primary 8%, transparent);
     color: $primary;
   }
 
   &.active {
-    background: linear-gradient(135deg, $primary 0%, #6366f1 100%);
-    color: #fff;
+    background: linear-gradient(135deg, $primary 0%, var(--med-primary) 100%);
+    color: var(--med-on-primary);
     font-weight: 700;
   }
 }

@@ -7,7 +7,7 @@
 // ─────────────────────────────────────────────────────────────
 @use 'sass:color';
 
-$primary: #4f46e5;
+$primary: var(--med-primary);
 
 // ── Root ─────────────────────────────────────────────────────────
 .info-root {
@@ -29,7 +29,7 @@ $primary: #4f46e5;
   text-align: center;
 }
 .loading-text { font-size: 14px; color: var(--mat-app-on-surface-variant); margin: 0; }
-.error-icon   { font-size: 48px !important; width: 48px !important; height: 48px !important; color: #ef4444; }
+.error-icon   { font-size: 48px !important; width: 48px !important; height: 48px !important; color: var(--med-danger); }
 .error-text   { font-size: 15px; color: var(--mat-app-on-surface); margin: 0; }
 
 // ── Page header ──────────────────────────────────────────────────
@@ -41,22 +41,22 @@ $primary: #4f46e5;
 
 .back-btn {
   color: $primary !important;
-  background: rgba($primary, .10) !important;
+  background: color-mix(in srgb, $primary 10%, transparent) !important;
   border-radius: 10px !important;
   flex-shrink: 0;
-  &:hover { background: rgba($primary, .18) !important; }
+  &:hover { background: color-mix(in srgb, $primary 18%, transparent) !important; }
 }
 
 .page-header__icon {
   width: 44px;
   height: 44px;
   border-radius: 12px;
-  background: linear-gradient(135deg, $primary 0%, #6366f1 100%);
+  background: linear-gradient(135deg, $primary 0%, var(--med-primary) 100%);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  mat-icon { color: #fff; font-size: 22px; width: 22px; height: 22px; }
+  mat-icon { color: var(--med-on-primary); font-size: 22px; width: 22px; height: 22px; }
 }
 
 .page-header__text { display: flex; flex-direction: column; gap: 2px; }
@@ -82,15 +82,15 @@ $primary: #4f46e5;
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  background: linear-gradient(135deg, $primary 0%, #6366f1 100%);
-  color: #fff;
+  background: linear-gradient(135deg, $primary 0%, var(--med-primary) 100%);
+  color: var(--med-on-primary);
   font-weight: 700;
   font-size: 18px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  box-shadow: 0 2px 8px rgba(79,70,229,.35);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--med-primary) 35%, transparent);
 }
 
 .patient-main {
@@ -208,7 +208,7 @@ $primary: #4f46e5;
   width: 32px;
   height: 32px;
   border-radius: 8px;
-  background: rgba($primary, .12);
+  background: color-mix(in srgb, $primary 12%, transparent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -218,7 +218,7 @@ $primary: #4f46e5;
 
 .section-badge {
   margin-left: auto;
-  background: rgba($primary, .12);
+  background: color-mix(in srgb, $primary 12%, transparent);
   color: $primary;
   font-size: 11px;
   font-weight: 700;
@@ -261,8 +261,8 @@ $primary: #4f46e5;
   border-collapse: collapse;
 
   ::ng-deep th.mat-mdc-header-cell {
-    background: linear-gradient(90deg, $primary 0%, #6366f1 100%);
-    color: #fff !important;
+    background: linear-gradient(90deg, $primary 0%, var(--med-primary) 100%);
+    color: var(--med-on-primary) !important;
     font-size: 11px !important;
     font-weight: 700 !important;
     letter-spacing: .05em;
@@ -280,7 +280,7 @@ $primary: #4f46e5;
   }
 
   ::ng-deep tr.mat-mdc-row:hover td {
-    background: rgba($primary, .07) !important;
+    background: color-mix(in srgb, $primary 7%, transparent) !important;
   }
 
   ::ng-deep tr.mat-mdc-row:last-child td {
@@ -360,9 +360,9 @@ $primary: #4f46e5;
   justify-content: space-between;
   gap: 8px;
   padding: 10px 12px;
-  background: rgba($primary, .08);
+  background: color-mix(in srgb, $primary 8%, transparent);
   border-radius: 8px;
-  border: 1px solid rgba($primary, .22);
+  border: 1px solid color-mix(in srgb, $primary 22%, transparent);
 }
 
 .diag-name {
@@ -373,7 +373,7 @@ $primary: #4f46e5;
 
 .diag-code-badge {
   background: $primary;
-  color: #fff;
+  color: var(--med-on-primary);
   font-size: 11px;
   font-weight: 700;
   padding: 2px 8px;
@@ -455,14 +455,14 @@ $primary: #4f46e5;
   transition: background .15s;
 
   &:last-child { border-bottom: none; }
-  &:hover { background: rgba($primary, .06); }
+  &:hover { background: color-mix(in srgb, $primary 6%, transparent); }
 }
 
 .diag-index {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: rgba($primary, .12);
+  background: color-mix(in srgb, $primary 12%, transparent);
   color: $primary;
   font-size: 12px;
   font-weight: 700;
@@ -484,7 +484,7 @@ $primary: #4f46e5;
   white-space: nowrap;
   flex-shrink: 0;
 
-  &--main      { background: rgba(#1d4ed8, .14); color: #3b82f6; }
+  &--main      { background: rgba(var(--med-primary-strong), .14); color: var(--med-primary); }
   &--secondary { background: var(--mat-app-surface-variant); color: var(--mat-app-on-surface-variant); }
 }
 
@@ -497,6 +497,6 @@ $primary: #4f46e5;
   font-size: 0.65rem;
   font-weight: 600;
   vertical-align: middle;
-  background: rgba(239, 68, 68, 0.12);
-  color: #b91c1c;
+  background: color-mix(in srgb, var(--med-danger) 12%, transparent);
+  color: var(--med-danger);
 }

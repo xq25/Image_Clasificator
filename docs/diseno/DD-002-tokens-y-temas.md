@@ -62,7 +62,12 @@ Una única capa de **tokens CSS** (`--med-*`), organizada en tres niveles:
 ## Consecuencias
 
 - Los componentes nuevos o migrados usan solo `var(--med-*)`.
-- Los colores fijos que siguen en los componentes se migran en el paso de limpieza (estética, paso 3). Ejemplos:
-  - cabecera morada de `dynamic-table`;
-  - tarjetas de `classify.component`.
+- **Limpieza (estética, paso 3):** se migraron a tokens los ~850 colores fijos de los `.scss` de componentes y páginas:
+  - la paleta índigo y gris de la plantilla pasó a roles `--med-*`;
+  - los `rgba(...)` pasaron a `color-mix(in srgb, var(--med-*) N%, transparent)`;
+  - se eliminaron los bloques `:host-context(.dark-theme)` escritos a mano, porque los tokens ya resuelven el modo oscuro.
+- **Colores fijos que se conservan a propósito:**
+  - el rojo de la marca de Google en el botón de login;
+  - `CATEGORY_COLORS` de la clasificación (DD-001);
+  - el fondo negro de previsualización de imágenes.
 - Cambiar la paleta de toda la app consiste en editar `_tokens.scss`.

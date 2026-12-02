@@ -46,5 +46,6 @@ Angular Material usa la misma familia: en `mat.theme` se fija `brand-family: Man
 ## Consecuencias
 
 - Los componentes no fijan `font-family` ni `font-size`: usan la etiqueta semántica o una clase `.med-*`.
-- Los tamaños fijos que quedan en los componentes se migran en la limpieza de estilos. Por ejemplo, el título de `systemData`, que hoy rinde a 16px.
+- **Ya migrados a la escala:** los títulos y subtítulos de cabeceras (`.header-title`, `.page-title`, `.header-bar h2/p`), de paneles (`.panel-title`, `.detail-title`, `.card-title`) y de secciones (`.section-title`).
+- **Pendiente:** el resto de `font-size` de componentes (tablas, chips, etiquetas), que se ajusta a la escala a medida que se toque cada pantalla.
 - Se agregan tres familias de Google Fonts, aprobadas por el equipo el 2026-12-02.

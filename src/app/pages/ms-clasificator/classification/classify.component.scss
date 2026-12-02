@@ -28,8 +28,8 @@
   box-shadow: 0 4px 16px rgba(0,0,0,.15);
   animation: slideIn .2s ease;
 
-  &--success { background: #1e7e34; color: #fff; }
-  &--error   { background: #c62828; color: #fff; }
+  &--success { background: var(--med-success); color: var(--med-on-primary); }
+  &--error   { background: var(--med-danger); color: var(--med-on-primary); }
 }
 
 @keyframes slideIn {
@@ -278,7 +278,7 @@ kbd {
 
   &--active {
     background: color-mix(in srgb, var(--mat-sys-on-background) 4%, transparent);
-    .cat-card { box-shadow: 0 0 0 2px var(--cat-color, #5d5fef), 0 4px 20px rgba(0,0,0,.12); }
+    .cat-card { box-shadow: 0 0 0 2px var(--cat-color, var(--med-primary)), 0 4px 20px rgba(0,0,0,.12); }
   }
 }
 
@@ -392,7 +392,7 @@ kbd {
   width: 100%;
   border-radius: 14px;
   overflow: hidden;
-  background: #1a1a2e;
+  background: var(--med-text);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -441,7 +441,7 @@ kbd {
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  color: rgba(255,255,255,.25);
+  color: color-mix(in srgb, var(--med-on-primary) 25%, transparent);
   font-size: 12px;
   pointer-events: none;
 }
@@ -458,7 +458,7 @@ kbd {
   top: 10px;
   left: 10px;
   background: rgba(0,0,0,.6);
-  color: #fff;
+  color: var(--med-on-primary);
   font-size: 11px;
   font-weight: 600;
   padding: 2px 9px;
@@ -479,7 +479,7 @@ kbd {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: rgba(255,255,255,.8);
+  color: color-mix(in srgb, var(--med-on-primary) 80%, transparent);
   cursor: pointer;
   backdrop-filter: blur(4px);
 
@@ -491,7 +491,7 @@ kbd {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: color-mix(in srgb, var(--di-color, #5d5fef) 18%, transparent);
+  background: color-mix(in srgb, var(--di-color, var(--med-primary)) 18%, transparent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -504,7 +504,7 @@ kbd {
   align-items: center;
   gap: 4px;
   padding: 10px 18px;
-  border: 2.5px solid var(--di-color, #5d5fef);
+  border: 2.5px solid var(--di-color, var(--med-primary));
   border-radius: 14px;
   background: rgba(10, 10, 20, .72);
   backdrop-filter: blur(6px);
@@ -524,7 +524,7 @@ kbd {
 .di-name {
   font-size: 13px;
   font-weight: 700;
-  color: #fff;
+  color: var(--med-on-primary);
   line-height: 1.2;
   max-width: 120px;
   overflow: hidden;
@@ -535,7 +535,7 @@ kbd {
 .di-codes {
   font-size: 10px;
   font-weight: 500;
-  color: var(--di-color, #a5b4fc);
+  color: var(--di-color, var(--med-border-strong));
   background: color-mix(in srgb, var(--di-color) 20%, transparent);
   padding: 1px 8px;
   border-radius: 20px;
@@ -669,10 +669,10 @@ kbd {
   }
 
   &--discard {
-    color: #ef4444;
-    border: 1.5px solid color-mix(in srgb, #ef4444 35%, var(--mat-sys-outline));
-    background: color-mix(in srgb, #ef4444 8%, var(--mat-sys-surface));
-    &:hover { background: color-mix(in srgb, #ef4444 15%, var(--mat-sys-surface)); border-color: #ef4444; }
+    color: var(--med-danger);
+    border: 1.5px solid color-mix(in srgb, var(--med-danger) 35%, var(--mat-sys-outline));
+    background: color-mix(in srgb, var(--med-danger) 8%, var(--mat-sys-surface));
+    &:hover { background: color-mix(in srgb, var(--med-danger) 15%, var(--mat-sys-surface)); border-color: var(--med-danger); }
   }
 }
 
@@ -888,7 +888,7 @@ kbd {
   }
 }
 
-.detail-code { font-weight: 700; font-family: monospace; }
+.detail-code { font-weight: 700; font-family: var(--med-font-mono); }
 .detail-name { flex: 1; font-size: 13px; }
 
 .detail-actions {

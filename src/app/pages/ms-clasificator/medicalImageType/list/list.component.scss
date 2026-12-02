@@ -15,15 +15,15 @@
   animation: toast-in 0.2s ease;
 
   &--success {
-    background-color: #d4edda;
-    color: #155724;
-    border: 1px solid #c3e6cb;
+    background-color: var(--med-success-soft);
+    color: var(--med-success);
+    border: 1px solid var(--med-success-soft);
   }
 
   &--error {
-    background-color: #f8d7da;
-    color: #721c24;
-    border: 1px solid #f5c6cb;
+    background-color: var(--med-danger-soft);
+    color: var(--med-danger);
+    border: 1px solid var(--med-danger-soft);
   }
 }
 
@@ -67,7 +67,7 @@
   align-items: center;
   gap: 1rem;
   padding: 0.75rem 1rem;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--med-border);
 }
 
 .search-input-wrap {
@@ -75,16 +75,16 @@
   align-items: center;
   flex: 1;
   gap: 0.5rem;
-  background: #f9fafb;
-  border: 1px solid #e5e7eb;
+  background: var(--med-surface-alt);
+  border: 1px solid var(--med-border);
   border-radius: 8px;
   padding: 0 0.75rem;
   transition: border-color 0.2s, box-shadow 0.2s;
 
   &:focus-within {
-    border-color: #6366f1;
-    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
-    background: #fff;
+    border-color: var(--med-primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--med-primary) 10%, transparent);
+    background: var(--med-surface);
   }
 }
 
@@ -92,7 +92,7 @@
   font-size: 18px;
   width: 18px;
   height: 18px;
-  color: #9ca3af;
+  color: var(--med-text-muted);
   flex-shrink: 0;
 }
 
@@ -102,15 +102,15 @@
   background: transparent;
   outline: none;
   font-size: 14px;
-  color: #111827;
+  color: var(--med-text);
   padding: 0.55rem 0;
 
-  &::placeholder { color: #9ca3af; }
+  &::placeholder { color: var(--med-text-muted); }
 }
 
 .search-results-label {
   font-size: 13px;
-  color: #6b7280;
+  color: var(--med-text-muted);
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -132,13 +132,12 @@
   align-items: center;
   justify-content: space-between;
   padding: 1rem 1.25rem;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--med-border);
 }
 
 .panel-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: #111827;
+  font: var(--med-h3);   // DD-003
+  color: var(--med-text);
   margin: 0;
 }
 
@@ -160,7 +159,7 @@
   align-items: center;
   gap: 0.5rem;
   padding: 3rem 1rem;
-  color: #9ca3af;
+  color: var(--med-text-muted);
 
   mat-icon {
     font-size: 2.5rem;
@@ -181,12 +180,12 @@
   border-radius: 12px;
   font-size: 12px;
   font-weight: 500;
-  background: #e8f4fd;
-  color: #1976d2;
+  background: var(--med-primary-soft);
+  color: var(--med-primary);
 
   &--none {
-    background: #f3f4f6;
-    color: #9ca3af;
+    background: var(--med-surface-alt);
+    color: var(--med-text-muted);
   }
 }
 
@@ -198,19 +197,19 @@
   gap: 0.75rem;
   padding: 1rem;
   border-radius: 10px;
-  background: #f0f7ff;
-  border: 1px solid #bfdbfe;
+  background: var(--med-primary-soft);
+  border: 1px solid var(--med-border-strong);
   margin-bottom: 1rem;
 
   &__icon {
     width: 40px;
     height: 40px;
     border-radius: 8px;
-    background: #dbeafe;
+    background: var(--med-primary-soft);
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #1d4ed8;
+    color: var(--med-primary-strong);
     flex-shrink: 0;
   }
 
@@ -225,14 +224,14 @@
     font-size: 11px;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    color: #6b7280;
+    color: var(--med-text-muted);
     font-weight: 600;
   }
 
   &__name {
     font-size: 14px;
     font-weight: 600;
-    color: #1e3a8a;
+    color: var(--med-primary-strong);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -240,7 +239,7 @@
 
   &__code {
     font-size: 12px;
-    color: #3b82f6;
+    color: var(--med-primary);
   }
 }
 
@@ -250,9 +249,9 @@
   gap: 0.5rem;
   padding: 0.75rem 1rem;
   border-radius: 8px;
-  background: #f9fafb;
-  border: 1px dashed #d1d5db;
-  color: #9ca3af;
+  background: var(--med-surface-alt);
+  border: 1px dashed var(--med-border);
+  color: var(--med-text-muted);
   font-size: 13px;
   margin-bottom: 1rem;
 
@@ -270,7 +269,7 @@
 .assign-area-label {
   font-size: 13px;
   font-weight: 600;
-  color: #374151;
+  color: var(--med-text);
 }
 
 .assign-area-row {
@@ -299,15 +298,14 @@
   padding: 0.75rem 1rem;
 
   h2 {
-    font-size: 15px;
-    font-weight: 600;
+    font: var(--med-h2);   // DD-003
+    color: var(--med-text);
     margin: 0;
-    color: #111827;
   }
 
   p {
-    font-size: 12px;
-    color: #6b7280;
+    font: var(--med-subtitle);   // DD-003
+    color: var(--med-text-muted);
     margin: 0;
   }
 }
