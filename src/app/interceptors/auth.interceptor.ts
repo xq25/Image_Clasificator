@@ -1,4 +1,4 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable } from '@angular/core';
 import {
   HttpRequest,
   HttpHandler,
@@ -6,14 +6,18 @@ import {
   HttpInterceptor,
   HttpErrorResponse
 } from '@angular/common/http';
-import { catchError, Observable, throwError } from 'rxjs';
+import { catchError, from, Observable, switchMap, throwError } from 'rxjs';
 import { SecurityService } from '@app/services/ms-security/security';
 import { Router } from '@angular/router';
 import Swal from 'sweetalert2';
+import { environment } from '../../environments/environment';
+
+/** Mensaje del filtro de ms-clasificator cuando ms-security no respondió (no es un token inválido). */
+const SECURITY_VALIDATION_FAILED = 'Error al validar permisos';
 
 @Injectable()
 export class AuthInterceptor implements HttpInterceptor {
-  
+
   constructor(
     private securityService: SecurityService,
     private router: Router
@@ -23,7 +27,7 @@ export class AuthInterceptor implements HttpInterceptor {
     const token = this.securityService.activeToken;
 
     // Si la solicitud es para rutas públicas, no adjunta el token
-    if (request.url.includes('/login') || 
+    if (request.url.includes('/login') ||
         request.url.includes('/register') ||
         request.url.includes('/token-validation') ||
         request.url.includes('/reset-password') ||
@@ -41,14 +45,22 @@ export class AuthInterceptor implements HttpInterceptor {
       });
     }
 
+    const isClasificator = request.url.startsWith(environment.url_backend_clasificator);
+
     return next.handle(authRequest).pipe(
       catchError((err: HttpErrorResponse) => {
-        // Extrae el mensaje específico del backend
+        // Todas las respuestas de error usan ApiResponse { success, message, timestamp }
         const errorBody = err.error || {};
-        const backendMessage = errorBody.message || 'Error desconocido';
+        const backendMessage: string = (typeof errorBody === 'object' && errorBody.message) || 'Error desconocido';
+
+        // ms-clasificator responde 401 "Error al validar permisos" cuando ms-security no respondió:
+        // no es un token vencido, así que no se cierra la sesión; se ofrece reintentar.
+        if (isClasificator && err.status === 401 && backendMessage === SECURITY_VALIDATION_FAILED) {
+          return this.offerRetry(request, next, err, backendMessage);
+        }
 
         switch (err.status) {
-          case 401: // Token inválido o expirado
+          case 401: // Token faltante, inválido o expirado
             Swal.fire({
               title: 'Sesión expirada',
               text: backendMessage,
@@ -60,7 +72,7 @@ export class AuthInterceptor implements HttpInterceptor {
             this.router.navigateByUrl('/auth/authentication/login');
             return new Observable<never>();
 
-          case 403: // Sin permisos
+          case 403: // Sin permisos para la ruta
             Swal.fire({
               title: 'Acceso denegado',
               text: backendMessage,
@@ -70,10 +82,33 @@ export class AuthInterceptor implements HttpInterceptor {
             this.router.navigateByUrl('/dashboard');
             return new Observable<never>();
 
+          case 503: // ms-security no disponible (altas/consultas de pacientes y doctores)
+            return this.offerRetry(request, next, err, backendMessage);
+
           case 400:
+            // En ms-clasificator el 400 es validación, formato o negocio: lo muestra el componente
+            // con su `message` (apiErrorMessage), para no duplicar el aviso.
+            if (!isClasificator) {
+              Swal.fire({ title: 'Error', text: backendMessage, icon: 'error', timer: 5000 });
+            }
+            return throwError(() => err);
+
+          case 413: // Archivo mayor al límite de subida (10 MB)
+            Swal.fire({ title: 'Archivo demasiado grande', text: backendMessage, icon: 'error', timer: 5000 });
+            return throwError(() => err);
+
+          case 404: // Ruta inexistente
+          case 405: // Método no permitido
+          case 415: // Content-Type no soportado
+            Swal.fire({ title: 'Petición no válida', text: backendMessage, icon: 'error', timer: 5000 });
+            return throwError(() => err);
+
+          case 0: // Sin conexión con el servidor
+            Swal.fire({ title: 'Sin conexión', text: 'No se pudo conectar con el servidor', icon: 'error', timer: 5000 });
+            return throwError(() => err);
+
           case 500:
           default:
-            // Para otros errores, retorna el error para manejar en el componente
             Swal.fire({
               title: 'Error',
               text: backendMessage,
@@ -83,6 +118,30 @@ export class AuthInterceptor implements HttpInterceptor {
             return throwError(() => err);
         }
       })
+    );
+  }
+
+  /**
+   * Servicio de seguridad no disponible: ofrece reintentar la misma petición.
+   * Si el usuario cancela, propaga el error para que el componente libere su estado de carga.
+   */
+  private offerRetry(
+    request: HttpRequest<any>,
+    next: HttpHandler,
+    err: HttpErrorResponse,
+    message: string
+  ): Observable<HttpEvent<any>> {
+    return from(Swal.fire({
+      title: 'Servicio de seguridad no disponible',
+      text: message,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Reintentar',
+      cancelButtonText: 'Cancelar',
+    })).pipe(
+      switchMap(result => result.isConfirmed
+        ? this.intercept(request, next)
+        : throwError(() => err))
     );
   }
 }
