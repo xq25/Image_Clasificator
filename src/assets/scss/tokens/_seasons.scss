@@ -1,0 +1,39 @@
+// ═══════════════════════════════════════════════════════════════════════════
+// TEMPORADAS (DD-002) — cambios estéticos rápidos sin tocar componentes.
+//
+// Una temporada es una clase en <html> (`season-<nombre>`) que SOLO redefine
+// tokens de acento. Se activa con `activeSeason` en src/app/config.ts
+// ('' = sin temporada). Para crear una nueva: ver docs/diseno/README.md.
+//
+// Regla: no redefinir --med-primary en modo claro salvo que la temporada lo
+// exija; el azul es la identidad médica. Preferir --med-accent / --med-secondary.
+// Cada temporada debe definir también su variante oscura.
+// ═══════════════════════════════════════════════════════════════════════════
+
+// Octubre rosa — concientización sobre cáncer de mama.
+html.season-octubre-rosa {
+  --med-accent: #d63a7a;
+  --med-accent-soft: #fbe6ef;
+  --med-secondary: #e0609a;
+  --med-secondary-soft: #fcebf3;
+}
+html.dark-theme.season-octubre-rosa {
+  --med-accent: #f08bb5;
+  --med-accent-soft: #3b1528;
+  --med-secondary: #f4a6c7;
+  --med-secondary-soft: #3b1528;
+}
+
+// Navidad — acentos verde y rojo suaves, manteniendo el azul principal.
+html.season-navidad {
+  --med-accent: #1f8a5b;
+  --med-accent-soft: #e2f3ea;
+  --med-secondary: #c8414b;
+  --med-secondary-soft: #fae6e8;
+}
+html.dark-theme.season-navidad {
+  --med-accent: #5fd08a;
+  --med-accent-soft: #123524;
+  --med-secondary: #f0717b;
+  --med-secondary-soft: #3d1a1e;
+}

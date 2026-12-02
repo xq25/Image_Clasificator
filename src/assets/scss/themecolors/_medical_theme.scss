@@ -1,0 +1,41 @@
+// Tema de color médico (DD-002): conecta Angular Material con los tokens --med-*.
+// Es el tema por defecto (config.ts → activeTheme: 'medical_theme').
+html.medical_theme {
+  --mat-sys-primary: var(--med-primary);
+  --mat-sys-on-primary: var(--med-on-primary);
+  --mat-sys-primary-fixed-dim: var(--med-primary-soft);
+  --mat-sys-primary-container: var(--med-primary-soft);
+  --mat-sys-on-primary-container: var(--med-primary-strong);
+  --mat-sys-secondary: var(--med-secondary);
+  --mat-sys-secondary-fixed-dim: var(--med-secondary-soft);
+  --mat-sys-tertiary: var(--med-accent);
+  --mat-sys-error: var(--med-danger);
+  --mat-sys-error-fixed-dim: var(--med-danger-soft);
+
+  --mat-sys-background: var(--med-bg);
+  --mat-sys-surface: var(--med-surface);
+  --mat-sys-surface-bright: var(--med-bg);
+  --mat-sys-surface-container: var(--med-surface);
+  --mat-sys-surface-container-low: var(--med-surface);
+  --mat-sys-surface-container-high: var(--med-surface-alt);
+  --mat-sys-on-background: var(--med-text);
+  --mat-sys-on-surface: var(--med-text);
+  --mat-sys-on-surface-variant: var(--med-text-muted);
+  --mat-sys-outline: var(--med-border);
+  --mat-sys-outline-variant: var(--med-border);
+  --mat-form-field-outlined-hover-outline-color: var(--med-border-strong);
+
+  --mat-sys-corner-small: var(--med-radius-sm);
+  --mat-sys-corner-medium: var(--med-radius-md);
+  --mat-sys-corner-large: var(--med-radius-lg);
+  --mat-sys-level1: var(--med-shadow-sm);
+  --mat-sys-level2: var(--med-shadow-md);
+
+  // Colores semánticos que usan Tailwind (globals.css) y _variables.scss
+  --info-color: var(--med-info);
+  --warning-color: var(--med-warning);
+  --success-color: var(--med-success);
+  --lightinfo-color: var(--med-info-soft);
+  --lightwarning-color: var(--med-warning-soft);
+  --lightsuccess-color: var(--med-success-soft);
+}

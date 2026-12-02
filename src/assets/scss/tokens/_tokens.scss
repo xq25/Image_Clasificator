@@ -1,0 +1,142 @@
+// ═══════════════════════════════════════════════════════════════════════════
+// TOKENS DE DISEÑO — fuente única de la estética de la app (DD-002).
+//
+// Reglas:
+//  - Los componentes usan SOLO estos tokens (var(--med-*)), nunca un hex.
+//  - Claro = valores por defecto en `html`; oscuro = `html.dark-theme`.
+//  - Una temporada (`html.season-*`, ver _seasons.scss) solo redefine tokens
+//    de acento; nunca toca componentes.
+//  - Paleta base tomada de la web de un hospital (ver docs/diseno/DD-002).
+// ═══════════════════════════════════════════════════════════════════════════
+
+html {
+  // ─── Paleta base (no usar directo en componentes; usar los roles) ──────────
+  --med-blue-700: #001699;
+  --med-blue-600: #011dcc;
+  --med-blue-500: #0020e0;
+  --med-sky-500: #13b7ff;
+  --med-sky-400: #5bc3ef;
+  --med-sky-300: #89d4f4;
+  --med-sky-200: #c1e5f6;
+  --med-sky-100: #daf1fb;
+  --med-sky-50: #eef8fe;
+  --med-ocean-500: #018fbf;
+  --med-teal-500: #009dac;
+  --med-green-500: #3bb867;
+  --med-green-400: #3cc74b;
+  --med-slate-900: #263645;
+  --med-slate-800: #283545;
+  --med-slate-500: #65717b;
+  --med-gray-200: #e2e5f1;
+  --med-gray-100: #f3f5f9;
+
+  // ─── Roles de color (modo claro) ───────────────────────────────────────────
+  --med-primary: var(--med-blue-500);          // acción principal, títulos destacados
+  --med-primary-hover: var(--med-blue-600);
+  --med-primary-strong: var(--med-blue-700);   // énfasis, estados activos
+  --med-on-primary: #ffffff;                   // texto sobre primary
+  --med-primary-soft: var(--med-sky-50);       // fondos suaves de selección
+  --med-secondary: var(--med-sky-500);         // acento secundario, enlaces
+  --med-secondary-soft: var(--med-sky-100);
+  --med-accent: var(--med-teal-500);           // acento clínico (lo redefine una temporada)
+  --med-accent-soft: #dff4f6;
+  --med-info: var(--med-ocean-500);
+  --med-info-soft: var(--med-sky-100);
+  --med-success: var(--med-green-500);
+  --med-success-soft: #e3f6ea;
+  --med-warning: #e8a317;
+  --med-warning-soft: #fdf3dc;
+  --med-danger: #d9434f;
+  --med-danger-soft: #fbe7e9;
+
+  --med-bg: var(--med-gray-100);               // fondo de página
+  --med-surface: #ffffff;                      // tarjetas, hojas
+  --med-surface-alt: var(--med-sky-50);        // filas alternas, cabeceras suaves
+  --med-border: var(--med-gray-200);
+  --med-border-strong: var(--med-sky-200);
+  --med-text: var(--med-slate-900);            // texto principal y títulos
+  --med-text-muted: var(--med-slate-500);      // subtítulos, ayudas
+  --med-text-code: var(--med-ocean-500);       // códigos CIE-10
+  --med-backdrop: rgba(38, 54, 69, 0.45);      // fondo detrás de hojas y diálogos
+  --med-focus-ring: 0 0 0 3px rgba(0, 32, 224, 0.25);
+
+  // ─── Forma: bordes suaves ──────────────────────────────────────────────────
+  --med-radius-xs: 6px;    // chips, badges
+  --med-radius-sm: 8px;    // inputs, botones
+  --med-radius-md: 12px;   // tarjetas
+  --med-radius-lg: 20px;   // hojas inferiores (esquinas superiores)
+  --med-radius-pill: 999px;
+
+  // ─── Sombras suaves ────────────────────────────────────────────────────────
+  --med-shadow-sm: 0 1px 2px rgba(38, 54, 69, 0.06), 0 1px 3px rgba(38, 54, 69, 0.08);
+  --med-shadow-md: 0 4px 16px rgba(38, 54, 69, 0.08);
+  --med-shadow-lg: 0 -8px 32px rgba(38, 54, 69, 0.16);   // hoja inferior
+
+  // ─── Espaciado ─────────────────────────────────────────────────────────────
+  --med-space-1: 4px;
+  --med-space-2: 8px;
+  --med-space-3: 12px;
+  --med-space-4: 16px;
+  --med-space-5: 24px;
+  --med-space-6: 32px;
+
+  // ─── Movimiento ────────────────────────────────────────────────────────────
+  --med-dur-fast: 150ms;
+  --med-dur-base: 250ms;
+  --med-ease-out: cubic-bezier(0.32, 0.72, 0, 1);
+
+  // ─── Tipografía (DD-003, opción A) ─────────────────────────────────────────
+  --med-font-heading: "Manrope", "Inter", system-ui, sans-serif;
+  --med-font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --med-font-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", monospace;
+
+  //               peso  tamaño/interlineado  familia
+  --med-h1: 700 28px/1.25 var(--med-font-heading);   // título de página
+  --med-h2: 700 22px/1.3 var(--med-font-heading);    // sección / tarjeta
+  --med-h3: 600 18px/1.35 var(--med-font-heading);   // panel, hoja inferior
+  --med-h4: 600 16px/1.4 var(--med-font-heading);    // subsección
+  --med-subtitle: 500 15px/1.5 var(--med-font-body); // bajada de títulos (color muted)
+  --med-body: 400 15px/1.6 var(--med-font-body);     // párrafos
+  --med-body-sm: 400 14px/1.55 var(--med-font-body); // tablas, formularios
+  --med-label: 500 13px/1.4 var(--med-font-body);    // etiquetas, botones
+  --med-caption: 500 12px/1.4 var(--med-font-body);  // chips, metadatos
+  --med-code: 500 13px/1.4 var(--med-font-mono);     // códigos CIE-10
+}
+
+// ─── Modo oscuro ─────────────────────────────────────────────────────────────
+// Los azules profundos (#0020E0) no tienen contraste sobre fondo oscuro:
+// el primario pasa al celeste de la paleta.
+html.dark-theme {
+  --med-primary: var(--med-sky-400);
+  --med-primary-hover: var(--med-sky-300);
+  --med-primary-strong: var(--med-sky-300);
+  --med-on-primary: #06202e;
+  --med-primary-soft: #0b2a3d;
+  --med-secondary: var(--med-sky-300);
+  --med-secondary-soft: #0b3a52;
+  --med-accent: #33c6d4;
+  --med-accent-soft: #0a3439;
+  --med-info: var(--med-sky-400);
+  --med-info-soft: #0b3a52;
+  --med-success: #5fd08a;
+  --med-success-soft: #123524;
+  --med-warning: #f2bd4d;
+  --med-warning-soft: #3a2d0f;
+  --med-danger: #f0717b;
+  --med-danger-soft: #3d1a1e;
+
+  --med-bg: #121c26;
+  --med-surface: #16212c;
+  --med-surface-alt: #1c2a37;
+  --med-border: #2b3b4c;
+  --med-border-strong: #3a5068;
+  --med-text: #eef8fe;
+  --med-text-muted: #9aa7b2;
+  --med-text-code: var(--med-sky-300);
+  --med-backdrop: rgba(0, 0, 0, 0.55);
+  --med-focus-ring: 0 0 0 3px rgba(91, 195, 239, 0.35);
+
+  --med-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --med-shadow-md: 0 4px 16px rgba(0, 0, 0, 0.35);
+  --med-shadow-lg: 0 -8px 32px rgba(0, 0, 0, 0.5);
+}
