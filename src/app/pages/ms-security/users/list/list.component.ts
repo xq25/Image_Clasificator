@@ -20,6 +20,7 @@ import { UserRole } from '@app/models/UserRole';
 import { UserService } from '@app/services/ms-security/user-service';
 import { RoleService } from '@app/services/ms-security/role-service';
 import { UserRoleService } from '@app/services/ms-security/user-role-service';
+import { BottomSheetComponent } from '@app/components/bottom-sheet/bottom-sheet.component';
 
 interface Toast {
   message: string;
@@ -30,6 +31,7 @@ interface Toast {
   selector: 'app-list',
   standalone: true,
   imports: [
+    BottomSheetComponent,
     CommonModule,
     FormsModule,
     DynamicTableComponent,

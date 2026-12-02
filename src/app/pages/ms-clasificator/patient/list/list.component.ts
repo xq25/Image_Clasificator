@@ -16,6 +16,7 @@ import { UserService } from '@app/services/ms-security/user-service';
 import { Patient, PatientExtended, Sex } from '@app/models/ms-clasificator/Patient/Patient';
 import { extractContent, extractPaginationMeta } from '@app/models/ms-clasificator/Pagination';
 import { User } from '@app/models/User';
+import { BottomSheetComponent } from '@app/components/bottom-sheet/bottom-sheet.component';
 
 interface Toast {
   message: string;
@@ -26,6 +27,7 @@ interface Toast {
   selector: 'app-list',
   standalone: true,
   imports: [
+    BottomSheetComponent,
     CommonModule,
     DynamicTableComponent,
     DynamicFormComponent,

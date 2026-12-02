@@ -28,6 +28,7 @@ import { DynamicTableComponent, TableAction, TableColumn } from '@app/components
 import { ConfirmDeleteComponent } from '@app/components/confirm-delete/confirm-delete.component';
 import { apiErrorMessage } from '@app/models/ms-clasificator/ApiResponse';
 import { activeBadge, isRetired, RETIRE_SUBMESSAGE } from '@app/models/ms-clasificator/SoftDelete';
+import { BottomSheetComponent } from '@app/components/bottom-sheet/bottom-sheet.component';
 
 interface Toast { message: string; type: 'success' | 'error'; }
 
@@ -48,6 +49,7 @@ const COLORS = [
   selector: 'app-dataset-list',
   standalone: true,
   imports: [
+    BottomSheetComponent,
     CommonModule,
     FormsModule,
     MatButtonModule,

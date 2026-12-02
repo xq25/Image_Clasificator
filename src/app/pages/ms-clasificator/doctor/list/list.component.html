@@ -7,7 +7,7 @@
     </div>
   }
 
-  <div class="split-layout" [class.panel-open]="panelOpen()">
+  <div class="split-layout">
 
     <!-- ══════════════════════════════════════════
          COLUMNA IZQUIERDA: header + tabla
@@ -84,9 +84,7 @@
     ══════════════════════════════════════════ -->
     @if (panelOpen()) {
       <!-- Backdrop solo visible en móvil -->
-      <div class="mobile-backdrop" (click)="closePanel()"></div>
-
-      <mat-card class="cardWithShadow form-panel">
+      <app-bottom-sheet ariaLabel="Panel de doctor" (closed)="closePanel()">
 
         <!-- Panel header -->
         @if (isAreasMode()) {
@@ -278,7 +276,7 @@
           }
         </div>
 
-      </mat-card>
+      </app-bottom-sheet>
     }
 
   </div>

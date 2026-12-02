@@ -7,8 +7,9 @@ Registro de las decisiones de diseño visual y de interacción del front. Cada d
 | [DD-001](DD-001-clasificacion-por-deslizamiento.md) | Clasificación de imágenes por deslizamiento (estilo tinder) | Aceptada |
 | [DD-002](DD-002-tokens-y-temas.md) | Tokens de diseño, tema claro/oscuro y temporadas | Aceptada |
 | [DD-003](DD-003-tipografia.md) | Tipografía: Manrope, Inter y JetBrains Mono | Aceptada |
+| [DD-004](DD-004-hoja-inferior.md) | Hoja inferior única para ver, crear y editar | Aceptada |
 
-Pendientes de documentar al implementarse: hoja inferior única para ver, crear y editar (DD-004) e íconos solo de Material Icons (DD-005).
+Pendiente de documentar al implementarse: íconos solo de Material Icons (DD-005).
 
 ## Reglas rápidas para quien escribe componentes
 
@@ -16,7 +17,8 @@ Pendientes de documentar al implementarse: hoja inferior única para ver, crear 
 2. **Títulos con etiquetas semánticas** (`h1`–`h4`) o con las clases `.med-h1`…`.med-caption` ([DD-003](DD-003-tipografia.md)).
 3. **Íconos:** solo `<mat-icon>` (Material Icons), sin emojis.
 4. **Bordes suaves:** usar `--med-radius-sm` en controles, `--med-radius-md` en tarjetas y `--med-radius-lg` en hojas.
-5. **Todo componente debe verse bien en claro y en oscuro.** Si un token no alcanza, se agrega un token nuevo en `_tokens.scss` con sus dos valores, no un override en el componente.
+5. **Ver, crear o editar un elemento se hace en `<app-bottom-sheet>`** ([DD-004](DD-004-hoja-inferior.md)). No se usan paneles laterales.
+6. **Todo componente debe verse bien en claro y en oscuro.** Si un token no alcanza, se agrega un token nuevo en `_tokens.scss` con sus dos valores, no un override en el componente.
 
 ## Cómo crear una temporada estética
 

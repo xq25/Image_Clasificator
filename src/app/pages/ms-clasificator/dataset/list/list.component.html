@@ -51,7 +51,7 @@
 
   <!-- ══ PANEL INFERIOR ══════════════════════════════════════════════════════ -->
   @if (panelOpen()) {
-    <mat-card class="cardWithShadow detail-panel">
+    <app-bottom-sheet ariaLabel="Detalle del dataset" size="xl" (closed)="closePanel()">
 
       <!-- Encabezado -->
       <div class="panel-header">
@@ -357,7 +357,7 @@
         </div>
       }
 
-    </mat-card>
+    </app-bottom-sheet>
   }
 
   @if (showDeleteConfirm()) {

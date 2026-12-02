@@ -13,6 +13,7 @@ import { EntityDetailComponent, EntityDetailConfig, DetailSectionConfig } from '
 import { ConfirmDeleteComponent } from '@app/components/confirm-delete/confirm-delete.component';
 import { Role } from '@app/models/Role';
 import { RoleService } from '@app/services/ms-security/role-service';
+import { BottomSheetComponent } from '@app/components/bottom-sheet/bottom-sheet.component';
 
 interface Toast {
   message: string;
@@ -23,6 +24,7 @@ interface Toast {
   selector: 'app-list',
   standalone: true,
   imports: [
+    BottomSheetComponent,
     CommonModule,
     DynamicTableComponent,
     DynamicFormComponent,

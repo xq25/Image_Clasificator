@@ -23,6 +23,7 @@ import { extractContent, extractPaginationMeta } from '@app/models/ms-clasificat
 import { EvaluationArea } from '@app/models/ms-clasificator/EvaluationArea/EvaluationArea';
 import { DoctorArea } from '@app/models/ms-clasificator/DoctorArea/DoctorArea';
 import { User } from '@app/models/User';
+import { BottomSheetComponent } from '@app/components/bottom-sheet/bottom-sheet.component';
 
 interface Toast {
   message: string;
@@ -33,6 +34,7 @@ interface Toast {
   selector: 'app-list',
   standalone: true,
   imports: [
+    BottomSheetComponent,
     CommonModule,
     FormsModule,
     DynamicTableComponent,

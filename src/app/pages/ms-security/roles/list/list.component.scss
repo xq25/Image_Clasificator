@@ -161,13 +161,6 @@
   height: 100%;
   transition: grid-template-columns 0.32s cubic-bezier(0.4, 0, 0.2, 1);
 
-  &.panel-open {
-    grid-template-columns: 1fr 400px;
-
-    @media (max-width: 768px) {
-      grid-template-columns: 1fr;
-    }
-  }
 }
 
 // ── Table column ───────────────────────────────────────────────
@@ -350,56 +343,6 @@
 }
 
 // ── Panel lateral ──────────────────────────────────────────────
-.form-panel {
-  min-width: 0;
-  overflow-y: auto;
-  border-radius: 14px !important;
-  border: 1px solid #e8eaf0 !important;
-  box-shadow: 0 4px 20px rgba(79,70,229,.1) !important;
-  animation: slideInRight 0.32s cubic-bezier(0.4, 0, 0.2, 1);
-  position: sticky;
-  top: 0;
-  max-height: 100%;
-
-  .panel-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 16px 20px;
-    border-bottom: 1px solid #f1f3f9;
-    background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
-    border-radius: 13px 13px 0 0;
-
-    h3 {
-      font-size: 15px;
-      font-weight: 700;
-      color: #fff;
-      margin: 0;
-    }
-
-    button {
-      color: rgba(255,255,255,.8) !important;
-      &:hover { color: #fff !important; background: rgba(255,255,255,.15) !important; }
-    }
-  }
-
-  .panel-body {
-    padding: 20px;
-  }
-
-  @media (max-width: 1024px) {
-    position: fixed;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    width: min(400px, 100vw);
-    max-height: 100vh;
-    z-index: 200;
-    border-radius: 0 !important;
-    box-shadow: -4px 0 32px rgba(0,0,0,.15) !important;
-    animation: slideInFromRight 0.32s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-}
 
 // ── Animations ─────────────────────────────────────────────────
 @keyframes slideInRight {
@@ -413,7 +356,6 @@
 }
 
 // ── Mobile backdrop ────────────────────────────────────────────
-.mobile-backdrop { display: none; }
 
 @media (max-width: 768px) {
   :host {

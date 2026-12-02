@@ -1,0 +1,15 @@
+<div class="sheet-backdrop" (click)="close()" aria-hidden="true"></div>
+
+<section
+  #sheet
+  [class]="'sheet sheet--' + size()"
+  role="dialog"
+  aria-modal="true"
+  [attr.aria-label]="ariaLabel()"
+  tabindex="-1"
+>
+  <div class="sheet-handle" aria-hidden="true"></div>
+  <div class="sheet-content">
+    <ng-content />
+  </div>
+</section>
