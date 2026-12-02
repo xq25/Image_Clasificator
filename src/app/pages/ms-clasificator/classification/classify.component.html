@@ -5,6 +5,42 @@
     <div class="toast" [ngClass]="'toast--' + toast()!.type">{{ toast()!.message }}</div>
   }
 
+  <!-- SUB-DIAGNÓSTICOS OPCIONALES (tras deslizar) -->
+  @if (detail(); as panel) {
+    <div class="kbd-overlay detail-overlay">
+      <div class="kbd-panel detail-panel" role="dialog" aria-labelledby="detail-title">
+        <div class="kbd-panel-header">
+          <span id="detail-title">Clasificada como «{{ panel.categoryName }}»</span>
+        </div>
+        <p class="detail-hint">
+          Opcional: precisa qué diagnóstico(s) de la categoría observas. Puedes seguir sin agregar ninguno.
+        </p>
+        <div class="detail-list">
+          @for (diag of panel.options; track diag.id) {
+            <button
+              type="button"
+              class="detail-option"
+              [class.detail-option--added]="isDetailAdded(diag.id)"
+              [disabled]="savingDetail()"
+              [attr.aria-pressed]="isDetailAdded(diag.id)"
+              (click)="toggleDetail(diag)"
+            >
+              <mat-icon>{{ isDetailAdded(diag.id) ? 'check_box' : 'check_box_outline_blank' }}</mat-icon>
+              <span class="detail-code">{{ diag.diagnosticCode }}</span>
+              <span class="detail-name">{{ diag.diagnosticName }}</span>
+            </button>
+          }
+        </div>
+        <div class="detail-actions">
+          @if (savingDetail()) { <mat-spinner diameter="20"></mat-spinner> }
+          <button type="button" class="detail-next" [disabled]="savingDetail()" (click)="finishDetail()">
+            Siguiente imagen <kbd>Enter</kbd>
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
   <!-- KEYBOARD HINT OVERLAY -->
   @if (showKeyboardHint()) {
     <div class="kbd-overlay" (click)="showKeyboardHint.set(false)">

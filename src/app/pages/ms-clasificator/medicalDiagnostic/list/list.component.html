@@ -116,9 +116,10 @@
 
   @if (showDeleteConfirm()) {
     <app-confirm-delete
-      title="Eliminar diagnóstico"
+      title="Retirar diagnóstico"
       [message]="deleteConfirmMessage()"
-      subMessage=""
+      [subMessage]="retireSubMessage"
+      confirmLabel="Retirar"
       (confirmed)="confirmDelete()"
       (cancelled)="cancelDelete()"
     />

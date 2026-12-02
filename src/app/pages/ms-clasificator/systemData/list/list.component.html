@@ -284,9 +284,10 @@
 
   @if (showDeleteConfirm()) {
     <app-confirm-delete
-      title="Eliminar elemento"
+      [title]="activeTab() === 'primitivos' ? 'Eliminar dato primitivo' : 'Retirar tipo de imagen'"
       [message]="deleteConfirmMessage()"
-      subMessage=""
+      [subMessage]="activeTab() === 'primitivos' ? '' : retireSubMessage"
+      [confirmLabel]="activeTab() === 'primitivos' ? 'Eliminar' : 'Retirar'"
       (confirmed)="confirmDelete()"
       (cancelled)="cancelDelete()"
     />

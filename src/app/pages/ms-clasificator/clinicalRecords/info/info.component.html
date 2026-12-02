@@ -151,7 +151,7 @@
                         <div class="image-thumb__bg">
                           <mat-icon>image</mat-icon>
                         </div>
-                        <p class="image-thumb__name">{{ img.medicalImageTypeName ?? 'Imagen médica' }}</p>
+                        <p class="image-thumb__name">{{ img.medicalImageTypeName ?? 'Imagen médica' }}@if (img.medicalImageTypeActive === false) { <span class="retired-tag" title="El tipo de imagen fue retirado">Tipo retirado</span> }</p>
                         <p class="image-thumb__date">{{ formatVisitDate(img.createdAt) }}</p>
                       </div>
                     }
@@ -221,7 +221,7 @@
                     <div class="image-thumb__bg">
                       <mat-icon>image</mat-icon>
                     </div>
-                    <p class="image-thumb__name">{{ img.medicalImageTypeName ?? 'Imagen médica' }}</p>
+                    <p class="image-thumb__name">{{ img.medicalImageTypeName ?? 'Imagen médica' }}@if (img.medicalImageTypeActive === false) { <span class="retired-tag" title="El tipo de imagen fue retirado">Tipo retirado</span> }</p>
                     <p class="image-thumb__date">{{ formatVisitDate(img.createdAt) }}</p>
                   </div>
                 }

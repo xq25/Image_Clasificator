@@ -20,6 +20,8 @@ import { EvaluationArea } from '@app/models/ms-clasificator/EvaluationArea/Evalu
 
 import { MedicalImageTypeService } from '@app/services/ms-clasificator/medical-image-type.service';
 import { EvaluationAreaService } from '@app/services/ms-clasificator/evaluation-area.service';
+import { apiErrorMessage } from '@app/models/ms-clasificator/ApiResponse';
+import { activeBadge, isRetired, RETIRE_SUBMESSAGE } from '@app/models/ms-clasificator/SoftDelete';
 
 type PanelMode = 'create' | 'edit' | 'view' | 'assign-area';
 
@@ -77,6 +79,7 @@ export class MedicalImageTypeListComponent implements OnInit {
   showDeleteConfirm    = signal(false);
   deleteTargetId       = signal<number | null>(null);
   deleteConfirmMessage = signal('');
+  readonly retireSubMessage = RETIRE_SUBMESSAGE;
 
   // ─── ASSIGN AREA ─────────────────────────────────────────────────────────────
   assignAreaForm!: FormGroup;
@@ -199,13 +202,15 @@ export class MedicalImageTypeListComponent implements OnInit {
             areaName: d.evaluationArea?.name ?? '—',
             areaCode: d.evaluationArea?.codeArea ?? '—',
           },
+          statusBadge: activeBadge(d),
           fields: [
             { key: 'id',       label: 'ID',                  icon: 'tag'         },
             { key: 'name',     label: 'Nombre',              icon: 'label'       },
             { key: 'areaName', label: 'Área de evaluación',  icon: 'area_chart'  },
             { key: 'areaCode', label: 'Código del área',     icon: 'qr_code'     },
           ],
-          primaryActionLabel: 'Editar', primaryActionIcon: 'edit', sections: [],
+          // Un tipo retirado no se puede editar
+          primaryActionLabel: isRetired(d) ? undefined : 'Editar', primaryActionIcon: 'edit', sections: [],
         });
         this.panelLoading.set(false);
         this.cdr.detectChanges();
@@ -293,7 +298,7 @@ export class MedicalImageTypeListComponent implements OnInit {
           this.showToast(r.message || 'Tipo de imagen creado', 'success');
           this.closePanel(); this.loadAll();
         },
-        error: () => this.showToast('Error al crear tipo de imagen', 'error'),
+        error: (err) => this.showToast(apiErrorMessage(err, 'Error al crear tipo de imagen'), 'error'),
       });
     } else if (mode === 2) {
       this.medicalImageTypeService.update(Number(data.id), { name: data.name?.trim() }).subscribe({
@@ -301,7 +306,7 @@ export class MedicalImageTypeListComponent implements OnInit {
           this.showToast(r.message || 'Tipo de imagen actualizado', 'success');
           this.closePanel(); this.loadAll();
         },
-        error: () => this.showToast('Error al actualizar tipo de imagen', 'error'),
+        error: (err) => this.showToast(apiErrorMessage(err, 'Error al actualizar tipo de imagen'), 'error'),
       });
     }
   }
@@ -325,7 +330,7 @@ export class MedicalImageTypeListComponent implements OnInit {
         this.currentDetail.set(r.data ?? null);
         this.loadAll();
       },
-      error: () => this.showToast('Error al asignar área de evaluación', 'error'),
+      error: (err) => this.showToast(apiErrorMessage(err, 'Error al asignar área de evaluación'), 'error'),
     });
   }
 
@@ -337,7 +342,7 @@ export class MedicalImageTypeListComponent implements OnInit {
         this.currentDetail.set(r.data ?? null);
         this.loadAll();
       },
-      error: () => this.showToast('Error al remover área de evaluación', 'error'),
+      error: (err) => this.showToast(apiErrorMessage(err, 'Error al remover área de evaluación'), 'error'),
     });
   }
 
@@ -345,7 +350,7 @@ export class MedicalImageTypeListComponent implements OnInit {
 
   openDeleteConfirm(id: number): void {
     this.deleteTargetId.set(id);
-    this.deleteConfirmMessage.set(`¿Está seguro que desea eliminar el tipo de imagen con ID "${id}"?`);
+    this.deleteConfirmMessage.set(`¿Está seguro que desea retirar el tipo de imagen con ID "${id}"?`);
     this.showDeleteConfirm.set(true);
   }
 
@@ -360,13 +365,14 @@ export class MedicalImageTypeListComponent implements OnInit {
     if (id === null) return;
     this.showDeleteConfirm.set(false);
     this.medicalImageTypeService.delete(id).subscribe({
-      next: () => {
-        this.showToast('Tipo de imagen eliminado', 'success');
+      next: (r) => {
+        this.showToast(r.message || 'Tipo de imagen retirado', 'success');
         this.deleteTargetId.set(null);
         this.loadAll();
       },
-      error: () => {
-        this.showToast('Error al eliminar tipo de imagen', 'error');
+      error: (err) => {
+        // p. ej. "No se puede retirar el tipo de imagen 'X': tiene un dataset activo (...)"
+        this.showToast(apiErrorMessage(err, 'Error al retirar tipo de imagen'), 'error');
         this.deleteTargetId.set(null);
       },
     });

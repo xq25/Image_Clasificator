@@ -4,7 +4,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
-import { forkJoin, switchMap, of, Subscription } from 'rxjs';
+import { forkJoin, switchMap, of, Subscription, catchError } from 'rxjs';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
@@ -18,12 +18,21 @@ import { MedicalImageService } from '@app/services/ms-clasificator/medical-image
 import { ImageDiagnosticService } from '@app/services/ms-clasificator/image-diagnostic.service';
 import { ImageDoctorDiagnosticsService } from '@app/services/ms-clasificator/image-doctor-diagnostics.service';
 import { SecurityService } from '@app/services/ms-security/security';
-import { ImageDiagnostic } from '@app/models/ms-clasificator/ImageDiagnostic/ImageDiagnostic';
+import { ApiResponse, apiErrorMessage } from '@app/models/ms-clasificator/ApiResponse';
 import { DatasetExtended } from '@app/models/ms-clasificator/Dataset/Dataset';
 import { MedicalDiagnostic } from '@app/models/ms-clasificator/MedicalDiagnostic/MedicalDiagnostic';
 import { MedicalImgExtended } from '@app/models/ms-clasificator/MedicalImage/MedicalImg';
 
 interface Toast { message: string; type: 'success' | 'error'; }
+
+interface DetailPanel {
+  classificationId: number;
+  categoryName:     string;
+  /** Definición de la categoría vigente al deslizar (`diagnostics` de la respuesta). */
+  options:          MedicalDiagnostic[];
+  /** medicalDiagnosticId → id del sub-diagnóstico creado (para poder quitarlo). */
+  added:            Record<number, number>;
+}
 
 export interface ClassifyCategory {
   categoryId: number;
@@ -83,6 +92,9 @@ export class ClassifyComponent implements OnInit, OnDestroy {
   classifiedCount  = signal(0);
   showKeyboardHint = signal(false);
   toast            = signal<Toast | null>(null);
+  /** Panel opcional de sub-diagnósticos tras deslizar; null = cerrado. */
+  detail           = signal<DetailPanel | null>(null);
+  savingDetail     = signal(false);
 
   // ─── COMPUTED ────────────────────────────────────────────────────────────────
   readonly tinderMode = computed(() => this.categories().length <= 4);
@@ -164,6 +176,7 @@ export class ClassifyComponent implements OnInit, OnDestroy {
       if (!imageTypeId) { this.router.navigate(['/datasets']); return; }
 
       this.dataset.set(null);
+      this.detail.set(null);
       this.categories.set([]);
       this.images.set([]);
       this.currentIndex.set(0);
@@ -180,8 +193,12 @@ export class ClassifyComponent implements OnInit, OnDestroy {
   // ─── KEYBOARD ────────────────────────────────────────────────────────────────
   @HostListener('document:keydown', ['$event'])
   onKeydown(e: KeyboardEvent): void {
-    if (this.loading() || this.classifying() || !this.tinderMode()) return;
-    const slots = this.tinderSlots();
+    if (this.loading() || this.classifying()) return;
+    if (this.detail()) {
+      if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); this.finishDetail(); }
+      return;
+    }
+    if (!this.tinderMode()) return;
     switch (e.key) {
       case 'ArrowUp':    e.preventDefault(); this.classifyBySlot(0); break;
       case 'ArrowLeft':  e.preventDefault(); this.classifyBySlot(1); break;
@@ -194,7 +211,7 @@ export class ClassifyComponent implements OnInit, OnDestroy {
 
   // ─── DRAG ────────────────────────────────────────────────────────────────────
   onPointerDown(e: PointerEvent): void {
-    if (!this.currentImage()) return;
+    if (!this.currentImage() || this.detail()) return;
     this.dragActive = true;
     this.dragStart = { x: e.clientX, y: e.clientY };
     (e.target as HTMLElement).setPointerCapture(e.pointerId);
@@ -232,7 +249,7 @@ export class ClassifyComponent implements OnInit, OnDestroy {
 
   // ─── ACTIONS ─────────────────────────────────────────────────────────────────
   classifyBySlot(slotIndex: number): void {
-    if (this.classifying()) return;
+    if (this.classifying() || this.detail()) return;
 
     const slots = this.tinderMode() ? this.tinderSlots() : this.buttonSlots();
     if (slotIndex >= slots.length) return;
@@ -241,45 +258,101 @@ export class ClassifyComponent implements OnInit, OnDestroy {
     if (!image?.id) return;
 
     const cat = slots[slotIndex].cat;
-    if (cat.codes.length === 0) return;
 
     this.classifying.set(true);
 
-    const diagPayload: Partial<ImageDiagnostic> = {
-      doctorId:     this.doctorId,
-      medicalImgId: image.id,
-      diagnosticDate: new Date().toISOString(),
-    };
+    // Un deslizamiento = un POST (ADR-010). Los sub-diagnósticos son opcionales y van después.
+    this.imageDiagnosticService.classify({
+      doctorId:          this.doctorId,
+      medicalImgId:      image.id,
+      datasetCategoryId: cat.categoryId,
+    }).subscribe({
+      next: (res) => {
+        this.classifying.set(false);
+        const classification = res.data;
+        if (!res.success || !classification?.id) {
+          this.showToast(apiErrorMessage(res, 'No se pudo registrar la clasificación.'), 'error');
+          return;
+        }
+        this.showToast(res.message || 'Clasificación guardada correctamente.', 'success');
 
-    this.imageDiagnosticService.create(diagPayload).pipe(
-      switchMap(res => {
-        if (!res.success || !res.data?.id) {
-          this.showToast('Error al registrar el diagnóstico.', 'error');
-          return of(null);
-        }
-        const imageDiagnosticId = res.data.id;
-        return forkJoin(
-          cat.codes.map(code =>
-            this.imageDoctorDiagnosticsService.create({
-              imageDiagnosticId,
-              medicalDiagnosticId: code.id,
-            } as any)
-          )
-        );
-      })
-    ).subscribe({
-      next: (results) => {
-        this.classifying.set(false);
-        if (results !== null) {
-          this.showToast('Clasificación guardada correctamente.', 'success');
+        const options = classification.diagnostics ?? [];
+        if (options.length === 0) {
           this.advanceImage();
+          return;
         }
+        // Panel opcional: el doctor puede precisar sub-diagnósticos de la categoría o seguir.
+        this.detail.set({
+          classificationId: classification.id,
+          categoryName:     classification.datasetCategory?.name || this.getCategoryName(cat),
+          options,
+          added:            {},
+        });
       },
-      error: () => {
+      error: (err) => {
         this.classifying.set(false);
-        this.showToast('Error al guardar la clasificación.', 'error');
+        this.showToast(apiErrorMessage(err, 'Error al guardar la clasificación.'), 'error');
       },
     });
+  }
+
+  // ─── SUB-DIAGNÓSTICOS (OPCIONALES) ─────────────────────────────────────────────
+  isDetailAdded(diagnosticId: number | undefined): boolean {
+    return diagnosticId != null && this.detail()?.added[diagnosticId] != null;
+  }
+
+  /** Agrega o quita un sub-diagnóstico de la clasificación recién creada. */
+  toggleDetail(diag: MedicalDiagnostic): void {
+    const panel = this.detail();
+    if (!panel || diag.id == null || this.savingDetail()) return;
+    const diagnosticId = diag.id;
+    const existingId = panel.added[diagnosticId];
+
+    this.savingDetail.set(true);
+    if (existingId != null) {
+      this.imageDoctorDiagnosticsService.delete(existingId).subscribe({
+        next: () => {
+          this.savingDetail.set(false);
+          this.detail.update(p => {
+            if (!p) return p;
+            const added = { ...p.added };
+            delete added[diagnosticId];
+            return { ...p, added };
+          });
+        },
+        error: (err) => {
+          this.savingDetail.set(false);
+          this.showToast(apiErrorMessage(err, 'No se pudo quitar el sub-diagnóstico.'), 'error');
+        },
+      });
+      return;
+    }
+
+    this.imageDoctorDiagnosticsService.create({
+      imageDiagnosticId:   panel.classificationId,
+      medicalDiagnosticId: diagnosticId,
+    }).subscribe({
+      next: (res) => {
+        this.savingDetail.set(false);
+        const id = res.data?.id;
+        if (!res.success || id == null) {
+          this.showToast(apiErrorMessage(res, 'No se pudo agregar el sub-diagnóstico.'), 'error');
+          return;
+        }
+        this.detail.update(p => p ? { ...p, added: { ...p.added, [diagnosticId]: id } } : p);
+      },
+      error: (err) => {
+        this.savingDetail.set(false);
+        this.showToast(apiErrorMessage(err, 'No se pudo agregar el sub-diagnóstico.'), 'error');
+      },
+    });
+  }
+
+  /** Cierra el panel de sub-diagnósticos y pasa a la siguiente imagen. */
+  finishDetail(): void {
+    if (this.savingDetail()) return;
+    this.detail.set(null);
+    this.advanceImage();
   }
 
   discard(): void {
@@ -309,7 +382,10 @@ export class ClassifyComponent implements OnInit, OnDestroy {
         return forkJoin({
           doctor:    this.doctorService.findByUserId(userId),
           imageType: this.medicalImageTypeService.findById(imageTypeId),
-          dataset:   this.datasetService.findByMedicalImageTypeId(imageTypeId),
+          // Sin dataset activo la API responde 400; aquí se trata como "no disponible".
+          dataset:   this.datasetService.findByMedicalImageTypeId(imageTypeId).pipe(
+            catchError(() => of({ success: false, message: '' } as ApiResponse<DatasetExtended>))
+          ),
         });
       }),
       switchMap((result) => {
@@ -363,8 +439,8 @@ export class ClassifyComponent implements OnInit, OnDestroy {
           this.loading.set(false);
         }
       },
-      error: () => {
-        this.showToast('Error al validar el acceso.', 'error');
+      error: (err) => {
+        this.showToast(apiErrorMessage(err, 'Error al validar el acceso.'), 'error');
         this.loading.set(false);
       },
     });
@@ -394,14 +470,14 @@ export class ClassifyComponent implements OnInit, OnDestroy {
             this.categories.set(built);
             this.loading.set(false);
           },
-          error: () => {
-            this.showToast('Error al cargar los sub-diagnósticos', 'error');
+          error: (err) => {
+            this.showToast(apiErrorMessage(err, 'Error al cargar los sub-diagnósticos'), 'error');
             this.loading.set(false);
           },
         });
       },
-      error: () => {
-        this.showToast('Error al cargar los datos', 'error');
+      error: (err) => {
+        this.showToast(apiErrorMessage(err, 'Error al cargar los datos'), 'error');
         this.loading.set(false);
       },
     });

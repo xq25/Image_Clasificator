@@ -14,6 +14,8 @@ import { ConfirmDeleteComponent } from '@app/components/confirm-delete/confirm-d
 import { MedicalDiagnostic, MedicalDiagnosticExtended } from '@app/models/ms-clasificator/MedicalDiagnostic/MedicalDiagnostic';
 import { MedicalDiagnosticService } from '@app/services/ms-clasificator/medical-diagnostic.service';
 import { extractContent, extractPaginationMeta } from '@app/models/ms-clasificator/Pagination';
+import { apiErrorMessage } from '@app/models/ms-clasificator/ApiResponse';
+import { activeBadge, isRetired, RETIRE_SUBMESSAGE } from '@app/models/ms-clasificator/SoftDelete';
 
 interface Toast {
   message: string;
@@ -66,6 +68,7 @@ export class ListComponent implements OnInit {
   showDeleteConfirm    = signal(false);
   deleteTargetId       = signal<number | null>(null);
   deleteConfirmMessage = signal('');
+  readonly retireSubMessage = RETIRE_SUBMESSAGE;
 
   // ─── TABLE CONFIG ─────────────────────────────────────────────────────────────
   columns: TableColumn[] = [
@@ -177,7 +180,8 @@ export class ListComponent implements OnInit {
             { key: 'diagnosticCode', label: 'Código', icon: 'qr_code'    },
             { key: 'diagnosticName', label: 'Nombre', icon: 'description' },
           ],
-          primaryActionLabel: 'Editar',
+          statusBadge:        activeBadge(diagnostic),
+          primaryActionLabel: isRetired(diagnostic) ? undefined : 'Editar',
           primaryActionIcon:  'edit',
           sections: this.buildDetailSections(diagnostic),
         });
@@ -310,7 +314,7 @@ export class ListComponent implements OnInit {
           this.closePanel();
           this.loadDiagnostics();
         },
-        error: () => this.showToast('Error al crear diagnóstico', 'error'),
+        error: (err) => this.showToast(apiErrorMessage(err, 'Error al crear diagnóstico'), 'error'),
       });
     } else if (mode === 2) {
       this.medicalDiagnosticService.update(Number(data.id), payload).subscribe({
@@ -319,7 +323,7 @@ export class ListComponent implements OnInit {
           this.closePanel();
           this.loadDiagnostics();
         },
-        error: () => this.showToast('Error al actualizar diagnóstico', 'error'),
+        error: (err) => this.showToast(apiErrorMessage(err, 'Error al actualizar diagnóstico'), 'error'),
       });
     }
   }
@@ -332,7 +336,7 @@ export class ListComponent implements OnInit {
 
   openDeleteConfirm(id: number): void {
     this.deleteTargetId.set(id);
-    this.deleteConfirmMessage.set(`¿Está seguro que desea eliminar el diagnóstico con ID "${id}"?`);
+    this.deleteConfirmMessage.set(`¿Está seguro que desea retirar el diagnóstico con ID "${id}"?`);
     this.showDeleteConfirm.set(true);
   }
 
@@ -347,13 +351,14 @@ export class ListComponent implements OnInit {
     if (id === null) return;
     this.showDeleteConfirm.set(false);
     this.medicalDiagnosticService.delete(id).subscribe({
-      next: () => {
-        this.showToast('Diagnóstico eliminado exitosamente', 'success');
+      next: (r) => {
+        this.showToast(r.message || 'Diagnóstico retirado', 'success');
         this.deleteTargetId.set(null);
         this.loadDiagnostics();
       },
-      error: () => {
-        this.showToast('Error al eliminar diagnóstico', 'error');
+      error: (err) => {
+        // p. ej. "No se puede retirar el diagnóstico X: tiene N sub-diagnóstico(s) activo(s)."
+        this.showToast(apiErrorMessage(err, 'Error al retirar diagnóstico'), 'error');
         this.deleteTargetId.set(null);
       },
     });
