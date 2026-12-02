@@ -27,6 +27,7 @@ import { MedicalImg }           from '@app/models/ms-clasificator/MedicalImage/M
 import { ClinicalRecordExtended } from '@app/models/ms-clasificator/ClinicalRecord/ClinicalRecord';
 import { DiagnosisExtended }    from '@app/models/ms-clasificator/Diagnosis/Diagnosis';
 import { MedicalDiagnosticExtended } from '@app/models/ms-clasificator/MedicalDiagnostic/MedicalDiagnostic';
+import { apiErrorMessage } from '@app/models/ms-clasificator/ApiResponse';
 
 interface Toast { message: string; type: 'success' | 'error'; }
 
@@ -190,8 +191,8 @@ export class UploadComponent implements OnInit {
         this.datumForm.get('description')!.reset();
         this.submittingDatum.set(false);
       },
-      error: () => {
-        this.showToast('Error al registrar dato del paciente', 'error');
+      error: (err) => {
+        this.showToast(apiErrorMessage(err, 'Error al registrar dato del paciente'), 'error');
         this.submittingDatum.set(false);
       },
     });
@@ -212,14 +213,14 @@ export class UploadComponent implements OnInit {
 
     this.medicalImageService.upload(file, typeId, 'diagnostics', this.clinicalRecordId()!).subscribe({
       next: r => {
-        this.showToast('Imagen médica cargada', 'success');
+        this.showToast(r.message || 'Imagen médica cargada', 'success');
         this.uploadedImages.update(list => [r.data!, ...list]);
         this.imageForm.reset();
         this.removeFile();
         this.submittingImage.set(false);
       },
-      error: () => {
-        this.showToast('Error al cargar imagen médica', 'error');
+      error: (err) => {
+        this.showToast(apiErrorMessage(err, 'Error al cargar imagen médica'), 'error');
         this.submittingImage.set(false);
       },
     });
@@ -244,8 +245,8 @@ export class UploadComponent implements OnInit {
         this.diagnosisForm.get('medicalDiagnosticId')!.reset();
         this.submittingDiagnosis.set(false);
       },
-      error: () => {
-        this.showToast('Error al registrar diagnóstico', 'error');
+      error: (err) => {
+        this.showToast(apiErrorMessage(err, 'Error al registrar diagnóstico'), 'error');
         this.submittingDiagnosis.set(false);
       },
     });

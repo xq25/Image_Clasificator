@@ -165,9 +165,10 @@
 
   @if (showDeleteConfirm()) {
     <app-confirm-delete
-      title="Eliminar tipo de imagen"
+      title="Retirar tipo de imagen"
       [message]="deleteConfirmMessage()"
-      subMessage=""
+      [subMessage]="retireSubMessage"
+      confirmLabel="Retirar"
       (confirmed)="confirmDelete()"
       (cancelled)="cancelDelete()"
     />

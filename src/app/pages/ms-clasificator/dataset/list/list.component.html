@@ -362,9 +362,10 @@
 
   @if (showDeleteConfirm()) {
     <app-confirm-delete
-      title="Eliminar dataset"
+      title="Retirar dataset"
       [message]="deleteConfirmMessage()"
-      subMessage=""
+      [subMessage]="retireSubMessage"
+      confirmLabel="Retirar"
       (confirmed)="confirmDelete()"
       (cancelled)="cancelDelete()"
     />

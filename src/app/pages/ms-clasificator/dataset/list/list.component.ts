@@ -26,6 +26,8 @@ import { MedicalImageType } from '@app/models/ms-clasificator/MedicalImageType/M
 
 import { DynamicTableComponent, TableAction, TableColumn } from '@app/components/dynamic-table/dynamic-table.component';
 import { ConfirmDeleteComponent } from '@app/components/confirm-delete/confirm-delete.component';
+import { apiErrorMessage } from '@app/models/ms-clasificator/ApiResponse';
+import { activeBadge, isRetired, RETIRE_SUBMESSAGE } from '@app/models/ms-clasificator/SoftDelete';
 
 interface Toast { message: string; type: 'success' | 'error'; }
 
@@ -85,6 +87,7 @@ export class DatasetListComponent implements OnInit {
   showDeleteConfirm    = signal(false);
   deleteTargetId       = signal<number | null>(null);
   deleteConfirmMessage = signal('');
+  readonly retireSubMessage = RETIRE_SUBMESSAGE;
 
   // ─── MODO EDITAR INFO GENERAL ────────────────────────────────────────────────
   editingGeneral  = signal(false);
@@ -237,7 +240,7 @@ export class DatasetListComponent implements OnInit {
 
   openDeleteConfirm(id: number): void {
     this.deleteTargetId.set(id);
-    this.deleteConfirmMessage.set(`¿Está seguro que desea eliminar el dataset con ID "${id}"?`);
+    this.deleteConfirmMessage.set(`¿Está seguro que desea retirar el dataset con ID "${id}"? También se retiran sus categorías.`);
     this.showDeleteConfirm.set(true);
   }
 
@@ -252,14 +255,14 @@ export class DatasetListComponent implements OnInit {
     if (id === null) return;
     this.showDeleteConfirm.set(false);
     this.datasetService.delete(id).subscribe({
-      next: () => {
-        this.showToast('Dataset eliminado', 'success');
+      next: (r) => {
+        this.showToast(r.message || 'Dataset retirado', 'success');
         this.deleteTargetId.set(null);
         if (this.currentId() === id) this.closePanel();
         this.loadDatasets();
       },
       error: (err) => {
-        this.showToast(err?.error?.message ?? 'Error al eliminar el dataset', 'error');
+        this.showToast(apiErrorMessage(err, 'Error al retirar el dataset'), 'error');
         this.deleteTargetId.set(null);
       },
     });
@@ -323,7 +326,7 @@ export class DatasetListComponent implements OnInit {
       },
       error: (err) => {
         this.savingGeneral.set(false);
-        this.showToast(err?.error?.message ?? 'Error al actualizar el dataset', 'error');
+        this.showToast(apiErrorMessage(err, 'Error al actualizar el dataset'), 'error');
       },
     });
   }
@@ -380,7 +383,7 @@ export class DatasetListComponent implements OnInit {
           return { ...cv, diagnostics, filteredOptions: this.getAvailableSubDiagsFromList(diagnostics) };
         }));
       },
-      error: (err) => this.showToast(err?.error?.message ?? 'Error al eliminar diagnóstico', 'error'),
+      error: (err) => this.showToast(apiErrorMessage(err, 'Error al retirar el diagnóstico de la categoría'), 'error'),
     });
   }
 
@@ -390,9 +393,9 @@ export class DatasetListComponent implements OnInit {
     this.categoryService.delete(cv.category.id).subscribe({
       next: () => {
         this.viewCategories.update(cats => cats.filter((_, i) => i !== catIdx));
-        this.showToast('Categoría eliminada', 'success');
+        this.showToast('Categoría retirada', 'success');
       },
-      error: (err) => this.showToast(err?.error?.message ?? 'Error al eliminar categoría', 'error'),
+      error: (err) => this.showToast(apiErrorMessage(err, 'Error al retirar la categoría'), 'error'),
     });
   }
 
@@ -446,7 +449,7 @@ export class DatasetListComponent implements OnInit {
           };
         }));
       },
-      error: (err) => this.showToast(err?.error?.message ?? 'Error al agregar diagnóstico', 'error'),
+      error: (err) => this.showToast(apiErrorMessage(err, 'Error al agregar diagnóstico'), 'error'),
     });
   }
 
@@ -471,7 +474,7 @@ export class DatasetListComponent implements OnInit {
         ]);
         this.showToast('Categoría agregada', 'success');
       },
-      error: (err) => this.showToast(err?.error?.message ?? 'Error al agregar categoría', 'error'),
+      error: (err) => this.showToast(apiErrorMessage(err, 'Error al agregar categoría'), 'error'),
     });
   }
 

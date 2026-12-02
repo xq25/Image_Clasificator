@@ -24,6 +24,8 @@ import { PrimitiveDatumService }   from '@app/services/ms-clasificator/primitive
 import { MedicalImageTypeService } from '@app/services/ms-clasificator/medical-image-type.service';
 import { EvaluationAreaService }   from '@app/services/ms-clasificator/evaluation-area.service';
 import { EvaluationArea }          from '@app/models/ms-clasificator/EvaluationArea/EvaluationArea';
+import { apiErrorMessage } from '@app/models/ms-clasificator/ApiResponse';
+import { activeBadge, isRetired, RETIRE_SUBMESSAGE } from '@app/models/ms-clasificator/SoftDelete';
 
 type ActiveTab = 'primitivos' | 'imagenes';
 type PanelMode = 'create' | 'edit' | 'view' | 'assign-area';
@@ -91,6 +93,7 @@ export class SystemDataListComponent implements OnInit {
   showDeleteConfirm    = signal(false);
   deleteTargetId       = signal<number | null>(null);
   deleteConfirmMessage = signal('');
+  readonly retireSubMessage = RETIRE_SUBMESSAGE;
 
   // ─── CREATE FORM ─────────────────────────────────────────────────────────────
   createForm!: FormGroup;
@@ -298,13 +301,14 @@ export class SystemDataListComponent implements OnInit {
               areaName: d.evaluationArea?.name    ?? '—',
               areaCode: d.evaluationArea?.codeArea ?? '—',
             },
+            statusBadge: activeBadge(d),
             fields: [
               { key: 'id',       label: 'ID',                 icon: 'tag'        },
               { key: 'name',     label: 'Nombre',              icon: 'label'      },
               { key: 'areaName', label: 'Área de evaluación',  icon: 'area_chart' },
               { key: 'areaCode', label: 'Código del área',     icon: 'qr_code'   },
             ],
-            primaryActionLabel: 'Editar', primaryActionIcon: 'edit', sections: [],
+            primaryActionLabel: isRetired(d) ? undefined : 'Editar', primaryActionIcon: 'edit', sections: [],
           });
           this.panelLoading.set(false);
           this.cdr.detectChanges();
@@ -464,7 +468,7 @@ export class SystemDataListComponent implements OnInit {
           this.showToast(r.message || 'Dato primitivo creado', 'success');
           this.closePanel(); this.loadAll();
         },
-        error: () => this.showToast('Error al crear dato primitivo', 'error'),
+        error: (err) => this.showToast(apiErrorMessage(err, 'Error al crear dato primitivo'), 'error'),
       });
 
     } else if (kind === 'medicalImageType') {
@@ -489,7 +493,7 @@ export class SystemDataListComponent implements OnInit {
             afterCreate();
           }
         },
-        error: () => this.showToast('Error al crear tipo de imagen', 'error'),
+        error: (err) => this.showToast(apiErrorMessage(err, 'Error al crear tipo de imagen'), 'error'),
       });
     }
   }
@@ -504,7 +508,7 @@ export class SystemDataListComponent implements OnInit {
           this.showToast(r.message || 'Dato actualizado', 'success');
           this.closePanel(); this.loadAll();
         },
-        error: () => this.showToast('Error al actualizar dato primitivo', 'error'),
+        error: (err) => this.showToast(apiErrorMessage(err, 'Error al actualizar dato primitivo'), 'error'),
       });
     } else {
       const id = Number(data.id);
@@ -513,7 +517,7 @@ export class SystemDataListComponent implements OnInit {
           this.showToast(r.message || 'Tipo de imagen actualizado', 'success');
           this.closePanel(); this.loadAll();
         },
-        error: () => this.showToast('Error al actualizar tipo de imagen', 'error'),
+        error: (err) => this.showToast(apiErrorMessage(err, 'Error al actualizar tipo de imagen'), 'error'),
       });
     }
   }
@@ -537,7 +541,7 @@ export class SystemDataListComponent implements OnInit {
         this.currentDetail.set(r.data ?? null);
         this.loadAll();
       },
-      error: () => this.showToast('Error al asignar área de evaluación', 'error'),
+      error: (err) => this.showToast(apiErrorMessage(err, 'Error al asignar área de evaluación'), 'error'),
     });
   }
 
@@ -549,7 +553,7 @@ export class SystemDataListComponent implements OnInit {
         this.currentDetail.set(r.data ?? null);
         this.loadAll();
       },
-      error: () => this.showToast('Error al remover área de evaluación', 'error'),
+      error: (err) => this.showToast(apiErrorMessage(err, 'Error al remover área de evaluación'), 'error'),
     });
   }
 
@@ -558,7 +562,8 @@ export class SystemDataListComponent implements OnInit {
   openDeleteConfirm(id: number): void {
     this.deleteTargetId.set(id);
     const label = this.activeTab() === 'primitivos' ? 'dato primitivo' : 'tipo de imagen';
-    this.deleteConfirmMessage.set(`¿Está seguro que desea eliminar el ${label} con ID "${id}"?`);
+    const verb = this.activeTab() === 'primitivos' ? 'eliminar' : 'retirar';
+    this.deleteConfirmMessage.set(`¿Está seguro que desea ${verb} el ${label} con ID "${id}"?`);
     this.showDeleteConfirm.set(true);
   }
 
@@ -575,12 +580,12 @@ export class SystemDataListComponent implements OnInit {
     if (this.activeTab() === 'primitivos') {
       this.primitiveDatumService.delete(id).subscribe({
         next: () => { this.showToast('Dato primitivo eliminado', 'success'); this.deleteTargetId.set(null); this.loadAll(); },
-        error: () => { this.showToast('Error al eliminar dato primitivo', 'error'); this.deleteTargetId.set(null); },
+        error: (err) => { this.showToast(apiErrorMessage(err, 'Error al eliminar dato primitivo'), 'error'); this.deleteTargetId.set(null); },
       });
     } else {
       this.medicalImageTypeService.delete(id).subscribe({
-        next: () => { this.showToast('Tipo de imagen eliminado', 'success'); this.deleteTargetId.set(null); this.loadAll(); },
-        error: () => { this.showToast('Error al eliminar tipo de imagen', 'error'); this.deleteTargetId.set(null); },
+        next: (r) => { this.showToast(r.message || 'Tipo de imagen retirado', 'success'); this.deleteTargetId.set(null); this.loadAll(); },
+        error: (err) => { this.showToast(apiErrorMessage(err, 'Error al retirar tipo de imagen'), 'error'); this.deleteTargetId.set(null); },
       });
     }
   }

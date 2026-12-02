@@ -487,3 +487,16 @@ $primary: #4f46e5;
   &--main      { background: rgba(#1d4ed8, .14); color: #3b82f6; }
   &--secondary { background: var(--mat-app-surface-variant); color: var(--mat-app-on-surface-variant); }
 }
+
+// Imagen cuyo tipo fue retirado (soft delete): medicalImageTypeActive === false
+.retired-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.65rem;
+  font-weight: 600;
+  vertical-align: middle;
+  background: rgba(239, 68, 68, 0.12);
+  color: #b91c1c;
+}
