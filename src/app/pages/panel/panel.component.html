@@ -1,0 +1,205 @@
+<div class="panel">
+
+  <!-- ══ SALUDO ══════════════════════════════════════════════════════════════ -->
+  <section class="panel-card greeting">
+    <div>
+      <h1 class="med-title-accent">Hola{{ name ? ', ' + name : '' }}</h1>
+      @if (roleLine()) {
+        <p class="med-subtitle">{{ roleLine() }}</p>
+      } @else {
+        <p class="med-subtitle">Bienvenido a medicalX · Hospital de Caldas</p>
+      }
+    </div>
+    <mat-icon class="greeting-icon" aria-hidden="true">health_and_safety</mat-icon>
+  </section>
+
+  <!-- ══ TRABAJO DE CLASIFICACIÓN (doctor) ═══════════════════════════════════ -->
+  @if (doctor() === undefined) {
+    <section class="panel-card"><div class="skeleton skeleton--block"></div></section>
+  } @else if (doctor(); as d) {
+    <section class="panel-section" aria-labelledby="work-title">
+      <h2 id="work-title">Tu trabajo de clasificación</h2>
+
+      <div class="kpi-row">
+        <div class="kpi">
+          <span class="kpi-label">Pendientes</span>
+          <span class="kpi-value">{{ totalPending() }}</span>
+        </div>
+        <!-- null = sin permiso sobre /api/image-diagnostics/doctor/{id}: el bloque no se muestra -->
+        @if (classifiedTotal() !== null) {
+          <div class="kpi">
+            <span class="kpi-label">Clasificadas por ti</span>
+            @if (classifiedTotal() === undefined) {
+              <span class="skeleton skeleton--number"></span>
+            } @else {
+              <span class="kpi-value">{{ classifiedTotal() }}</span>
+            }
+          </div>
+        }
+      </div>
+
+      @if (!d.areas.length) {
+        <div class="panel-card empty">
+          <mat-icon aria-hidden="true">info</mat-icon>
+          <div>
+            <p class="med-label">No tienes áreas de evaluación asignadas</p>
+            <p class="med-caption">Pide a un administrador que te asigne un área para empezar a clasificar.</p>
+          </div>
+        </div>
+      } @else {
+        <div class="type-grid">
+          @for (t of doctorTypes(); track t.id) {
+            <article class="panel-card type-card" [class.type-card--disabled]="!t.hasDataset">
+              <div class="type-head">
+                <mat-icon aria-hidden="true">swipe</mat-icon>
+                <div class="type-names">
+                  <span class="med-label">{{ t.name }}</span>
+                  <span class="med-caption">{{ t.areaName }}</span>
+                </div>
+              </div>
+              @if (t.hasDataset) {
+                <div class="type-foot">
+                  <span class="type-pending">
+                    <strong>{{ queue.pending(t.id) ?? 0 }}</strong> pendiente{{ (queue.pending(t.id) ?? 0) === 1 ? '' : 's' }}
+                  </span>
+                  <a class="btn-primary" [routerLink]="['/classification', t.id]"
+                     [class.btn-primary--quiet]="!(queue.pending(t.id) ?? 0)">
+                    Clasificar
+                  </a>
+                </div>
+              } @else {
+                <div class="type-foot">
+                  <span class="med-caption">Sin dataset activo: todavía no se puede clasificar</span>
+                </div>
+              }
+            </article>
+          }
+        </div>
+
+        @if (classifiedTotal() !== null) {
+        <div class="two-cols">
+          <article class="panel-card">
+            <h3>Tus últimas clasificaciones</h3>
+            @if (classifiedTotal() === undefined) {
+              <div class="skeleton skeleton--list"></div>
+            } @else if (!recent().length) {
+              <p class="med-caption">Todavía no clasificaste imágenes.</p>
+            } @else {
+              <ul class="recent-list">
+                @for (r of recent(); track r.id) {
+                  <li>
+                    <span class="recent-cat">{{ r.category }}</span>
+                    <span class="med-caption">Imagen <code>#{{ r.imageId }}</code> · {{ r.date | date: 'd MMM, HH:mm' }}</span>
+                  </li>
+                }
+              </ul>
+            }
+          </article>
+
+          <article class="panel-card">
+            <h3>Tus clasificaciones por categoría</h3>
+            @if (classifiedTotal() === undefined) {
+              <div class="skeleton skeleton--list"></div>
+            } @else if (!byCategory().length) {
+              <p class="med-caption">Aparecerá cuando clasifiques imágenes.</p>
+            } @else {
+              <!-- Barras horizontales ordenadas, un solo tono: comparan mejor que una dona -->
+              <ul class="bar-list" aria-label="Clasificaciones por categoría">
+                @for (c of byCategory(); track c.name) {
+                  <li class="bar-row" [attr.title]="c.name + ': ' + c.count + ' (' + c.pct + '%)'">
+                    <span class="bar-name">{{ c.name }}</span>
+                    <span class="bar-track"><span class="bar-fill" [style.width.%]="barWidth(c.count)"></span></span>
+                    <span class="bar-value">{{ c.count }} <span class="med-caption">· {{ c.pct }}%</span></span>
+                  </li>
+                }
+              </ul>
+              @if ((classifiedTotal() ?? 0) > 100) {
+                <p class="med-caption">Sobre tus últimas 100 clasificaciones.</p>
+              }
+            }
+          </article>
+        </div>
+        }
+      }
+    </section>
+  }
+
+  <!-- ══ MI SALUD (paciente) ═════════════════════════════════════════════════ -->
+  @if (patient(); as p) {
+    <section class="panel-section" aria-labelledby="health-title">
+      <h2 id="health-title">Mi salud</h2>
+      <article class="panel-card health">
+        <div class="kpi">
+          <span class="kpi-label">Visitas médicas</span>
+          <span class="kpi-value">{{ p.visits }}</span>
+        </div>
+        <div class="health-last">
+          @if (p.last) {
+            <span class="med-caption">Última visita · {{ p.last.visitDate | date: 'd MMM y' }}</span>
+            <span class="med-label">{{ p.last.chiefComplaint }}</span>
+          } @else {
+            <span class="med-caption">Todavía no tienes visitas registradas.</span>
+          }
+        </div>
+        <a class="btn-primary" [routerLink]="p.route">Ver mis visitas</a>
+      </article>
+    </section>
+  }
+
+  <!-- ══ RESUMEN DEL SISTEMA (con permiso sobre cada /count) ═════════════════ -->
+  @if (kpis() === undefined) {
+    <section class="panel-card"><div class="skeleton skeleton--row"></div></section>
+  } @else if (kpis()!.length) {
+    <section class="panel-section" aria-labelledby="system-title">
+      <h2 id="system-title">Resumen del sistema</h2>
+      <div class="kpi-grid">
+        @for (k of kpis(); track k.label) {
+          @if (k.route) {
+            <a class="kpi kpi--link" [routerLink]="k.route">
+              <mat-icon aria-hidden="true">{{ k.icon }}</mat-icon>
+              <span class="kpi-label">{{ k.label }}</span>
+              <span class="kpi-value">{{ k.value ?? '—' }}</span>
+            </a>
+          } @else {
+            <div class="kpi">
+              <mat-icon aria-hidden="true">{{ k.icon }}</mat-icon>
+              <span class="kpi-label">{{ k.label }}</span>
+              <span class="kpi-value">{{ k.value ?? '—' }}</span>
+            </div>
+          }
+        }
+      </div>
+    </section>
+  }
+
+  <!-- ══ PENDIENTES DE CONFIGURACIÓN ═════════════════════════════════════════ -->
+  @if (alerts() === undefined) {
+    <section class="panel-card"><div class="skeleton skeleton--list"></div></section>
+  } @else if (alerts(); as list) {
+    <section class="panel-section" aria-labelledby="config-title">
+      <h2 id="config-title">Pendientes de configuración</h2>
+      <article class="panel-card">
+        @if (!list.length) {
+          <p class="ok-line"><mat-icon aria-hidden="true">check_circle</mat-icon> Todo configurado: cada tipo de imagen tiene dataset y cada área tiene doctores.</p>
+        } @else {
+          <ul class="alert-list">
+            @for (a of list.slice(0, 6); track a.text) {
+              <li>
+                <mat-icon aria-hidden="true">{{ a.icon }}</mat-icon>
+                <div>
+                  <span class="med-label">{{ a.text }}</span>
+                  <span class="med-caption">{{ a.detail }}</span>
+                </div>
+                <a class="link" [routerLink]="a.route">Resolver</a>
+              </li>
+            }
+          </ul>
+          @if (list.length > 6) {
+            <p class="med-caption">Y {{ list.length - 6 }} más.</p>
+          }
+        }
+      </article>
+    </section>
+  }
+
+</div>

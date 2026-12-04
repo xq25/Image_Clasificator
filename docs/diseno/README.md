@@ -11,6 +11,7 @@ Registro de las decisiones de diseño visual y de interacción del front. Cada d
 | [DD-005](DD-005-iconos.md) | Íconos: solo Material Icons, sin emojis | Aceptada |
 | [DD-006](DD-006-marca.md) | Marca medicalX · Hospital de Caldas: logos, favicon y variante | Aceptada |
 | [DD-007](DD-007-sidebar.md) | Menú lateral según permisos reales y datos de clasificación | Aceptada |
+| [DD-008](DD-008-panel.md) | Panel de inicio con datos reales según quién entra | Aceptada |
 
 ## Reglas rápidas para quien escribe componentes
 

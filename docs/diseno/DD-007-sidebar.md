@@ -6,6 +6,7 @@
   - `src/app/services/side-bar.service.ts` (catálogo `MENU` y secciones dinámicas)
   - `src/app/services/ms-security/permission-check.service.ts`
   - `src/app/services/ms-clasificator/classification-queue.store.ts`
+  - `src/app/services/ms-clasificator/classification-overview.service.ts` (cálculo compartido con el Panel, DD-008)
   - `src/app/layouts/full/sidebar/nav-item/`
 
 ## Contexto
