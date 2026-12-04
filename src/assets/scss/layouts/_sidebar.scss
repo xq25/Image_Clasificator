@@ -157,11 +157,25 @@
 }
 // ─── Ítems del menú: ícono, estado y contador (docs/diseno/DD-007) ────────────
 .sidebar-list .menu-list-item {
+  // Contenedor del ícono: la plantilla lo ajustaba para Iconify (line-height: 0,
+  // padding-top y alineado arriba) y recortaba el glifo de Material Icons.
+  .mdc-list-item__start {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    align-self: center !important;
+    line-height: 1 !important;
+    padding-top: 0 !important;
+    overflow: visible;
+  }
+
   mat-icon.routeIcon {
+    display: block;
     font-size: 22px;
     width: 22px;
     height: 22px;
     line-height: 22px;
+    overflow: visible;
   }
 
   // Texto de estado a la derecha ("Sin dataset", código de área)

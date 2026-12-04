@@ -74,8 +74,12 @@ button[type="submit"] {
     transform: translateY(0);
   }
 
+  // Deshabilitado (formulario incompleto): fondo suave y texto legible.
+  // Antes se forzaba el azul y Material ponía el texto oscuro al 38 %: no se leía.
   &:disabled {
-    opacity: 0.6;
+    background: var(--med-primary-soft) !important;
+    border-color: var(--med-border-strong) !important;
+    color: var(--med-text-muted) !important;
     cursor: not-allowed;
   }
 }
