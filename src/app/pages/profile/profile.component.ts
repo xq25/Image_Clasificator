@@ -271,8 +271,9 @@ export class ProfileComponent implements OnInit {
       .toUpperCase();
   }
 
+  /** Foto real del perfil; '' = sin foto (se muestran las iniciales, no un avatar de muestra). */
   get activePhoto(): string {
-    return this.previewUrl() || '/assets/images/profile/user-1.jpg';
+    return this.previewUrl() || '';
   }
 
 }

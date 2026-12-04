@@ -83,6 +83,13 @@ El usuario puede navegar mientras se completa. Si una parte falla, el resto se m
 - **Etiqueta de estado:** `.nav-hint`, con la tipografía `--med-caption` en color muted.
 - **Nombres largos en el submenú:** terminan en "…" en vez de cortar palabras, y el nombre completo va en el `title` del ítem.
 
+### 6. Buscador "Ir a…" del header
+
+- **Qué hace:** busca entre las **mismas entradas del menú** que el usuario puede ver, incluidos los tipos de imagen a clasificar. Lo hace a través del *signal* `SideBarService.sections`, así que nunca ofrece una pantalla sin permiso.
+- **Cómo busca:** ignora tildes y mayúsculas y combina palabras. Por ejemplo, "eco card" encuentra "Ecocardiograma · Clasificación · Cardiología General". Muestra hasta 8 resultados.
+- **Uso:** con Enter o con un clic navega a la pantalla. El atajo **Ctrl+K** (⌘K en Mac) enfoca el buscador desde cualquier pantalla.
+- **Código:** `src/app/layouts/full/header/quick-nav/`.
+
 ## Cómo agregar una pantalla al menú
 
 1. En `MENU` de `side-bar.service.ts`, sumar la entrada en su sección. Necesita:

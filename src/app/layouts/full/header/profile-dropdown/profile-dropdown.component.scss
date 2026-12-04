@@ -1,0 +1,21 @@
+// Menú de perfil (DD-005/DD-006). Solo tokens --med-*.
+.profile-initials {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--med-primary-soft);
+  color: var(--med-primary);
+  font: 700 14px/1 var(--med-font-heading);
+  letter-spacing: 0.02em;
+}
+
+::ng-deep .profile-menu-head {
+  display: flex;
+  flex-direction: column;
+  padding: var(--med-space-3) var(--med-space-4) var(--med-space-2);
+  border-bottom: 1px solid var(--med-border);
+  margin-bottom: var(--med-space-1);
+}

@@ -29,7 +29,7 @@
             <ng-template mat-tab-label>
               <div class="flex items-center gap-2">
                 <mat-icon>account_circle</mat-icon>
-                <span>Account</span>
+                <span>Cuenta</span>
               </div>
             </ng-template>
 
@@ -38,12 +38,11 @@
                 <div class="sm:col-span-5 col-span-12">
                   <mat-card class="cardWithShadow h-full profile-side-card">
                     <mat-card-content class="p-4 lg:p-5 text-center">
-                      <mat-card-title class="mb-1">Change Profile</mat-card-title>
+                      <mat-card-title class="mb-1">Foto de perfil</mat-card-title>
                       <mat-card-subtitle class="text-sm">Vista de solo lectura de tu perfil</mat-card-subtitle>
 
                       <div class="avatar-wrap mt-5">
-                        <img [src]="activePhoto" alt="Profile photo" class="avatar-image" />
-                        <div class="avatar-initials">{{ getInitials() }}</div>
+                        @if (activePhoto) { <img [src]="activePhoto" alt="Foto de perfil" class="avatar-image" /> } @else { <div class="avatar-initials avatar-initials--visible">{{ getInitials() }}</div> }
                       </div>
 
                       <div class="mt-5 flex flex-wrap justify-center gap-3">
@@ -65,32 +64,32 @@
                 <div class="sm:col-span-7 col-span-12">
                   <mat-card class="cardWithShadow h-full profile-side-card">
                     <mat-card-content class="p-4 lg:p-5">
-                      <mat-card-title class="mb-1">Personal Details</mat-card-title>
+                      <mat-card-title class="mb-1">Datos personales</mat-card-title>
                       <mat-card-subtitle class="text-sm">Información principal de tu cuenta</mat-card-subtitle>
 
                       <div class="grid grid-cols-12 gap-4 mt-5">
                         <div class="sm:col-span-6 col-span-12">
-                          <mat-label class="field-label">Your Name</mat-label>
+                          <mat-label class="field-label">Nombre</mat-label>
                           <div class="readonly-field">{{ user.name || '—' }}</div>
                         </div>
 
                         <div class="sm:col-span-6 col-span-12">
-                          <mat-label class="field-label">Phone</mat-label>
+                          <mat-label class="field-label">Teléfono</mat-label>
                           <div class="readonly-field">{{ profilePhone }}</div>
                         </div>
 
                         <div class="sm:col-span-6 col-span-12">
-                          <mat-label class="field-label">Email</mat-label>
+                          <mat-label class="field-label">Correo electrónico</mat-label>
                           <div class="readonly-field">{{ user.email || '—' }}</div>
                         </div>
 
                         <div class="sm:col-span-6 col-span-12">
-                          <mat-label class="field-label">Profile ID</mat-label>
+                          <mat-label class="field-label">ID de perfil</mat-label>
                           <div class="readonly-field">{{ profileId }}</div>
                         </div>
                       </div>
 
-                      <mat-label class="field-label mt-1">Photo URL</mat-label>
+                      <mat-label class="field-label mt-1">URL de la foto</mat-label>
                       <div class="readonly-field">{{ profile?.photo || 'Sin foto configurada' }}</div>
                     </mat-card-content>
                   </mat-card>
@@ -103,7 +102,7 @@
             <ng-template mat-tab-label>
               <div class="flex items-center gap-2">
                 <mat-icon>notifications</mat-icon>
-                <span>Notifications</span>
+                <span>Notificaciones</span>
               </div>
             </ng-template>
 
@@ -112,32 +111,32 @@
                 <div class="col-span-12 lg:col-span-7">
                   <mat-card class="cardWithShadow h-full profile-side-card">
                     <mat-card-content class="p-4 lg:p-5">
-                      <mat-card-title class="mb-1">Notification preferences</mat-card-title>
+                      <mat-card-title class="mb-1">Preferencias de notificación</mat-card-title>
                       <mat-card-subtitle class="text-sm">Preferencias visibles en modo lectura</mat-card-subtitle>
 
                       <div class="mt-5 space-y-3">
                         <div class="pref-row readonly-row">
                           <div>
-                            <p class="pref-title">Email updates</p>
+                            <p class="pref-title">Novedades por correo</p>
                             <p class="pref-desc">Recibe notificaciones generales por correo</p>
                           </div>
-                          <span class="status-pill">On</span>
+                          <span class="status-pill">Sí</span>
                         </div>
 
                         <div class="pref-row readonly-row">
                           <div>
-                            <p class="pref-title">Security alerts</p>
+                            <p class="pref-title">Alertas de seguridad</p>
                             <p class="pref-desc">Alertas de acceso y seguridad</p>
                           </div>
-                          <span class="status-pill">On</span>
+                          <span class="status-pill">Sí</span>
                         </div>
 
                         <div class="pref-row readonly-row">
                           <div>
-                            <p class="pref-title">Product news</p>
+                            <p class="pref-title">Novedades del sistema</p>
                             <p class="pref-desc">Nuevas funciones y anuncios</p>
                           </div>
-                          <span class="status-pill muted">Off</span>
+                          <span class="status-pill muted">No</span>
                         </div>
                       </div>
                     </mat-card-content>
@@ -147,13 +146,13 @@
                 <div class="col-span-12 lg:col-span-5">
                   <mat-card class="cardWithShadow h-full profile-side-card soft-panel">
                     <mat-card-content class="p-4 lg:p-5">
-                      <mat-card-title class="mb-1">Summary</mat-card-title>
+                      <mat-card-title class="mb-1">Resumen</mat-card-title>
                       <mat-card-subtitle class="text-sm">Estado actual de tus preferencias</mat-card-subtitle>
 
                       <div class="summary-list mt-5">
-                        <div><span>Account updates</span><strong>On</strong></div>
-                        <div><span>Security alerts</span><strong>On</strong></div>
-                        <div><span>Product news</span><strong>Off</strong></div>
+                        <div><span>Novedades por correo</span><strong>Sí</strong></div>
+                        <div><span>Alertas de seguridad</span><strong>Sí</strong></div>
+                        <div><span>Novedades del sistema</span><strong>No</strong></div>
                       </div>
                     </mat-card-content>
                   </mat-card>
@@ -166,7 +165,7 @@
             <ng-template mat-tab-label>
               <div class="flex items-center gap-2">
                 <mat-icon>receipt_long</mat-icon>
-                <span>Bills</span>
+                <span>Resumen</span>
               </div>
             </ng-template>
 
@@ -175,24 +174,24 @@
                 <div class="col-span-12 lg:col-span-6">
                   <mat-card class="cardWithShadow profile-side-card soft-panel">
                     <mat-card-content class="p-4 lg:p-5">
-                      <mat-card-title class="mb-1">Account snapshot</mat-card-title>
+                      <mat-card-title class="mb-1">Datos de la cuenta</mat-card-title>
                       <mat-card-subtitle class="text-sm">Resumen de datos vinculados al perfil</mat-card-subtitle>
 
                       <div class="snapshot-grid mt-5">
                         <div>
-                          <span>User ID</span>
+                          <span>ID de usuario</span>
                           <strong>{{ user.id || 'N/A' }}</strong>
                         </div>
                         <div>
-                          <span>Profile ID</span>
+                          <span>ID de perfil</span>
                           <strong>{{ profileId }}</strong>
                         </div>
                         <div>
-                          <span>Email</span>
+                          <span>Correo electrónico</span>
                           <strong>{{ user.email || 'N/A' }}</strong>
                         </div>
                         <div>
-                          <span>Phone</span>
+                          <span>Teléfono</span>
                           <strong>{{ profilePhone }}</strong>
                         </div>
                       </div>
@@ -203,11 +202,11 @@
                 <div class="col-span-12 lg:col-span-6">
                   <mat-card class="cardWithShadow profile-side-card soft-panel">
                     <mat-card-content class="p-4 lg:p-5">
-                      <mat-card-title class="mb-1">Photo preview</mat-card-title>
+                      <mat-card-title class="mb-1">Vista previa de la foto</mat-card-title>
                       <mat-card-subtitle class="text-sm">Vista rápida de la imagen actual</mat-card-subtitle>
 
                       <div class="photo-preview mt-5">
-                        <img [src]="activePhoto" alt="Profile preview" />
+                        @if (activePhoto) { <img [src]="activePhoto" alt="Vista previa de la foto" /> } @else { <span class="med-caption">Sin foto configurada</span> }
                         <p class="text-sm text-gray-600 mt-4">Abre la pestaña de edición para cambiarla.</p>
                       </div>
                     </mat-card-content>
@@ -221,7 +220,7 @@
             <ng-template mat-tab-label>
               <div class="flex items-center gap-2">
                 <mat-icon>lock</mat-icon>
-                <span>Security</span>
+                <span>Seguridad</span>
               </div>
             </ng-template>
 
@@ -230,22 +229,22 @@
                 <div class="col-span-12 lg:col-span-7">
                   <mat-card class="cardWithShadow profile-side-card">
                     <mat-card-content class="p-4 lg:p-5">
-                      <mat-card-title class="mb-1">Password status</mat-card-title>
+                      <mat-card-title class="mb-1">Estado de la contraseña</mat-card-title>
                       <mat-card-subtitle class="text-sm">Información no editable en esta vista</mat-card-subtitle>
 
                       <div class="mt-5 grid grid-cols-12 gap-4">
                         <div class="col-span-12">
-                          <mat-label class="field-label">Current Password</mat-label>
+                          <mat-label class="field-label">Contraseña actual</mat-label>
                           <div class="readonly-field masked">••••••••••</div>
                         </div>
 
                         <div class="sm:col-span-6 col-span-12">
-                          <mat-label class="field-label">New Password</mat-label>
+                          <mat-label class="field-label">Contraseña nueva</mat-label>
                           <div class="readonly-field masked">No visible</div>
                         </div>
 
                         <div class="sm:col-span-6 col-span-12">
-                          <mat-label class="field-label">Confirm Password</mat-label>
+                          <mat-label class="field-label">Confirmar contraseña</mat-label>
                           <div class="readonly-field masked">No visible</div>
                         </div>
                       </div>
@@ -256,7 +255,7 @@
                 <div class="col-span-12 lg:col-span-5">
                   <mat-card class="cardWithShadow profile-side-card soft-panel">
                     <mat-card-content class="p-4 lg:p-5">
-                      <mat-card-title class="mb-1">Security notes</mat-card-title>
+                      <mat-card-title class="mb-1">Recomendaciones de seguridad</mat-card-title>
                       <mat-card-subtitle class="text-sm">Recomendaciones para mantener la cuenta protegida</mat-card-subtitle>
 
                       <ul class="security-notes mt-5">

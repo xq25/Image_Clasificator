@@ -16,13 +16,16 @@ import { Profile } from '@app/models/Profile';
   styleUrl: './profile-dropdown.component.scss',
 })
 export class ProfileDropdownComponent implements OnInit, OnDestroy {
-  activePhoto = '/assets/images/profile/user-1.jpg';
+  /** Foto del perfil; null = se muestran las iniciales. */
+  activePhoto: string | null = null;
+  userName = '';
+  userEmail = '';
+  initials = '';
   private readonly destroy$ = new Subject<void>();
 
   private readonly ROUTES = {
     profile: ['/profile'],
     edit: ['/profile', 'edit'],
-    tasks: ['/dashboard'],
     login: ['/authentication', 'login'],
   } as const;
 
@@ -36,9 +39,12 @@ export class ProfileDropdownComponent implements OnInit, OnDestroy {
     const session = this.securityService.getCurrentSession();
     const sessionUser = session?.user;
     if (!sessionUser?.id) return;
+    this.userName = sessionUser.name ?? '';
+    this.userEmail = sessionUser.email ?? '';
+    this.initials = this.userName.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('') || '?';
 
     this.profileService.profilePhotoChanges.pipe(takeUntil(this.destroy$)).subscribe((photo) => {
-      this.activePhoto = photo || '/assets/images/profile/user-1.jpg';
+      this.activePhoto = photo || null;
     });
 
     this.profileService.getProfileByUserID(sessionUser.id).pipe(
@@ -61,10 +67,6 @@ export class ProfileDropdownComponent implements OnInit, OnDestroy {
 
   goToEdit(): void {
     this.router.navigate(this.ROUTES.edit);
-  }
-
-  goToTasks(): void {
-    this.router.navigate(this.ROUTES.tasks);
   }
 
   logout(): void {

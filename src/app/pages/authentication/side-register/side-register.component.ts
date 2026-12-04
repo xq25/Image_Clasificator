@@ -163,7 +163,7 @@ export class AppSideRegisterComponent {
 	validateYears(): void {
 		const years = Number(this.profileData.years);
 		if (!Number.isFinite(years) || years <= 0) {
-			this.errors.years = 'Ingresa una edad valida';
+			this.errors.years = 'Ingresa una edad válida';
 			return;
 		}
 
@@ -237,7 +237,7 @@ export class AppSideRegisterComponent {
 
 				const userId = response.data?.user?.id;
 				if (!userId) {
-					this.showFeedback('El registro se completo, pero no se pudo obtener el usuario para crear el perfil.', 'error');
+					this.showFeedback('El registro se completó, pero no se pudo obtener el usuario para crear el perfil.', 'error');
 					return;
 				}
 
@@ -286,7 +286,7 @@ export class AppSideRegisterComponent {
 					this.pendingSession = null;
 				}
 
-				this.showFeedback('Registro completado con exito. Ya puedes iniciar sesion.', 'success');
+				this.showFeedback('Registro completado con éxito. Ya puedes iniciar sesión.', 'success');
 				this.router.navigate(['/dashboard']);
 			},
 			error: (error) => {

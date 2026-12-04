@@ -30,6 +30,19 @@ En la práctica, unos 250 usos son de Material Icons. Además había emojis en l
 - **Accesibilidad:** los íconos decorativos llevan `aria-hidden="true"`. Un botón que solo tiene ícono lleva `aria-label`.
 - **Color:** el ícono hereda el color del texto (`currentColor`). Para dar énfasis se usa un token (`color: var(--med-primary)`), no un hex.
 
+### Excepción: logos de marcas de terceros
+
+Los botones "Continuar con Google / GitHub / Microsoft" del login usan los logos de **Font Awesome** (`fab fa-google`, `fa-github`, `fa-microsoft`). Material Icons no incluye logos de marcas, y esos botones deben mostrar el logo de cada proveedor. Es el único uso permitido de Font Awesome. Por eso Font Awesome no se puede quitar del proyecto mientras existan esos botones.
+
+### Header y menú de perfil
+
+El header y el menú de perfil también usan Material Icons:
+
+- **Header:** `menu`, `search`, `dark_mode` / `light_mode`.
+- **Menú de perfil:** `person`, `manage_accounts`, `logout`.
+
+Antes usaban Iconify y Tabler.
+
 ## Alternativas descartadas
 
 - **Mezclar librerías según el ícono:** produce estilos de trazo inconsistentes y más peso descargado.

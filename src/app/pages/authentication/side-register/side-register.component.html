@@ -11,7 +11,7 @@
       </div>
 
       <p class="text-lg text-gray-700 leading-relaxed mb-8">
-        Registrate para crear tu usuario y completar tu perfil de paciente en un flujo rapido y seguro.
+        Regístrate para crear tu usuario y completar tu perfil de paciente en un flujo rápido y seguro.
       </p>
 
       <div class="space-y-4 text-sm text-gray-600">
@@ -25,13 +25,13 @@
           <span class="inline-flex items-center justify-center h-8 w-8 rounded-full bg-indigo-600 text-white mr-3 flex-shrink-0">
             <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
           </span>
-          <span>Validacion de correo y contrasena segura</span>
+          <span>Validación de correo y contraseña segura</span>
         </div>
         <div class="flex items-center">
           <span class="inline-flex items-center justify-center h-8 w-8 rounded-full bg-indigo-600 text-white mr-3 flex-shrink-0">
             <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
           </span>
-          <span>Creacion final del perfil de paciente</span>
+          <span>Creación final del perfil de paciente</span>
         </div>
       </div>
     </div>
@@ -111,7 +111,7 @@
               }
             </mat-form-field>
 
-            <mat-label class="mat-subtitle-2 text-[10px] lg:text-xs font-semibold mb-1 block">Contrasena</mat-label>
+            <mat-label class="mat-subtitle-2 text-[10px] lg:text-xs font-semibold mb-1 block">Contraseña</mat-label>
             <mat-form-field appearance="outline" class="w-full" color="primary">
               <mat-icon matPrefix>lock</mat-icon>
               <input
@@ -119,7 +119,7 @@
                 [type]="hidePassword ? 'password' : 'text'"
                 [(ngModel)]="formData.password"
                 name="password"
-                placeholder="Crea una contrasena segura"
+                placeholder="Crea una contraseña segura"
                 (input)="validatePassword()"
               />
               <button mat-icon-button matSuffix type="button" (click)="togglePasswordVisibility()">
@@ -179,7 +179,7 @@
                 [type]="hideConfirmPassword ? 'password' : 'text'"
                 [(ngModel)]="formData.confirmPassword"
                 name="confirmPassword"
-                placeholder="Repite tu contrasena"
+                placeholder="Repite tu contraseña"
                 (input)="validateConfirmPassword()"
               />
               <button mat-icon-button matSuffix type="button" (click)="toggleConfirmPasswordVisibility()">
@@ -193,7 +193,7 @@
             @if (formData.confirmPassword && !errors.confirmPassword && formData.confirmPassword === formData.password) {
               <div class="mb-2 flex items-center gap-2 text-sm font-medium text-green-600">
                 <mat-icon class="!text-[18px]">check_circle</mat-icon>
-                Las contrasenas coinciden
+                Las contraseñas coinciden
               </div>
             }
           }
@@ -229,7 +229,7 @@
                 min="1"
                 [(ngModel)]="profileData.years"
                 name="patientYears"
-                placeholder="Cantidad de anos"
+                placeholder="Cantidad de años"
                 (blur)="validateYears()"
               />
               @if (errors.years) {
@@ -259,7 +259,7 @@
           <span class="block font-medium text-center mt-3 text-[11px] lg:text-xs text-gray-600">
             Ya tienes cuenta?
             <a (click)="goToLogin()" class="cursor-pointer no-underline text-primary font-medium text-xs lg:text-sm">
-              Inicia sesion
+              Inicia sesión
             </a>
           </span>
         </div>
