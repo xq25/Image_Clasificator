@@ -13,4 +13,8 @@ export interface NavItem {
     children?: NavItem[];
     ddType?: string;
     subItemIcon?: boolean;
+    /** Texto corto a la derecha (p. ej. "Sin dataset", código de área). DD-007 */
+    hint?: string;
+    /** Muestra el contador de imágenes pendientes de este tipo de imagen. DD-007 */
+    pendingImageTypeId?: number;
 }

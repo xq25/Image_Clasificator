@@ -1,28 +1,32 @@
+import { PermissionRequirement } from '@app/services/ms-security/permission-check.service';
+
+/** Sección del menú lateral (docs/diseno/DD-007). */
 export interface SidebarSection {
-    navCap: NavCap;
-    icon?: string;
-
-    visible: boolean;
-
-    routes: SidebarRoute[];
+  navCap: NavCap;
+  routes: SidebarRoute[];
 }
 
-
-// Ruta especifica de cada pagina de nuestro aplicativo(Principalmente List)
+/** Entrada del menú lateral. */
 export interface SidebarRoute {
   displayName: string;
+  /** Nombre de un ícono de Material Icons (DD-005). */
   iconName?: string;
   route?: string;
-  visible: boolean;
+  /** Permiso de ms-security necesario para ver la entrada. Sin él, la entrada siempre se ve. */
+  requires?: PermissionRequirement;
   disabled?: boolean;
+  /** Texto corto a la derecha (p. ej. "Sin dataset"). */
+  hint?: string;
+  /** Si está, el ítem muestra el contador de imágenes pendientes de ese tipo de imagen. */
+  pendingImageTypeId?: number;
   children?: SidebarRoute[];
 }
 
-export enum NavCap{
-    HOME = 'Home',
-    SECURITY_ADMIN = 'Security Admin',
-    MANAGEMENT_CLASIFICATOR = 'Management Clasificator',
-    CLASIFICATION = 'Classification',
-    PATIENT = 'My Health',
-    DOCTOR_MANAGEMENT = 'Medical Management'
+export enum NavCap {
+  HOME = 'Inicio',
+  CLASSIFICATION = 'Clasificación',
+  PATIENT = 'Mi salud',
+  CLINICAL = 'Gestión clínica',
+  CATALOGS = 'Catálogos y datasets',
+  SECURITY = 'Seguridad',
 }
