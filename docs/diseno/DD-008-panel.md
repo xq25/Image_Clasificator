@@ -71,4 +71,15 @@ El cálculo de "doctor → áreas → tipos de imagen → dataset activo → pen
 
   Se crearon y asignaron en el entorno local el 2026-12-04, y se verificaron con `permissions-validation`.
 
+  **Permisos de rutas que ya no existen.** Se borraron el 2026-12-04, porque apuntaban a rutas que no están en el código de ms-clasificator. Al borrar un permiso, ms-security también lo quita de los roles. Conviene borrarlos también en los demás entornos:
+
+  | Permiso borrado | Motivo |
+  |---|---|
+  | `DELETE /api/medical-images/?/remove-patient/?` | La ruta ya no existe |
+  | `PUT /api/medical-images/?/change-evaluation-area/?` | La ruta ya no existe |
+  | `PUT /api/image-diagnostics/?` | Las clasificaciones ya no se editan (ADR-010) |
+  | `PUT /api/datasets/?/change-diagnostic` | Se reemplazó por `PUT /api/datasets/?` |
+
+  También se quitó una asignación del rol admin que apuntaba a un permiso ya borrado.
+
   **Cómo se escribe la URL:** como la compara ms-security, con los números y los ids de 24 caracteres reemplazados por `?`. Las letras no se reemplazan; por eso un documento `CC123` coincide con `CC?` y uno `TI123` necesita `TI?`.
