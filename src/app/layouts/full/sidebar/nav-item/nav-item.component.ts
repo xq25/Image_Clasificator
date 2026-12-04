@@ -21,6 +21,7 @@ import { TablerIconsModule } from 'angular-tabler-icons';
 import { MaterialModule } from 'src/app/material.module';
 import { CommonModule } from '@angular/common';
 import { NavService } from 'src/app/services/nav.service';
+import { ClassificationQueueStore } from 'src/app/services/ms-clasificator/classification-queue.store';
 
 @Component({
   selector: 'app-nav-item',
@@ -46,10 +47,17 @@ export class AppNavItemComponent implements OnChanges {
   @Input() item: NavItem | any;
   @Input() depth: any;
 
-  constructor(public navService: NavService, public router: Router) {
+  constructor(public navService: NavService, public router: Router, private queue: ClassificationQueueStore) {
     if (this.depth === undefined) {
       this.depth = 0;
     }
+  }
+
+  /** Pendientes del tipo de imagen del ítem (0 o desconocido = no se muestra). DD-007 */
+  pendingCount(): number | null {
+    const id = this.item?.pendingImageTypeId;
+    if (id == null) return null;
+    return this.queue.pending(id) || null;
   }
 
   ngOnChanges() {

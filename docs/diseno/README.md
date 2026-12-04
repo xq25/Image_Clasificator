@@ -10,6 +10,8 @@ Registro de las decisiones de diseño visual y de interacción del front. Cada d
 | [DD-004](DD-004-hoja-inferior.md) | Hoja inferior única para ver, crear y editar | Aceptada |
 | [DD-005](DD-005-iconos.md) | Íconos: solo Material Icons, sin emojis | Aceptada |
 | [DD-006](DD-006-marca.md) | Marca medicalX · Hospital de Caldas: logos, favicon y variante | Aceptada |
+| [DD-007](DD-007-sidebar.md) | Menú lateral según permisos reales y datos de clasificación | Aceptada |
+| [DD-008](DD-008-panel.md) | Panel de inicio con datos reales según quién entra | Aceptada |
 
 ## Reglas rápidas para quien escribe componentes
 
@@ -19,7 +21,8 @@ Registro de las decisiones de diseño visual y de interacción del front. Cada d
 4. **Bordes suaves:** usar `--med-radius-sm` en controles, `--med-radius-md` en tarjetas y `--med-radius-lg` en hojas.
 5. **Ver, crear o editar un elemento se hace en `<app-bottom-sheet>`** ([DD-004](DD-004-hoja-inferior.md)). No se usan paneles laterales.
 6. **Logos solo con `brandAsset()`** de `src/app/brand.ts` ([DD-006](DD-006-marca.md)), con la versión `on-light` u `on-dark` según el fondo.
-7. **Todo componente debe verse bien en claro y en oscuro.** Si un token no alcanza, se agrega un token nuevo en `_tokens.scss` con sus dos valores, no un override en el componente.
+7. **Pantallas nuevas en el menú:** se agregan en `MENU` (`side-bar.service.ts`) con su permiso `requires` de ms-security ([DD-007](DD-007-sidebar.md)); nunca por ID de rol.
+8. **Todo componente debe verse bien en claro y en oscuro.** Si un token no alcanza, se agrega un token nuevo en `_tokens.scss` con sus dos valores, no un override en el componente.
 
 ## Cómo crear una temporada estética
 

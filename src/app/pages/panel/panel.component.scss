@@ -1,0 +1,294 @@
+// Panel de inicio (docs/diseno/DD-008). Solo tokens --med-* (DD-002).
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--med-space-6);
+  padding: var(--med-space-2) 0 var(--med-space-6);
+}
+
+.panel-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--med-space-4);
+
+  > h2 { margin: 0; }
+}
+
+.panel-card {
+  background: var(--med-surface);
+  border: 1px solid var(--med-border);
+  border-radius: var(--med-radius-md);
+  box-shadow: var(--med-shadow-sm);
+  padding: var(--med-space-5);
+
+  h3 { margin-bottom: var(--med-space-4); }
+}
+
+// ── Saludo ───────────────────────────────────────────────────────────────────
+.greeting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--med-space-4);
+  background: var(--med-primary-soft);
+  border-color: var(--med-border-strong);
+
+  h1 { margin: 0; }
+  p { margin: var(--med-space-1) 0 0; }
+}
+
+.greeting-icon {
+  font-size: 48px;
+  width: 48px;
+  height: 48px;
+  color: var(--med-primary);
+  flex-shrink: 0;
+}
+
+// ── Indicadores ──────────────────────────────────────────────────────────────
+.kpi-row,
+.kpi-grid {
+  display: grid;
+  gap: var(--med-space-3);
+}
+.kpi-row { grid-template-columns: repeat(auto-fit, minmax(180px, 240px)); }
+.kpi-grid { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+
+.kpi {
+  display: flex;
+  flex-direction: column;
+  gap: var(--med-space-1);
+  padding: var(--med-space-4);
+  background: var(--med-surface);
+  border: 1px solid var(--med-border);
+  border-radius: var(--med-radius-md);
+  color: var(--med-text);
+  text-decoration: none;
+
+  mat-icon { color: var(--med-primary); }
+}
+
+.kpi--link {
+  transition: border-color var(--med-dur-fast), box-shadow var(--med-dur-fast);
+  &:hover, &:focus-visible { border-color: var(--med-primary); box-shadow: var(--med-shadow-md); outline: none; }
+}
+
+.kpi-label { font: var(--med-label); color: var(--med-text-muted); }
+.kpi-value {
+  font: 700 28px/1.1 var(--med-font-heading);
+  color: var(--med-text);
+  font-variant-numeric: tabular-nums;
+}
+
+// ── Tipos de imagen del doctor ───────────────────────────────────────────────
+.type-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--med-space-3);
+}
+
+.type-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--med-space-4);
+  padding: var(--med-space-4);
+}
+
+.type-card--disabled {
+  background: var(--med-surface-alt);
+  box-shadow: none;
+  .type-head mat-icon { color: var(--med-text-muted); }
+}
+
+.type-head {
+  display: flex;
+  gap: var(--med-space-3);
+  align-items: flex-start;
+  mat-icon { color: var(--med-primary); }
+}
+
+.type-names {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.type-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--med-space-2);
+}
+
+.type-pending {
+  font: var(--med-body-sm);
+  color: var(--med-text-muted);
+  strong { font: 700 18px/1 var(--med-font-heading); color: var(--med-text); font-variant-numeric: tabular-nums; }
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  border-radius: var(--med-radius-sm);
+  background: var(--med-primary);
+  color: var(--med-on-primary);
+  font: var(--med-label);
+  text-decoration: none;
+  white-space: nowrap;
+  &:hover { background: var(--med-primary-hover); }
+  &:focus-visible { box-shadow: var(--med-focus-ring); outline: none; }
+}
+
+.btn-primary--quiet {
+  background: transparent;
+  color: var(--med-primary);
+  border: 1px solid var(--med-border-strong);
+  &:hover { background: var(--med-primary-soft); }
+}
+
+// ── Recientes y reparto por categoría ────────────────────────────────────────
+.two-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: var(--med-space-3);
+}
+
+.recent-list,
+.alert-list,
+.bar-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.recent-list li {
+  display: flex;
+  flex-direction: column;
+  padding: var(--med-space-2) 0;
+  border-bottom: 1px solid var(--med-border);
+  &:last-child { border-bottom: none; }
+}
+
+.recent-cat { font: var(--med-label); color: var(--med-text); }
+
+.bar-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--med-space-3);
+}
+
+.bar-row {
+  display: grid;
+  grid-template-columns: minmax(90px, 30%) 1fr auto;
+  align-items: center;
+  gap: var(--med-space-3);
+}
+
+.bar-name {
+  font: var(--med-body-sm);
+  color: var(--med-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bar-track {
+  height: 10px;
+  border-radius: var(--med-radius-pill);
+  background: var(--med-surface-alt);
+  overflow: hidden;
+}
+
+.bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--med-radius-pill);
+  background: var(--med-primary);
+}
+
+.bar-value {
+  font: var(--med-label);
+  color: var(--med-text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+// ── Mi salud ─────────────────────────────────────────────────────────────────
+.health {
+  display: flex;
+  align-items: center;
+  gap: var(--med-space-5);
+  flex-wrap: wrap;
+
+  .kpi { border: none; padding: 0; }
+}
+
+.health-last {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 200px;
+}
+
+// ── Pendientes de configuración ──────────────────────────────────────────────
+.alert-list li {
+  display: flex;
+  align-items: center;
+  gap: var(--med-space-3);
+  padding: var(--med-space-3) 0;
+  border-bottom: 1px solid var(--med-border);
+  &:last-child { border-bottom: none; }
+
+  > mat-icon { color: var(--med-warning); flex-shrink: 0; }
+  > div { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+}
+
+.link {
+  font: var(--med-label);
+  color: var(--med-primary);
+  text-decoration: none;
+  &:hover { text-decoration: underline; }
+}
+
+.ok-line {
+  display: flex;
+  align-items: center;
+  gap: var(--med-space-2);
+  margin: 0;
+  font: var(--med-body-sm);
+  color: var(--med-text);
+  mat-icon { color: var(--med-success); }
+}
+
+.empty {
+  display: flex;
+  gap: var(--med-space-3);
+  align-items: flex-start;
+  p { margin: 0; }
+  mat-icon { color: var(--med-info); }
+}
+
+// ── Esqueletos de carga ──────────────────────────────────────────────────────
+.skeleton {
+  display: block;
+  border-radius: var(--med-radius-sm);
+  background: linear-gradient(90deg, var(--med-surface-alt) 25%, var(--med-border) 50%, var(--med-surface-alt) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s ease-in-out infinite;
+}
+.skeleton--block { height: 140px; }
+.skeleton--row { height: 80px; }
+.skeleton--list { height: 120px; }
+.skeleton--number { height: 28px; width: 60px; }
+
+@keyframes shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton { animation: none; }
+}

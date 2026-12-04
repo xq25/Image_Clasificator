@@ -177,6 +177,8 @@ export class FullComponent implements OnInit {
       iconName:    route.iconName,
       route:       route.route,
       disabled:    route.disabled,
+      hint:        route.hint,
+      pendingImageTypeId: route.pendingImageTypeId,
       children:    route.children?.map((child) => this.mapRouteToNavItem(child)),
     };
   }

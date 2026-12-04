@@ -73,11 +73,11 @@
         background-color: var(--mat-sys-primary);
 
         .mdc-list-item__primary-text {
-          color: $white !important;
+          color: var(--med-on-primary) !important;
         }
 
         .mat-mdc-list-item-icon {
-          color: $white !important;
+          color: var(--med-on-primary) !important;
         }
       }
 
@@ -154,4 +154,61 @@
   .mat-mdc-list-item-icon {
     color: var(--mat-sys-primary) !important;
   }
+}
+// ─── Ítems del menú: ícono, estado y contador (docs/diseno/DD-007) ────────────
+.sidebar-list .menu-list-item {
+  mat-icon.routeIcon {
+    font-size: 22px;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+  }
+
+  // Texto de estado a la derecha ("Sin dataset", código de área)
+  .nav-hint {
+    flex-shrink: 0;
+    margin-left: var(--med-space-2);
+    font: var(--med-caption);
+    color: var(--med-text-muted);
+  }
+
+  // Contador de imágenes pendientes
+  .nav-pending {
+    flex-shrink: 0;
+    min-width: 22px;
+    height: 20px;
+    margin-left: var(--med-space-2);
+    padding: 0 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--med-radius-pill);
+    background: var(--med-primary);
+    color: var(--med-on-primary);
+    font: var(--med-caption);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &.activeMenu .nav-pending {
+    background: var(--med-on-primary);
+    color: var(--med-primary);
+  }
+
+  &.activeMenu .nav-hint {
+    color: var(--med-on-primary);
+  }
+}
+
+.nav-children-container .menu-list-item mat-icon.routeIcon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  line-height: 18px;
+}
+
+// Submenú (tipos de imagen): nombres largos con "…" en vez de cortar palabras; el nombre completo va en el title.
+.nav-children-container .menu-list-item .mdc-list-item__primary-text .hide-menu {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }

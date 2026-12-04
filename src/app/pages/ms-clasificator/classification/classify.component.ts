@@ -15,6 +15,7 @@ import { InternalServicesService } from '@app/services/ms-clasificator/internal-
 import { DoctorService } from '@app/services/ms-clasificator/doctor.service';
 import { MedicalImageTypeService } from '@app/services/ms-clasificator/medical-image-type.service';
 import { MedicalImageService } from '@app/services/ms-clasificator/medical-image.service';
+import { ClassificationQueueStore } from '@app/services/ms-clasificator/classification-queue.store';
 import { ImageDiagnosticService } from '@app/services/ms-clasificator/image-diagnostic.service';
 import { ImageDoctorDiagnosticsService } from '@app/services/ms-clasificator/image-doctor-diagnostics.service';
 import { SecurityService } from '@app/services/ms-security/security';
@@ -72,6 +73,9 @@ export class ClassifyComponent implements OnInit, OnDestroy {
 
   private route    = inject(ActivatedRoute);
   private router   = inject(Router);
+  /** Contador de pendientes del menú lateral (DD-007). */
+  private queue    = inject(ClassificationQueueStore);
+  private imageTypeId = 0;
   private toastTimer: any;
   private routeSub!: Subscription;
   private doctorId = 0;
@@ -174,6 +178,7 @@ export class ClassifyComponent implements OnInit, OnDestroy {
     this.routeSub = this.route.paramMap.subscribe(params => {
       const imageTypeId = Number(params.get('imageTypeId'));
       if (!imageTypeId) { this.router.navigate(['/datasets']); return; }
+      this.imageTypeId = imageTypeId;
 
       this.dataset.set(null);
       this.detail.set(null);
@@ -275,6 +280,7 @@ export class ClassifyComponent implements OnInit, OnDestroy {
           return;
         }
         this.showToast(res.message || 'Clasificación guardada correctamente.', 'success');
+        this.queue.decrement(this.imageTypeId);   // el contador del menú baja en vivo
 
         const options = classification.diagnostics ?? [];
         if (options.length === 0) {
@@ -454,6 +460,7 @@ export class ClassifyComponent implements OnInit, OnDestroy {
       next: ({ categories, images }) => {
         const cats = categories.data ?? [];
         this.images.set(images.data ?? []);
+        this.queue.set(imageTypeId, (images.data ?? []).length);   // sincroniza el contador del menú
 
         if (cats.length === 0) { this.loading.set(false); return; }
 

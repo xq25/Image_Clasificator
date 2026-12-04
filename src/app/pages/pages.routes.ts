@@ -1,16 +1,11 @@
 import { Routes } from '@angular/router';
-import { StarterComponent } from './starter/starter.component';
+import { PanelComponent } from './panel/panel.component';
 
+/** Panel de inicio con datos reales según quién entra (docs/diseno/DD-008). */
 export const PagesRoutes: Routes = [
   {
     path: '',
-    component: StarterComponent,
-    data: {
-      title: 'Starter',
-      urls: [
-        { title: 'Dashboard', url: '/dashboard' },
-        { title: 'Starter' },
-      ],
-    },
+    component: PanelComponent,
+    data: { title: 'Panel' },
   },
 ];
