@@ -3,6 +3,8 @@
     <div class="absolute top-0 right-0 w-96 h-96 bg-gradient-to-bl from-indigo-200 to-transparent rounded-full -mr-48 -mt-48 opacity-50"></div>
 
     <div class="max-w-md relative z-10">
+      <!-- Marca (docs/diseno/DD-006) -->
+      <img [src]="brandLogo" [alt]="brandName" class="brand-auth-logo h-20 w-auto mb-8" width="229" height="80" />
       <div class="mb-8">
         <h1 class="text-5xl font-bold text-gray-900 mb-4 leading-tight">Crea tu cuenta</h1>
         <div class="w-16 h-1 bg-gradient-to-r from-indigo-600 to-blue-600 rounded-full"></div>
@@ -37,6 +39,8 @@
 
   <div class="w-full lg:w-1/2 flex items-center justify-center p-1.5 lg:p-2 bg-white overflow-hidden min-h-0">
     <div class="w-full max-w-[26rem] my-1 overflow-hidden min-h-0">
+      <!-- Marca en móvil (en escritorio va en el panel izquierdo) -->
+      <img [src]="brandLogo" [alt]="brandName" class="block lg:hidden h-12 w-auto mx-auto mb-3" width="137" height="48" />
       <mat-card class="cardWithShadow overflow-hidden auth-card border-0 shadow-lg flex flex-col min-h-0">
         <div class="h-1 bg-gradient-to-r from-indigo-600 to-blue-600"></div>
 

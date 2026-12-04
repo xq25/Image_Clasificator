@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -9,6 +9,8 @@ import { SecurityService } from '@app/services/ms-security/security';
 import { OAuthService } from '@app/services/ms-security/oauth-service';
 import { environment } from '@environments/environment';
 import Swal from 'sweetalert2';
+import { BRAND_FULL_NAME, brandAsset } from '@app/brand';
+import { CoreService } from '@app/services/core.service';
 
 declare const grecaptcha: any;
 
@@ -20,6 +22,10 @@ declare const grecaptcha: any;
   styleUrl: './side-login.component.scss',
 })
 export class AppSideLoginComponent implements OnInit {
+  /** Marca (docs/diseno/DD-006). Login y registro son siempre claros. */
+  readonly brandName = BRAND_FULL_NAME;
+  readonly brandLogo = brandAsset('logo', 'light', inject(CoreService).getOptions().brandVariant);
+
   // Tarjetas de selección de usuario
   userTypeCards: CardItem[] = [
     {

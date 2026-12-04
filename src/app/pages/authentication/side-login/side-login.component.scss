@@ -1,5 +1,6 @@
 .login-shell {
   display: flex;
+  flex-direction: column;   // logo de marca (móvil) arriba del formulario
   align-items: center;
   justify-content: center;
   min-height: 0;
