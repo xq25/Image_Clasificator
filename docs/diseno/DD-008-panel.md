@@ -82,4 +82,6 @@ El cálculo de "doctor → áreas → tipos de imagen → dataset activo → pen
 
   También se quitó una asignación del rol admin que apuntaba a un permiso ya borrado.
 
+  **Asignación retirada.** Al rol **Patient** se le quitó `GET /api/user-role/role/?` (ver los usuarios que tienen un rol), porque un paciente no lo necesita y ninguna pantalla lo usa. El permiso sigue asignado a admin y a Security Admin. Patient conserva `GET /api/user-role/user/?`.
+
   **Cómo se escribe la URL:** como la compara ms-security, con los números y los ids de 24 caracteres reemplazados por `?`. Las letras no se reemplazan; por eso un documento `CC123` coincide con `CC?` y uno `TI123` necesita `TI?`.
