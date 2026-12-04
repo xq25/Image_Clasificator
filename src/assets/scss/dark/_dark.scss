@@ -35,14 +35,8 @@
 
 // horizontal + dark
 
-html.dark-theme {
-  .logodark {
-    display: none;
-  }
-}
-
-html.light-theme {
-  .logolight {
-    display: none;
-  }
+// Logo de la marca según el tema (DD-006): la versión "on-light" lleva texto oscuro.
+html.dark-theme .brand-on-light,
+html:not(.dark-theme) .brand-on-dark {
+  display: none !important;
 }

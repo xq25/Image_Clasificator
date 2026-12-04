@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
@@ -10,6 +10,8 @@ import { RegisterRequest } from '@app/models/RegisterRequest';
 import { Session } from '@app/models/Session';
 import { User } from '@app/models/User';
 import { environment } from '@environments/environment';
+import { BRAND_FULL_NAME, brandAsset } from '@app/brand';
+import { CoreService } from '@app/services/core.service';
 
 type RegisterStep = 'user-form' | 'patient-form';
 type FeedbackType = 'info' | 'success' | 'error';
@@ -22,6 +24,10 @@ type FeedbackType = 'info' | 'success' | 'error';
 	styleUrl: './side-register.component.scss',
 })
 export class AppSideRegisterComponent {
+  /** Marca (docs/diseno/DD-006). Login y registro son siempre claros. */
+  readonly brandName = BRAND_FULL_NAME;
+  readonly brandLogo = brandAsset('logo', 'light', inject(CoreService).getOptions().brandVariant);
+
 	currentStep: RegisterStep = 'user-form';
 	loading = false;
 	hidePassword = true;
