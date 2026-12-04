@@ -7,7 +7,7 @@
     </div>
   }
 
-  <div class="split-layout" [class.panel-open]="panelOpen()">
+  <div class="split-layout">
 
     <!-- ── Columna izquierda ── -->
     <div class="table-column">
@@ -119,11 +119,9 @@
       </mat-card>
     </div>
 
-    <!-- ══ PANEL LATERAL ══════════════════════════════════════════ -->
+    <!-- ══ HOJA INFERIOR (docs/diseno/DD-004) ════════════════════════════════════════════════════════════════════════════ -->
     @if (panelOpen()) {
-      <div class="mobile-backdrop" (click)="closePanel()"></div>
-
-      <mat-card class="cardWithShadow form-panel">
+      <app-bottom-sheet ariaLabel="Panel de historia clínica" (closed)="closePanel()">
 
         <!-- Cabecera solo en create / edit -->
         @if (!isViewMode()) {
@@ -165,7 +163,7 @@
           }
         </div>
 
-      </mat-card>
+      </app-bottom-sheet>
     }
 
   </div>

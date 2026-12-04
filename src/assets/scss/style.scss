@@ -1,6 +1,11 @@
 @use "sass:map";
 @use "@angular/material" as mat;
 
+@use "tokens/tokens";
+@use "tokens/seasons";
+@use "tokens/typography";
+
+@use "themecolors/medical_theme";
 @use "themecolors/blue_theme";
 @use "themecolors/orange_theme";
 @use "themecolors/aqua_theme";

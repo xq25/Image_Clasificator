@@ -20,6 +20,7 @@ import { EvaluationAreaService } from '@app/services/ms-clasificator/evaluation-
 import { DoctorAreaService } from '@app/services/ms-clasificator/doctor-area.service';
 import { DoctorService } from '@app/services/ms-clasificator/doctor.service';
 import { Doctor } from '@app/models/ms-clasificator/Doctor/Doctor';
+import { BottomSheetComponent } from '@app/components/bottom-sheet/bottom-sheet.component';
 
 interface Toast {
   message: string;
@@ -30,6 +31,7 @@ interface Toast {
   selector: 'app-list',
   standalone: true,
   imports: [
+    BottomSheetComponent,
     CommonModule,
     FormsModule,
     DynamicTableComponent,

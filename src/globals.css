@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-    --font-body: "DM Sans", sans-serif;
+    --font-body: var(--med-font-body);
     --border: var(--mat-sys-outline-variant);
     --info-color: #539bff;
     --warning-color: #ffae1f;

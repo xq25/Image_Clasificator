@@ -14,7 +14,7 @@
 				width: 48px;
 				height: 48px;
 				border-radius: 50%;
-				background: linear-gradient(135deg, #0f766e 0%, #2563eb 100%);
+				background: linear-gradient(135deg, var(--med-accent) 0%, var(--med-primary-strong) 100%);
 				display: flex;
 				align-items: center;
 				justify-content: center;
@@ -32,7 +32,7 @@
 
 				.diagnostic-code {
 					font-size: 14px;
-					color: #666;
+					color: var(--med-text-muted);
 				}
 			}
 		}

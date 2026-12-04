@@ -189,5 +189,8 @@ export class FullComponent implements OnInit {
   private toggleColorsTheme(options: AppSettings): void {
     this.htmlElement.classList.forEach((c) => { if (c.endsWith('_theme')) this.htmlElement.classList.remove(c); });
     this.htmlElement.classList.add(options.activeTheme);
+    // Temporada (DD-002): clase season-<nombre> que solo redefine tokens de acento
+    Array.from(this.htmlElement.classList).filter((c) => c.startsWith('season-')).forEach((c) => this.htmlElement.classList.remove(c));
+    if (options.activeSeason) this.htmlElement.classList.add(`season-${options.activeSeason}`);
   }
 }

@@ -7,7 +7,7 @@
     </div>
   }
 
-  <div class="split-layout" [class.panel-open]="panelOpen()">
+  <div class="split-layout">
 
     <!-- Columna izquierda: header sticky + tabla -->
     <div class="table-column">
@@ -53,9 +53,7 @@
 
     <!-- Panel lateral (derecha) -->
     @if (panelOpen()) {
-      <div class="mobile-backdrop" (click)="closePanel()"></div>
-
-      <mat-card class="cardWithShadow form-panel">
+      <app-bottom-sheet ariaLabel="Panel de rol" (closed)="closePanel()">
 
         @if (!isViewMode()) {
           <div class="flex items-center justify-between p-4 border-b border-gray-200">
@@ -89,7 +87,7 @@
           }
         </div>
 
-      </mat-card>
+      </app-bottom-sheet>
     }
 
   </div>

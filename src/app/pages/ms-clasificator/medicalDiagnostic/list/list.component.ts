@@ -16,6 +16,7 @@ import { MedicalDiagnosticService } from '@app/services/ms-clasificator/medical-
 import { extractContent, extractPaginationMeta } from '@app/models/ms-clasificator/Pagination';
 import { apiErrorMessage } from '@app/models/ms-clasificator/ApiResponse';
 import { activeBadge, isRetired, RETIRE_SUBMESSAGE } from '@app/models/ms-clasificator/SoftDelete';
+import { BottomSheetComponent } from '@app/components/bottom-sheet/bottom-sheet.component';
 
 interface Toast {
   message: string;
@@ -26,6 +27,7 @@ interface Toast {
   selector: 'app-list',
   standalone: true,
   imports: [
+    BottomSheetComponent,
     CommonModule,
     DynamicTableComponent,
     DynamicFormComponent,

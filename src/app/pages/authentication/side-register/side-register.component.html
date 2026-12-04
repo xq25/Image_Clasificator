@@ -144,23 +144,23 @@
                 </div>
                 <div class="mt-2 grid grid-cols-2 gap-1 text-[10px] text-gray-600 sm:grid-cols-3">
                   <div [class.text-green-600]="strength.checks.length" class="inline-flex items-center gap-1 rounded-full bg-white px-2 py-1 border border-gray-200">
-                    <span>{{ strength.checks.length ? '✓' : '○' }}</span>
+                    <mat-icon inline aria-hidden="true">{{ strength.checks.length ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
                     <span>8+</span>
                   </div>
                   <div [class.text-green-600]="strength.checks.upper" class="inline-flex items-center gap-1 rounded-full bg-white px-2 py-1 border border-gray-200">
-                    <span>{{ strength.checks.upper ? '✓' : '○' }}</span>
+                    <mat-icon inline aria-hidden="true">{{ strength.checks.upper ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
                     <span>A-Z</span>
                   </div>
                   <div [class.text-green-600]="strength.checks.lower" class="inline-flex items-center gap-1 rounded-full bg-white px-2 py-1 border border-gray-200">
-                    <span>{{ strength.checks.lower ? '✓' : '○' }}</span>
+                    <mat-icon inline aria-hidden="true">{{ strength.checks.lower ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
                     <span>a-z</span>
                   </div>
                   <div [class.text-green-600]="strength.checks.number" class="inline-flex items-center gap-1 rounded-full bg-white px-2 py-1 border border-gray-200">
-                    <span>{{ strength.checks.number ? '✓' : '○' }}</span>
+                    <mat-icon inline aria-hidden="true">{{ strength.checks.number ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
                     <span>0-9</span>
                   </div>
                   <div [class.text-green-600]="strength.checks.special" class="inline-flex items-center gap-1 rounded-full bg-white px-2 py-1 border border-gray-200">
-                    <span>{{ strength.checks.special ? '✓' : '○' }}</span>
+                    <mat-icon inline aria-hidden="true">{{ strength.checks.special ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
                     <span>#</span>
                   </div>
                 </div>

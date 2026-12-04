@@ -22,6 +22,7 @@ import { MedicalImageTypeService } from '@app/services/ms-clasificator/medical-i
 import { EvaluationAreaService } from '@app/services/ms-clasificator/evaluation-area.service';
 import { apiErrorMessage } from '@app/models/ms-clasificator/ApiResponse';
 import { activeBadge, isRetired, RETIRE_SUBMESSAGE } from '@app/models/ms-clasificator/SoftDelete';
+import { BottomSheetComponent } from '@app/components/bottom-sheet/bottom-sheet.component';
 
 type PanelMode = 'create' | 'edit' | 'view' | 'assign-area';
 
@@ -31,6 +32,7 @@ interface Toast { message: string; type: 'success' | 'error'; }
   selector: 'app-medical-image-type-list',
   standalone: true,
   imports: [
+    BottomSheetComponent,
     CommonModule,
     ReactiveFormsModule,
     DynamicTableComponent,

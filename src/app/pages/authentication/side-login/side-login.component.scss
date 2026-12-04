@@ -14,15 +14,15 @@
   align-items: center;
   gap: 8px;
   padding: 12px 20px;
-  background: linear-gradient(135deg, #e3f2fd 0%, #f0f7ff 100%);
-  border: 2px solid #539bff;
+  background: linear-gradient(135deg, var(--med-primary-soft) 0%, var(--med-primary-soft) 100%);
+  border: 2px solid var(--med-primary);
   border-radius: 8px;
-  color: #0d47a1;
+  color: var(--med-primary-strong);
   font-weight: 600;
   animation: slideInUp 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 
   mat-icon {
-    color: #13deb9;
+    color: var(--med-success);
     font-size: 20px;
     width: 20px;
     height: 20px;

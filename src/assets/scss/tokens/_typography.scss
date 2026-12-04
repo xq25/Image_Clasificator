@@ -1,0 +1,33 @@
+// ═══════════════════════════════════════════════════════════════════════════
+// TIPOGRAFÍA GLOBAL (DD-003, opción A: Manrope + Inter + JetBrains Mono).
+//
+// Etiquetas HTML y clases utilitarias usan los tokens --med-h1… de _tokens.scss.
+// En componentes: preferir la etiqueta semántica (h1–h4, p) o las clases
+// .med-*; no fijar font-size / font-family a mano.
+// ═══════════════════════════════════════════════════════════════════════════
+
+html body {
+  font: var(--med-body);
+  color: var(--med-text);
+  background-color: var(--med-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+// Etiquetas semánticas (también dentro de .mat-typography, que trae sus propios estilos)
+h1, .mat-typography h1, .med-h1 { font: var(--med-h1); color: var(--med-text); letter-spacing: -0.01em; margin: 0 0 var(--med-space-2); }
+h2, .mat-typography h2, .med-h2 { font: var(--med-h2); color: var(--med-text); letter-spacing: -0.005em; margin: 0 0 var(--med-space-2); }
+h3, .mat-typography h3, .med-h3 { font: var(--med-h3); color: var(--med-text); margin: 0 0 var(--med-space-2); }
+h4, .mat-typography h4, .med-h4 { font: var(--med-h4); color: var(--med-text); margin: 0 0 var(--med-space-1); }
+
+.med-subtitle { font: var(--med-subtitle); color: var(--med-text-muted); }
+.med-body     { font: var(--med-body); color: var(--med-text); }
+.med-body-sm  { font: var(--med-body-sm); color: var(--med-text); }
+.med-label    { font: var(--med-label); color: var(--med-text); }
+.med-caption  { font: var(--med-caption); color: var(--med-text-muted); }
+
+// Códigos clínicos (CIE-10, códigos de área, ids técnicos)
+code, kbd, .med-code { font: var(--med-code); color: var(--med-text-code); }
+
+// Título destacado en azul (encabezados de página o de la hoja inferior)
+.med-title-accent { color: var(--med-primary); }

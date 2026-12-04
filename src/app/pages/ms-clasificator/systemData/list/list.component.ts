@@ -26,6 +26,7 @@ import { EvaluationAreaService }   from '@app/services/ms-clasificator/evaluatio
 import { EvaluationArea }          from '@app/models/ms-clasificator/EvaluationArea/EvaluationArea';
 import { apiErrorMessage } from '@app/models/ms-clasificator/ApiResponse';
 import { activeBadge, isRetired, RETIRE_SUBMESSAGE } from '@app/models/ms-clasificator/SoftDelete';
+import { BottomSheetComponent } from '@app/components/bottom-sheet/bottom-sheet.component';
 
 type ActiveTab = 'primitivos' | 'imagenes';
 type PanelMode = 'create' | 'edit' | 'view' | 'assign-area';
@@ -37,6 +38,7 @@ interface Toast { message: string; type: 'success' | 'error'; }
   selector: 'app-system-data-list',
   standalone: true,
   imports: [
+    BottomSheetComponent,
     CommonModule,
     ReactiveFormsModule,
     DynamicTableComponent,

@@ -16,6 +16,7 @@ import { PatientService } from '@app/services/ms-clasificator/patient.service';
 import { ClinicalRecord, ClinicalRecordExtended } from '@models/ms-clasificator/ClinicalRecord/ClinicalRecord';
 import { PatientExtended } from '@models/ms-clasificator/Patient/Patient';
 import { extractContent, extractPaginationMeta } from '@app/models/ms-clasificator/Pagination';
+import { BottomSheetComponent } from '@app/components/bottom-sheet/bottom-sheet.component';
 
 interface Toast {
   message: string;
@@ -26,6 +27,7 @@ interface Toast {
   selector: 'app-list',
   standalone: true,
   imports: [
+    BottomSheetComponent,
     CommonModule,
     DynamicTableComponent,
     DynamicFormComponent,

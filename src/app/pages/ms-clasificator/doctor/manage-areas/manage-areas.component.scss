@@ -32,17 +32,17 @@
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, var(--med-primary) 0%, var(--med-primary-strong) 100%);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
+  color: var(--med-on-primary);
   font-weight: 700;
   font-size: 17px;
   flex-shrink: 0;
 
   &--skeleton {
-    background: #e0e0e0;
+    background: var(--med-border);
     animation: pulse 1.4s ease infinite;
   }
 }
@@ -64,7 +64,7 @@
   align-items: center;
   gap: 3px;
   font-size: 13px;
-  color: #757575;
+  color: var(--med-text-muted);
 
   &__icon {
     font-size: 14px !important;
@@ -77,7 +77,7 @@
 
 .skeleton {
   border-radius: 4px;
-  background: #e0e0e0;
+  background: var(--med-border);
   animation: pulse 1.4s ease infinite;
 
   &--name {
@@ -110,7 +110,7 @@
     font-size: 28px !important;
     width: 28px !important;
     height: 28px !important;
-    color: #667eea;
+    color: var(--med-primary);
     margin-top: 2px;
     flex-shrink: 0;
   }
@@ -125,6 +125,6 @@
   &__sub {
     margin: 4px 0 0;
     font-size: 13px;
-    color: #757575;
+    color: var(--med-text-muted);
   }
 }

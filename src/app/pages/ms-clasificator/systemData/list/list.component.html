@@ -5,7 +5,7 @@
     <div class="toast" [ngClass]="'toast--' + toast()!.type">{{ toast()!.message }}</div>
   }
 
-  <div class="split-layout" [class.panel-open]="panelOpen()">
+  <div class="split-layout">
 
     <!-- ══ COLUMNA IZQUIERDA ══════════════════════════════════════════════════ -->
     <div class="table-column">
@@ -84,11 +84,9 @@
 
     </div>
 
-    <!-- ══ PANEL LATERAL ══════════════════════════════════════════════════════ -->
+    <!-- ══ HOJA INFERIOR (docs/diseno/DD-004) ════════════════════════════════════════════════════════════════════════════════════════ -->
     @if (panelOpen()) {
-      <div class="mobile-backdrop" (click)="closePanel()"></div>
-
-      <mat-card class="cardWithShadow form-panel">
+      <app-bottom-sheet ariaLabel="Panel de datos del sistema" (closed)="closePanel()">
 
         <div class="panel-header">
           <h3 class="panel-title">
@@ -277,7 +275,7 @@
           }
 
         </div>
-      </mat-card>
+      </app-bottom-sheet>
     }
 
   </div>

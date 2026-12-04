@@ -1,7 +1,7 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap");
 
 // font
-$font-family: "DM Sans", sans-serif;
+// Tipografía: tokens en tokens/_tokens.scss (DD-003). Las fuentes se cargan en index.html.
+$font-family: "Inter", system-ui, sans-serif;
 
 // light color variable
 
@@ -19,9 +19,9 @@ $primary: var(--mat-sys-primary);
 $secondary: var(--mat-sys-secondary);
 $accent: var(--mat-sys-secondary);
 $error: var(--mat-sys-error);
-$info: #539bff;
-$warning: #ffae1f;
-$success: #13deb9;
+$info: var(--med-info);
+$warning: var(--med-warning);
+$success: var(--med-success);
 $white: #ffffff;
 
 $light: var(--mat-sys-surface-bright);
@@ -29,17 +29,17 @@ $light-primary: var(--mat-sys-primary-fixed-dim);
 $light-secondary: var(--mat-sys-secondary-fixed-dim);
 $light-accent: var(--mat-sys-secondary-fixed-dim);
 $light-error: var(--mat-sys-error-fixed-dim);
-$light-warning: #ffad1f40;
-$light-success: #13deb940;
-$light-info: #8754ec26;
+$light-warning: var(--med-warning-soft);
+$light-success: var(--med-success-soft);
+$light-info: var(--med-info-soft);
 
 // layout
 $boxedWidth: 1536px;
-$border-radius: 7px;
+$border-radius: var(--med-radius-md);
 
 $card-spacer: 24px;
 
 $text-color: var(--mat-sys-on-background);
 
-$dark-text-secondary: rgba(255, 255, 255, 0.67);
-$dark-body-bg: #141a21;
+$dark-text-secondary: var(--med-text-muted);
+$dark-body-bg: var(--med-bg);
