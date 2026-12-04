@@ -1,0 +1,33 @@
+<label class="quick-nav" role="search">
+  <mat-icon class="quick-nav-icon" aria-hidden="true">search</mat-icon>
+  <input
+    #input
+    type="text"
+    class="quick-nav-input"
+    placeholder="Ir a…"
+    aria-label="Ir a una pantalla"
+    [matAutocomplete]="auto"
+    [value]="query()"
+    (input)="onInput(input.value)"
+  />
+  <kbd class="quick-nav-kbd" aria-hidden="true">Ctrl K</kbd>
+</label>
+
+<mat-autocomplete #auto="matAutocomplete" [displayWith]="displayNothing" (optionSelected)="go($event)"
+  [autoActiveFirstOption]="true" class="quick-nav-panel">
+  @for (r of results(); track r.route) {
+    <mat-option [value]="r">
+      <span class="quick-nav-option">
+        <mat-icon aria-hidden="true">{{ r.icon }}</mat-icon>
+        <span class="quick-nav-texts">
+          <span class="quick-nav-label">{{ r.label }}</span>
+          <span class="quick-nav-context">{{ r.context }}</span>
+        </span>
+      </span>
+    </mat-option>
+  } @empty {
+    <mat-option disabled>
+      <span class="quick-nav-context">No hay pantallas que coincidan</span>
+    </mat-option>
+  }
+</mat-autocomplete>

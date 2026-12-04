@@ -1,6 +1,6 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { Observable, combineLatest, forkJoin, of } from 'rxjs';
-import { catchError, map, startWith, switchMap } from 'rxjs/operators';
+import { catchError, map, startWith, switchMap, tap } from 'rxjs/operators';
 
 import { NavCap, SidebarRoute, SidebarSection } from '@app/models/sideBarRules';
 import { SecurityService } from '@app/services/ms-security/security';
@@ -53,6 +53,8 @@ const DYNAMIC_AFTER = NavCap.HOME;
 
 @Injectable({ providedIn: 'root' })
 export class SideBarService {
+  /** Últimas secciones calculadas; las usa también el buscador "Ir a…" del header (DD-007). */
+  readonly sections = signal<SidebarSection[]>([]);
   private lastToken: string | null = null;
 
   constructor(
@@ -86,6 +88,7 @@ export class SideBarService {
         const at = base.findIndex((s) => s.navCap === DYNAMIC_AFTER) + 1;
         return [...base.slice(0, at), ...dynamic, ...base.slice(at)];
       }),
+      tap((sections) => this.sections.set(sections)),
     );
   }
 

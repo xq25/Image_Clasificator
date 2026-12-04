@@ -24,6 +24,14 @@ Registro de las decisiones de diseño visual y de interacción del front. Cada d
 7. **Pantallas nuevas en el menú:** se agregan en `MENU` (`side-bar.service.ts`) con su permiso `requires` de ms-security ([DD-007](DD-007-sidebar.md)); nunca por ID de rol.
 8. **Todo componente debe verse bien en claro y en oscuro.** Si un token no alcanza, se agrega un token nuevo en `_tokens.scss` con sus dos valores, no un override en el componente.
 
+## Textos de la interfaz
+
+- **Idioma:** todo en **español**, incluidos placeholders, errores de validación, `aria-label` y textos alternativos. No se mezclan textos en inglés de la plantilla ("Sign In", "Email Address", "My Profile").
+- **Ortografía:** con tildes y ñ ("contraseña", "sesión", "años").
+- **Mayúsculas:** solo al inicio de la frase ("Editar cuenta", no "Editar Cuenta"). Los botones empiezan con un verbo y no llevan punto: "Iniciar sesión", "Cerrar sesión", "Crear una".
+- **Errores:** dicen qué falta o qué está mal, sin "Error:" ni "por favor". Por ejemplo: "Ingresa tu correo", "El correo no es válido".
+- **Datos de muestra:** no se muestran notificaciones, avatares ni números de ejemplo. Si un dato no existe, el elemento no aparece. Por ejemplo, sin foto de perfil se muestran las iniciales del usuario.
+
 ## Cómo crear una temporada estética
 
 Una temporada cambia el aspecto de toda la app sin tocar componentes. Solo se redefinen tokens de acento.

@@ -6,32 +6,32 @@
   </div>
 
   <!-- Email Field -->
-  <mat-label class="mat-subtitle-2 text-xs lg:text-sm font-semibold mb-2 block">Email Address</mat-label>
+  <mat-label class="mat-subtitle-2 text-xs lg:text-sm font-semibold mb-2 block">Correo electrónico</mat-label>
   <mat-form-field appearance="outline" class="w-full" color="primary">
     <mat-icon matPrefix>email</mat-icon>
     <input 
       matInput 
       type="email"
       formControlName="email"
-      placeholder="Enter your email"
+      placeholder="tu@correo.com"
     />
     @if (f['email'].hasError('required') && f['email'].touched) {
-      <mat-error>Email is required</mat-error>
+      <mat-error>Ingresa tu correo</mat-error>
     }
     @if (f['email'].hasError('email') && f['email'].touched) {
-      <mat-error>Please enter a valid email</mat-error>
+      <mat-error>El correo no es válido</mat-error>
     }
   </mat-form-field>
 
   <!-- Password Field -->
-  <mat-label class="mat-subtitle-2 text-xs lg:text-sm font-semibold mb-2 block">Password</mat-label>
+  <mat-label class="mat-subtitle-2 text-xs lg:text-sm font-semibold mb-2 block">Contraseña</mat-label>
   <mat-form-field appearance="outline" class="w-full" color="primary">
     <mat-icon matPrefix>lock</mat-icon>
     <input 
       matInput 
       [type]="hidePassword ? 'password' : 'text'"
       formControlName="password"
-      placeholder="Enter your password"
+      placeholder="Tu contraseña"
     />
     <button 
       mat-icon-button 
@@ -42,7 +42,7 @@
       <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
     </button>
     @if (f['password'].hasError('required') && f['password'].touched) {
-      <mat-error>Password is required</mat-error>
+      <mat-error>Ingresa tu contraseña</mat-error>
     }
   </mat-form-field>
 
@@ -50,7 +50,7 @@
   @if (selectedUserType) {
     <div class="user-type-badge">
       <mat-icon>check_circle</mat-icon>
-      <span>{{ selectedUserType.name }} mode</span>
+      <span>Modo {{ selectedUserType.name }}</span>
     </div>
   }
 
@@ -61,7 +61,7 @@
     color="primary" 
     class="w-full mt-4"
     type="submit">
-    Sign In
+    Iniciar sesión
   </button>
 
   <!-- Social Login Divider -->
@@ -95,9 +95,9 @@
 
 <!-- Sign Up Link -->
 <span class="block font-medium text-center mt-4 text-sm">
-  Don't have an account?
+  ¿No tienes cuenta?
   <a href="/auth/authentication/register" class="no-underline text-primary font-medium text-xs lg:text-sm">
-    Create one</a>
+    Crear una</a>
 </span>
 
 <!-- Forgot Password Link -->

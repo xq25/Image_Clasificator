@@ -1,23 +1,27 @@
-<!-- Profile dropdown moved from header -->
-<button mat-icon-button extended [matMenuTriggerFor]="profilemenu" aria-label="Notifications"
+<!-- Menú de perfil del header -->
+<button mat-icon-button [matMenuTriggerFor]="profilemenu" aria-label="Menú de perfil"
 	class="flex! items-center justify-center profile-btn-dd">
-	<img [src]="activePhoto" class="rounded-full object-cover size-9! profile-dd" />
+	@if (activePhoto) {
+		<img [src]="activePhoto" class="rounded-full object-cover size-9! profile-dd" [alt]="userName" />
+	} @else {
+		<!-- Sin foto: iniciales del usuario -->
+		<span class="profile-initials" aria-hidden="true">{{ initials }}</span>
+	}
 </button>
 <mat-menu #profilemenu="matMenu" class="cardWithShadow">
+	@if (userName) {
+		<div class="profile-menu-head">
+			<span class="med-label">{{ userName }}</span>
+			@if (userEmail) { <span class="med-caption">{{ userEmail }}</span> }
+		</div>
+	}
 	<button mat-menu-item (click)="goToProfile()">
-		<mat-icon class="flex items-center"><i data-icon="solar:shield-user-line-duotone"
-				class="iconify size-5.5!"></i></mat-icon>My Profile
+		<mat-icon>person</mat-icon>Mi perfil
 	</button>
 	<button mat-menu-item (click)="goToEdit()">
-		<mat-icon class="flex items-center"><i data-icon="solar:user-id-line-duotone"
-				class="iconify size-5.5!"></i></mat-icon>My Account
+		<mat-icon>manage_accounts</mat-icon>Editar cuenta
 	</button>
-	<button mat-menu-item (click)="goToTasks()">
-		<mat-icon class="flex items-center"><i data-icon="solar:checklist-minimalistic-line-duotone"
-				class="iconify size-5.5!"></i> </mat-icon>My Task
+	<button mat-menu-item (click)="logout()">
+		<mat-icon>logout</mat-icon>Cerrar sesión
 	</button>
-
-	<div class="px-3 mt-3">
-		<button mat-stroked-button class="w-full" (click)="logout()">Logout</button>
-	</div>
 </mat-menu>
