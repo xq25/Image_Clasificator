@@ -55,4 +55,20 @@ El cálculo de "doctor → áreas → tipos de imagen → dataset activo → pen
 - Se eliminaron `pages/starter` y los componentes de muestra `mathew-anderson`, `top-cards`, `revenue-updates`, `yearly-breakup`, `monthly-earnings`, `recent-transactions` y `top-projects`.
 - **Tiempo de carga.** ms-security tarda hasta unos 2,5 s por validación de permiso. Los bloques aparecen a medida que cargan; en Docker local el Panel completo tardó unos 20 s.
 - **Costo de las alertas.** Detectar tipos sin dataset hace una consulta `datasets/image-type/{id}` por tipo de imagen activo; con 13 tipos son 13 consultas. Un endpoint en ms-clasificator que liste los tipos sin dataset lo reduciría a una.
-- **Para que un rol vea "Clasificadas por ti" y el historial,** hay que darle en ms-security el permiso `GET /api/image-diagnostics/doctor/?`. Lo mismo aplica a cada indicador del resumen, con `GET /api/<recurso>/count`.
+- **Permisos requeridos en ms-security.** Los permisos se guardan en la base de datos de ms-security, no en el repo. Cada entorno debe crear estos permisos (pantalla Permisos) y asignarlos a sus roles (pantalla Roles):
+
+  | Permiso | Modelo | Roles | Para qué |
+  |---|---|---|---|
+  | `GET /api/image-diagnostics/doctor/?` | ImageDiagnostic | admin, Doctor | Panel: clasificadas por ti, últimas y reparto por categoría |
+  | `DELETE /api/image-doctor-diagnostics/?` | ImageDoctorDiagnostics | admin, Doctor | Clasificación: quitar un sub-diagnóstico (sin él da 403) |
+  | `GET /api/patients/document/TI?` | Patient | admin, Doctor, Patient | Historias de pacientes con documento TI (el de CC ya existía) |
+  | `GET /api/patients/count` | Patient | admin | Panel: resumen del sistema |
+  | `GET /api/doctors/count` | Doctor | admin | ídem |
+  | `GET /api/medical-images/count` | MedicalImage | admin | ídem |
+  | `GET /api/image-diagnostics/count` | ImageDiagnostic | admin | ídem |
+  | `GET /api/datasets/count` | DataSet | admin | ídem |
+  | `GET /api/medical-diagnostics/count` | MedicalDiagnostic | admin | ídem |
+
+  Se crearon y asignaron en el entorno local el 2026-12-04, y se verificaron con `permissions-validation`.
+
+  **Cómo se escribe la URL:** como la compara ms-security, con los números y los ids de 24 caracteres reemplazados por `?`. Las letras no se reemplazan; por eso un documento `CC123` coincide con `CC?` y uno `TI123` necesita `TI?`.
