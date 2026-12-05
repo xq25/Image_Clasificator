@@ -1,6 +1,6 @@
 import {
   Component, OnInit, OnDestroy, signal, inject, computed,
-  HostListener, ElementRef, ViewChild,
+  HostListener, ElementRef, ViewChild, effect,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -16,6 +16,8 @@ import { DoctorService } from '@app/services/ms-clasificator/doctor.service';
 import { MedicalImageTypeService } from '@app/services/ms-clasificator/medical-image-type.service';
 import { MedicalImageService } from '@app/services/ms-clasificator/medical-image.service';
 import { ClassificationQueueStore } from '@app/services/ms-clasificator/classification-queue.store';
+import { SecureImageService } from '@app/services/ms-clasificator/secure-image.service';
+import { SecureImageDirective } from '@app/components/secure-image/secure-image.directive';
 import { ImageDiagnosticService } from '@app/services/ms-clasificator/image-diagnostic.service';
 import { ImageDoctorDiagnosticsService } from '@app/services/ms-clasificator/image-doctor-diagnostics.service';
 import { SecurityService } from '@app/services/ms-security/security';
@@ -63,6 +65,7 @@ const DRAG_THRESHOLD = 80;
     CommonModule,
     MatIconModule,
     MatProgressSpinnerModule,
+    SecureImageDirective,
   ],
   templateUrl: './classify.component.html',
   styleUrl: './classify.component.scss',
@@ -76,6 +79,12 @@ export class ClassifyComponent implements OnInit, OnDestroy {
   /** Contador de pendientes del menú lateral (DD-007). */
   private queue    = inject(ClassificationQueueStore);
   private imageTypeId = 0;
+  /** Imágenes protegidas (ADR-014): se precarga la siguiente para que no haya espera al deslizar. */
+  private secureImages = inject(SecureImageService);
+  private readonly prefetchNext = effect(() => {
+    const next = this.images()[this.currentIndex() + 1];
+    this.secureImages.prefetch(next?.id);
+  });
   private toastTimer: any;
   private routeSub!: Subscription;
   private doctorId = 0;

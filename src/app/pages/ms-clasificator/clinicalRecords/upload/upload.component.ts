@@ -28,6 +28,7 @@ import { ClinicalRecordExtended } from '@app/models/ms-clasificator/ClinicalReco
 import { DiagnosisExtended }    from '@app/models/ms-clasificator/Diagnosis/Diagnosis';
 import { MedicalDiagnosticExtended } from '@app/models/ms-clasificator/MedicalDiagnostic/MedicalDiagnostic';
 import { apiErrorMessage } from '@app/models/ms-clasificator/ApiResponse';
+import { SecureImageDirective } from '@app/components/secure-image/secure-image.directive';
 
 interface Toast { message: string; type: 'success' | 'error'; }
 
@@ -36,6 +37,7 @@ interface Toast { message: string; type: 'success' | 'error'; }
   standalone: true,
   imports: [
     CommonModule,
+    SecureImageDirective,
     ReactiveFormsModule,
     MatButtonModule,
     MatIconModule,

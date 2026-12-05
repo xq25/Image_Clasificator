@@ -61,6 +61,11 @@ export class MedicalImageService {
     return this.http.get<ApiResponse<MedicalImgExtended[]>>(`${apiUrl}/undianosed/doctor/${doctorId}/image-type/${medicalImageTypeId}`);
   }
 
+  /** Cantidad de imágenes pendientes del doctor para un tipo (ADR-014): sin descargar la cola. */
+  countUndiagnosedByDoctorAndMedicalImageType(doctorId: number, medicalImageTypeId: number): Observable<ApiResponse<number>> {
+    return this.http.get<ApiResponse<number>>(`${apiUrl}/undianosed/doctor/${doctorId}/image-type/${medicalImageTypeId}/count`);
+  }
+
   /** Eliminar una imagen médica */
   delete(id: number): Observable<ApiResponse<void>> {
     return this.http.delete<ApiResponse<void>>(`${apiUrl}/${id}`);
