@@ -40,22 +40,6 @@ Con el ADR-014, ms-clasificator entrega las imágenes por `GET /api/medical-imag
 
 El menú lateral y el Panel cuentan los pendientes con `GET /api/medical-images/undianosed/doctor/{doctorId}/image-type/{t}/count`. Ya no descargan la cola ni reciben URLs.
 
-### Transición
-
-Mientras `/content` y `/count` no estén desplegados en un entorno:
-
-| Caso | Comportamiento |
-|---|---|
-| `/content` responde **404** (la ruta no existe) | La directiva usa `secureImageFallback`, la `imageUrl` vieja, si viene |
-| `/count` responde **404** | Se cuenta la cola como antes |
-| Esos 404 | El interceptor no muestra la alerta "Petición no válida" |
-
-**Quitar la transición** cuando el endpoint esté desplegado en todos los entornos y nginx deje de exponer `/api/minio` (fase 0, `TODO ADR-014 fase 3/4`). Hay que borrar:
-
-- `secureImageFallback` y su uso en las plantillas;
-- el respaldo con la cola en `ClassificationOverviewService`;
-- la excepción del 404 en `auth.interceptor.ts`.
-
 ## Permisos en ms-security
 
 `/content` y `/count` necesitan su permiso. Sin él, ms-clasificator responde 403. Como son peticiones de fondo, el interceptor del front no muestra "Acceso denegado" ni redirige al inicio: la imagen queda en estado de error y el contador no aparece.
@@ -65,10 +49,11 @@ Mientras `/content` y `/count` no estén desplegados en un entorno:
 | `GET /api/medical-images/?/content` | admin, Doctor |
 | `GET /api/medical-images/undianosed/doctor/?/image-type/?/count` | admin, Doctor |
 
-`GET /api/medical-images/?/url` (URL de 60 s) no la usa el front y no necesita asignarse a ningún rol.
+`GET /api/medical-images/?/url` (URL de 60 s) no la usa el front y no necesita asignarse a ningún rol. Además, sin `/api/minio` en nginx, esa URL no abre desde el navegador; si algún día se necesita, requiere su propia ruta.
 
 ## Consecuencias
 
 - Las pantallas que muestran imágenes son la clasificación y el historial de subidas de una historia clínica. Ambas usan la directiva. El detalle de una historia sigue mostrando solo íconos y no carga imágenes.
 - Una imagen ajena se responde igual que "no encontrada" (ADR-014). La directiva queda en estado de error, sin URL ni detalles.
 - La CSP de nginx (fase 0) ya permite `img-src blob:`.
+- **Sin transición.** Desde el 2026-12-06 `/content` y `/count` están en main de ms-clasificator, y nginx ya no expone `/api/minio`. Se quitaron `secureImageFallback`, el conteo por cola y la excepción del 404 en el interceptor.

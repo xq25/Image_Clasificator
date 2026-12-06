@@ -105,14 +105,6 @@ export class AuthInterceptor implements HttpInterceptor {
             return throwError(() => err);
 
           case 404: // Ruta inexistente
-            // Transición ADR-014: /content y /count pueden no estar desplegados todavía; quien los
-            // llama (appSecureImage, contadores) cae al modo anterior sin alertar al usuario.
-            if (isImageBackground) {
-              return throwError(() => err);
-            }
-            Swal.fire({ title: 'Petición no válida', text: backendMessage, icon: 'error', timer: 5000 });
-            return throwError(() => err);
-
           case 405: // Método no permitido
           case 415: // Content-Type no soportado
             Swal.fire({ title: 'Petición no válida', text: backendMessage, icon: 'error', timer: 5000 });

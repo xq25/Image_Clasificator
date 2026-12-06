@@ -183,7 +183,7 @@
             @for (img of uploadedImages(); track img.id) {
               <div class="history-item">
                 @if (img.id) {
-                  <img [appSecureImage]="img.id" [secureImageFallback]="img.imageUrl" alt="Imagen subida" class="history-thumb" />
+                  <img [appSecureImage]="img.id" alt="Imagen subida" class="history-thumb" />
                 } @else {
                   <mat-icon class="history-icon">image</mat-icon>
                 }
