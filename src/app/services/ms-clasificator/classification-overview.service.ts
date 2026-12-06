@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Observable, forkJoin, of } from 'rxjs';
+import { Observable, forkJoin, of, throwError } from 'rxjs';
 import { catchError, map, shareReplay, switchMap } from 'rxjs/operators';
 
 import { DoctorService } from './doctor.service';
@@ -110,10 +110,16 @@ export class ClassificationOverviewService {
       catchError(() => of(false)),
       switchMap((hasDataset) => {
         if (!hasDataset) return of({ id, name: type.name, hasDataset: false });
-        // La API solo expone la cola completa; ver DD-007 (endpoint de conteo propuesto).
-        return this.medicalImageService.findUndiagnosedByDoctorAndMedicalImageType(doctorId, id).pipe(
-          map((res) => {
-            this.queue.set(id, toArray(res).length);
+        // Contador de pendientes con `/count` (ADR-014): no descarga la cola ni sus imágenes.
+        // Transición: si el backend aún no tiene `/count` (404 de ruta), se cuenta la cola como antes.
+        const fromQueue = () => this.medicalImageService.findUndiagnosedByDoctorAndMedicalImageType(doctorId, id).pipe(
+          map((res) => toArray(res).length),
+        );
+        return this.medicalImageService.countUndiagnosedByDoctorAndMedicalImageType(doctorId, id).pipe(
+          map((res) => (typeof res?.data === 'number' ? res.data : 0)),
+          catchError((err) => (err?.status === 404 ? fromQueue() : throwError(() => err))),
+          map((count) => {
+            this.queue.set(id, count);
             return { id, name: type.name, hasDataset: true };
           }),
           catchError(() => of({ id, name: type.name, hasDataset: true })),

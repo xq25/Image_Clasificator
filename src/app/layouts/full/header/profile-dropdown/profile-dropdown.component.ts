@@ -7,6 +7,7 @@ import { Router } from '@angular/router';
 import { Subject, catchError, of, takeUntil } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { Profile } from '@app/models/Profile';
+import { SecureImageCache } from '@app/services/ms-clasificator/secure-image.service';
 
 @Component({
   selector: 'app-profile-dropdown',
@@ -33,6 +34,7 @@ export class ProfileDropdownComponent implements OnInit, OnDestroy {
     private profileService: ProfileService,
     private securityService: SecurityService,
     private router: Router,
+    private secureImages: SecureImageCache,
   ) {}
 
   ngOnInit(): void {
@@ -70,6 +72,7 @@ export class ProfileDropdownComponent implements OnInit, OnDestroy {
   }
 
   logout(): void {
+    this.secureImages.clear();   // no dejar imágenes médicas en memoria (ADR-014)
     this.securityService.logout();
     this.router.navigate(['auth/login']);
   }

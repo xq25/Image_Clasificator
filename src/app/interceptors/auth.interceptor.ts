@@ -11,6 +11,7 @@ import { SecurityService } from '@app/services/ms-security/security';
 import { Router } from '@angular/router';
 import Swal from 'sweetalert2';
 import { environment } from '../../environments/environment';
+import { SecureImageCache } from '@app/services/ms-clasificator/secure-image.service';
 
 /** Mensaje del filtro de ms-clasificator cuando ms-security no respondió (no es un token inválido). */
 const SECURITY_VALIDATION_FAILED = 'Error al validar permisos';
@@ -20,7 +21,8 @@ export class AuthInterceptor implements HttpInterceptor {
 
   constructor(
     private securityService: SecurityService,
-    private router: Router
+    private router: Router,
+    private secureImages: SecureImageCache,
   ) {}
 
   intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
@@ -46,6 +48,9 @@ export class AuthInterceptor implements HttpInterceptor {
     }
 
     const isClasificator = request.url.startsWith(environment.url_backend_clasificator);
+    // Peticiones de fondo de imágenes y contadores (ADR-014): sus errores los maneja quien llama
+    // (appSecureImage queda en estado de error; el contador no se muestra), sin alertas ni redirecciones.
+    const isImageBackground = isClasificator && /\/medical-images\/.*\/(content|count)$/.test(request.url.split('?')[0]);
 
     return next.handle(authRequest).pipe(
       catchError((err: HttpErrorResponse) => {
@@ -67,12 +72,14 @@ export class AuthInterceptor implements HttpInterceptor {
               icon: 'warning',
               timer: 5000
             });
-            // Limpiar token y redirigir a login
+            // Limpiar token, imágenes en memoria (ADR-014) y redirigir a login
+            this.secureImages.clear();
             this.securityService.logout();
             this.router.navigateByUrl('/auth/authentication/login');
             return new Observable<never>();
 
           case 403: // Sin permisos para la ruta
+            if (isImageBackground) return throwError(() => err);
             Swal.fire({
               title: 'Acceso denegado',
               text: backendMessage,
@@ -98,6 +105,14 @@ export class AuthInterceptor implements HttpInterceptor {
             return throwError(() => err);
 
           case 404: // Ruta inexistente
+            // Transición ADR-014: /content y /count pueden no estar desplegados todavía; quien los
+            // llama (appSecureImage, contadores) cae al modo anterior sin alertar al usuario.
+            if (isImageBackground) {
+              return throwError(() => err);
+            }
+            Swal.fire({ title: 'Petición no válida', text: backendMessage, icon: 'error', timer: 5000 });
+            return throwError(() => err);
+
           case 405: // Método no permitido
           case 415: // Content-Type no soportado
             Swal.fire({ title: 'Petición no válida', text: backendMessage, icon: 'error', timer: 5000 });

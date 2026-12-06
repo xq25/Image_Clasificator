@@ -176,8 +176,9 @@
               @if (currentImage()) {
                 <img
                   class="image-card-img"
-                  [src]="currentImage()!.imageUrl"
-                  [alt]="currentImage()!.imageKey"
+                  [appSecureImage]="currentImage()!.id"
+                  [secureImageFallback]="currentImage()!.imageUrl"
+                  alt="Imagen médica a clasificar"
                   draggable="false"
                 />
               } @else {
@@ -263,8 +264,9 @@
               @if (currentImage()) {
                 <img
                   class="image-card-img"
-                  [src]="currentImage()!.imageUrl"
-                  [alt]="currentImage()!.imageKey"
+                  [appSecureImage]="currentImage()!.id"
+                  [secureImageFallback]="currentImage()!.imageUrl"
+                  alt="Imagen médica a clasificar"
                   draggable="false"
                 />
               } @else {

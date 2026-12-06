@@ -182,8 +182,8 @@
             <p class="history-title">Subidas en esta sesión</p>
             @for (img of uploadedImages(); track img.id) {
               <div class="history-item">
-                @if (img.imageUrl) {
-                  <img [src]="img.imageUrl" alt="thumb" class="history-thumb" />
+                @if (img.id) {
+                  <img [appSecureImage]="img.id" [secureImageFallback]="img.imageUrl" alt="Imagen subida" class="history-thumb" />
                 } @else {
                   <mat-icon class="history-icon">image</mat-icon>
                 }

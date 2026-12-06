@@ -1,0 +1,21 @@
+// Imágenes médicas protegidas (directiva appSecureImage, ADR-014 / DD-009).
+img.secure-image--loading {
+  background: linear-gradient(90deg, var(--med-surface-alt) 25%, var(--med-border) 50%, var(--med-surface-alt) 75%);
+  background-size: 200% 100%;
+  animation: secure-image-shimmer 1.2s ease-in-out infinite;
+  min-height: 48px;
+}
+
+img.secure-image--error {
+  background: var(--med-danger-soft);
+  min-height: 48px;
+}
+
+@keyframes secure-image-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  img.secure-image--loading { animation: none; }
+}
