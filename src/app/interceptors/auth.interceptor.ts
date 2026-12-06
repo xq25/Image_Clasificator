@@ -48,6 +48,9 @@ export class AuthInterceptor implements HttpInterceptor {
     }
 
     const isClasificator = request.url.startsWith(environment.url_backend_clasificator);
+    // Peticiones de fondo de imágenes y contadores (ADR-014): sus errores los maneja quien llama
+    // (appSecureImage queda en estado de error; el contador no se muestra), sin alertas ni redirecciones.
+    const isImageBackground = isClasificator && /\/medical-images\/.*\/(content|count)$/.test(request.url.split('?')[0]);
 
     return next.handle(authRequest).pipe(
       catchError((err: HttpErrorResponse) => {
@@ -76,6 +79,7 @@ export class AuthInterceptor implements HttpInterceptor {
             return new Observable<never>();
 
           case 403: // Sin permisos para la ruta
+            if (isImageBackground) return throwError(() => err);
             Swal.fire({
               title: 'Acceso denegado',
               text: backendMessage,
@@ -103,7 +107,7 @@ export class AuthInterceptor implements HttpInterceptor {
           case 404: // Ruta inexistente
             // Transición ADR-014: /content y /count pueden no estar desplegados todavía; quien los
             // llama (appSecureImage, contadores) cae al modo anterior sin alertar al usuario.
-            if (isClasificator && /\/medical-images\/.*\/(content|count)$/.test(request.url.split('?')[0])) {
+            if (isImageBackground) {
               return throwError(() => err);
             }
             Swal.fire({ title: 'Petición no válida', text: backendMessage, icon: 'error', timer: 5000 });

@@ -58,7 +58,7 @@ Mientras `/content` y `/count` no estén desplegados en un entorno:
 
 ## Permisos en ms-security
 
-`/content` y `/count` necesitan su permiso. Sin él, el interceptor de ms-clasificator responde 403 y la imagen o el contador no aparecen:
+`/content` y `/count` necesitan su permiso. Sin él, ms-clasificator responde 403. Como son peticiones de fondo, el interceptor del front no muestra "Acceso denegado" ni redirige al inicio: la imagen queda en estado de error y el contador no aparece.
 
 | Permiso | Roles |
 |---|---|
