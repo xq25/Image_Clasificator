@@ -39,7 +39,7 @@ Con más de 4 categorías no hay direcciones suficientes que se distingan sin am
 
 1. **Clasificar:** deslizar (o tocar la categoría) hace **un solo** `POST /api/image-diagnostics` con `{doctorId, medicalImgId, datasetCategoryId}` (ADR-010). Mientras la petición está en curso, la tarjeta se bloquea con un indicador de carga para evitar dobles envíos.
 2. **Detallar (opcional):** si la categoría tiene diagnósticos definidos, aparece un panel con esa lista (`diagnostics` de la respuesta). El doctor puede marcar uno o varios sub-diagnósticos (`POST`/`DELETE /api/image-doctor-diagnostics`) o seguir sin marcar nada.
-3. **Avanzar:** pasa a la siguiente imagen de la cola (`/api/medical-images/undianosed/doctor/{d}/image-type/{t}`).
+3. **Avanzar:** pasa a la siguiente imagen de la cola (`/api/medical-images/undianosed/doctor/me/image-type/{t}`).
 
 "No estoy seguro" y "Descartar" solo avanzan en la cola local, sin llamar a la API: la imagen vuelve a la cola en la próxima sesión.
 

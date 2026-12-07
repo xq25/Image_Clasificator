@@ -60,7 +60,7 @@ Una sección sin entradas visibles no aparece. Los textos van en español y sin 
 
 **Contador de pendientes** (`ClassificationQueueStore`, basado en *signals*):
 
-- El menú lo llena con el tamaño de la cola `GET /api/medical-images/undianosed/doctor/{d}/image-type/{t}`.
+- El menú lo llena con el tamaño de la cola `GET /api/medical-images/undianosed/doctor/me/image-type/{t}`.
 - La pantalla de clasificación lo sincroniza al cargar la cola y le resta 1 en cada deslizamiento exitoso. El número del menú baja en vivo, sin recargar.
 - Con 0 pendientes el contador no se muestra.
 
@@ -111,7 +111,7 @@ El usuario puede navegar mientras se completa. Si una parte falla, el resto se m
 - **Costo del contador.** La API solo expone la cola completa, con una URL firmada por imagen, así que el contador descarga la cola de cada tipo con dataset. Con colas grandes o muchos tipos conviene un endpoint de conteo en ms-clasificator:
 
   ```
-  GET /api/medical-images/undianosed/doctor/{d}/image-type/{t}/count
+  GET /api/medical-images/undianosed/doctor/me/image-type/{t}/count
   ```
 
   Cuando exista, solo cambia `resolveImageType` en `side-bar.service.ts`.

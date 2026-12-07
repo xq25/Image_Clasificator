@@ -449,7 +449,7 @@ export class ClassifyComponent implements OnInit, OnDestroy {
       next: (result) => {
         if (result) {
           this.doctorId = result.doctorId;
-          this.loadAll(result.datasetId, result.imageTypeId, result.doctorId);
+          this.loadAll(result.datasetId, result.imageTypeId);
         } else {
           this.loading.set(false);
         }
@@ -461,10 +461,10 @@ export class ClassifyComponent implements OnInit, OnDestroy {
     });
   }
 
-  private loadAll(datasetId: number, imageTypeId: number, doctorId: number): void {
+  private loadAll(datasetId: number, imageTypeId: number): void {
     forkJoin({
       categories: this.datasetCategoryService.findByDatasetId(datasetId),
-      images:     this.medicalImageService.findUndiagnosedByDoctorAndMedicalImageType(doctorId, imageTypeId),
+      images:     this.medicalImageService.findMyUndiagnosedByMedicalImageType(imageTypeId),
     }).subscribe({
       next: ({ categories, images }) => {
         const cats = categories.data ?? [];
