@@ -38,7 +38,7 @@ Con el ADR-014, ms-clasificator entrega las imágenes por `GET /api/medical-imag
 
 ### Contadores sin descargar la cola
 
-El menú lateral y el Panel cuentan los pendientes con `GET /api/medical-images/undianosed/doctor/{doctorId}/image-type/{t}/count`. Ya no descargan la cola ni reciben URLs.
+El menú lateral y el Panel cuentan los pendientes con `GET /api/medical-images/undianosed/doctor/me/image-type/{t}/count`. Ya no descargan la cola ni reciben URLs.
 
 ## Permisos en ms-security
 

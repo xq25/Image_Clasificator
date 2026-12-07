@@ -56,14 +56,14 @@ export class MedicalImageService {
     return this.http.post<ApiResponse<MedicalImgExtended>>(`${apiUrl}/upload`, formData);
   }
 
-  /** Obtener imágenes sin diagnóstico por doctor y tipo de imagen → List<MedicalImgSummaryDTO> */
-  findUndiagnosedByDoctorAndMedicalImageType(doctorId: number, medicalImageTypeId: number): Observable<ApiResponse<MedicalImgExtended[]>> {
-    return this.http.get<ApiResponse<MedicalImgExtended[]>>(`${apiUrl}/undianosed/doctor/${doctorId}/image-type/${medicalImageTypeId}`);
+  /** Cola del doctor que hace la petición para un tipo de imagen (ADR-014: `doctor/me`) → List<MedicalImgSummaryDTO> */
+  findMyUndiagnosedByMedicalImageType(medicalImageTypeId: number): Observable<ApiResponse<MedicalImgExtended[]>> {
+    return this.http.get<ApiResponse<MedicalImgExtended[]>>(`${apiUrl}/undianosed/doctor/me/image-type/${medicalImageTypeId}`);
   }
 
-  /** Cantidad de imágenes pendientes del doctor para un tipo (ADR-014): sin descargar la cola. */
-  countUndiagnosedByDoctorAndMedicalImageType(doctorId: number, medicalImageTypeId: number): Observable<ApiResponse<number>> {
-    return this.http.get<ApiResponse<number>>(`${apiUrl}/undianosed/doctor/${doctorId}/image-type/${medicalImageTypeId}/count`);
+  /** Cantidad de imágenes pendientes del doctor que hace la petición para un tipo (ADR-014): sin descargar la cola. */
+  countMyUndiagnosedByMedicalImageType(medicalImageTypeId: number): Observable<ApiResponse<number>> {
+    return this.http.get<ApiResponse<number>>(`${apiUrl}/undianosed/doctor/me/image-type/${medicalImageTypeId}/count`);
   }
 
   /** Eliminar una imagen médica */

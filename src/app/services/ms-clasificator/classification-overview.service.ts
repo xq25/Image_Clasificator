@@ -76,7 +76,7 @@ export class ClassificationOverviewService {
         return this.doctorAreaService.findByDoctorId(doctorId).pipe(
           map((res) => toArray<DoctorArea>(res).map((a) => a.evaluationAreaId).filter((id): id is number => id != null)),
           switchMap((areaIds) => areaIds.length
-            ? forkJoin(areaIds.map((areaId) => this.loadArea(areaId, doctorId)))
+            ? forkJoin(areaIds.map((areaId) => this.loadArea(areaId)))
             : of([] as (AreaOverview | null)[])),
           map((areas) => ({ doctorId, areas: areas.filter((a): a is AreaOverview => !!a && a.imageTypes.length > 0) })),
         );
@@ -85,7 +85,7 @@ export class ClassificationOverviewService {
     );
   }
 
-  private loadArea(areaId: number, doctorId: number): Observable<AreaOverview | null> {
+  private loadArea(areaId: number): Observable<AreaOverview | null> {
     return forkJoin({
       area: this.evaluationAreaService.findById(areaId),
       types: this.medicalImageTypeService.findByEvaluationAreaId(areaId),
@@ -94,7 +94,7 @@ export class ClassificationOverviewService {
         const theArea = area.data as EvaluationArea | undefined;
         const imageTypes = toArray<MedicalImageType>(types).filter((t) => t.id != null && t.active !== false);
         if (!theArea?.id || !imageTypes.length) return of(null);
-        return forkJoin(imageTypes.map((t) => this.loadImageType(t, doctorId))).pipe(
+        return forkJoin(imageTypes.map((t) => this.loadImageType(t))).pipe(
           map((overviews) => ({ id: theArea.id!, name: theArea.name, codeArea: theArea.codeArea, imageTypes: overviews })),
         );
       }),
@@ -103,7 +103,7 @@ export class ClassificationOverviewService {
   }
 
   /** Dataset activo y, si lo tiene, cantidad de imágenes pendientes (va a ClassificationQueueStore). */
-  private loadImageType(type: MedicalImageType, doctorId: number): Observable<ImageTypeOverview> {
+  private loadImageType(type: MedicalImageType): Observable<ImageTypeOverview> {
     const id = type.id!;
     return this.datasetService.findByMedicalImageTypeId(id).pipe(
       map((res) => !!res?.data),
@@ -111,7 +111,7 @@ export class ClassificationOverviewService {
       switchMap((hasDataset) => {
         if (!hasDataset) return of({ id, name: type.name, hasDataset: false });
         // Contador de pendientes con `/count` (ADR-014): no descarga la cola ni sus imágenes.
-        return this.medicalImageService.countUndiagnosedByDoctorAndMedicalImageType(doctorId, id).pipe(
+        return this.medicalImageService.countMyUndiagnosedByMedicalImageType(id).pipe(
           map((res) => (typeof res?.data === 'number' ? res.data : 0)),
           map((count) => {
             this.queue.set(id, count);
