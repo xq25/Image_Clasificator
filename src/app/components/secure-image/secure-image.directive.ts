@@ -1,6 +1,8 @@
-import { Directive, ElementRef, Input, OnChanges, OnDestroy, Renderer2, inject } from '@angular/core';
+import { Directive, ElementRef, EventEmitter, Input, OnChanges, OnDestroy, Output, Renderer2, inject } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { SecureImageService } from '@app/services/ms-clasificator/secure-image.service';
+
+export type SecureImageState = 'loading' | 'loaded' | 'error';
 
 /**
  * Muestra una imagen médica protegida (ADR-014, fase 4).
@@ -10,6 +12,7 @@ import { SecureImageService } from '@app/services/ms-clasificator/secure-image.s
  * Pide los bytes a `GET /api/medical-images/{id}/content` con el JWT, los muestra con un
  * `blob:` y lo libera al cambiar de imagen o al destruirse. Mientras carga agrega la clase
  * `secure-image--loading`; si falla, `secure-image--error` (y queda sin `src`).
+ * `(secureImageState)` avisa los mismos cambios a quien necesite reaccionar (p. ej. el visor).
  */
 @Directive({
   selector: 'img[appSecureImage]',
@@ -17,6 +20,7 @@ import { SecureImageService } from '@app/services/ms-clasificator/secure-image.s
 })
 export class SecureImageDirective implements OnChanges, OnDestroy {
   @Input('appSecureImage') imageId: number | null | undefined;
+  @Output() secureImageState = new EventEmitter<SecureImageState>();
 
   private el = inject<ElementRef<HTMLImageElement>>(ElementRef);
   private renderer = inject(Renderer2);
@@ -41,14 +45,19 @@ export class SecureImageDirective implements OnChanges, OnDestroy {
 
     if (this.imageId == null) return;
     this.setState('loading');
+    this.secureImageState.emit('loading');
 
     this.sub = this.images.content(this.imageId).subscribe({
       next: (blob) => {
         this.objectUrl = URL.createObjectURL(blob);
         this.renderer.setAttribute(this.el.nativeElement, 'src', this.objectUrl);
         this.setState(null);
+        this.secureImageState.emit('loaded');
       },
-      error: () => this.setState('error'),
+      error: () => {
+        this.setState('error');
+        this.secureImageState.emit('error');
+      },
     });
   }
 

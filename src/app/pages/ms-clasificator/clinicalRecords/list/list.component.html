@@ -59,7 +59,7 @@
               </div>
             </div>
 
-            @if (patient()) {
+            @if (patient() && canCreate()) {
               <button mat-flat-button color="primary" (click)="openCreate()" class="btn-new flex items-center gap-2">
                 <mat-icon>add</mat-icon>
                 Nuevo Registro
@@ -98,14 +98,14 @@
               <mat-icon>assignment</mat-icon>
             </div>
             <p class="empty-title">Sin registros clínicos</p>
-            <p class="empty-subtitle">Este paciente aún no tiene registros. Crea el primero.</p>
+            <p class="empty-subtitle">Este paciente aún no tiene registros.@if (canCreate()) { Crea el primero.}</p>
           </div>
 
         } @else {
           <app-dynamic-table
             [data]="records()"
             [columns]="columns"
-            [actionButtons]="actionButtons"
+            [actionButtons]="actionButtons()"
             searchKey="chiefComplaint"
             [serverPagination]="true"
             [serverCurrentPage]="currentPage() + 1"

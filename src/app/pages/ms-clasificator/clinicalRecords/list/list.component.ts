@@ -1,4 +1,5 @@
 import { Component, signal, computed, ChangeDetectorRef, inject, OnInit } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { Validators } from '@angular/forms';
@@ -17,6 +18,8 @@ import { ClinicalRecord, ClinicalRecordExtended } from '@models/ms-clasificator/
 import { PatientExtended } from '@models/ms-clasificator/Patient/Patient';
 import { extractContent, extractPaginationMeta } from '@app/models/ms-clasificator/Pagination';
 import { BottomSheetComponent } from '@app/components/bottom-sheet/bottom-sheet.component';
+import { PermissionCheckService, PermissionRequirement } from '@app/services/ms-security/permission-check.service';
+import { SecurityService } from '@app/services/ms-security/security';
 
 interface Toast {
   message: string;
@@ -76,11 +79,29 @@ export class ListComponent implements OnInit {
     { key: 'visitDate',      label: 'Fecha de visita'    },
   ];
 
-  actionButtons: TableAction[] = [
-    { action: 'view',   icon: 'visibility', class: 'btn-view'   },
-    { action: 'edit',   icon: 'edit',       class: 'btn-edit'   },
-    { action: 'delete', icon: 'delete',     class: 'btn-delete' },
-  ];
+  // ── Permisos (mismo criterio que el menú lateral, DD-007) ──────
+  // El paciente ve sus visitas pero no las crea, edita ni borra; el backend igual respondería 403.
+  private static readonly CREATE: PermissionRequirement = { url: '/api/clinical-records',   method: 'POST' };
+  private static readonly EDIT:   PermissionRequirement = { url: '/api/clinical-records/?', method: 'PUT' };
+  private static readonly DELETE: PermissionRequirement = { url: '/api/clinical-records/?', method: 'DELETE' };
+
+  private permissions = inject(PermissionCheckService);
+  private security    = inject(SecurityService);
+  private allowed     = toSignal(
+    this.permissions.canAll([ListComponent.CREATE, ListComponent.EDIT, ListComponent.DELETE], this.security.activeToken),
+    { initialValue: new Map<string, boolean>() },
+  );
+  private can = (req: PermissionRequirement) => this.allowed().get(`${req.method} ${req.url}`) === true;
+
+  canCreate = computed(() => this.can(ListComponent.CREATE));
+  canEdit   = computed(() => this.can(ListComponent.EDIT));
+  canDelete = computed(() => this.can(ListComponent.DELETE));
+
+  actionButtons = computed<TableAction[]>(() => [
+    { action: 'view', icon: 'visibility', class: 'btn-view' },
+    ...(this.canEdit()   ? [{ action: 'edit',   icon: 'edit',   class: 'btn-edit'   }] : []),
+    ...(this.canDelete() ? [{ action: 'delete', icon: 'delete', class: 'btn-delete' }] : []),
+  ]);
 
   // ── Computeds ────────────────────────────────────────────────
   patientName = computed(() => this.patient()?.userInfo?.name ?? '—');
@@ -187,8 +208,8 @@ export class ListComponent implements OnInit {
     const { action, row } = event;
     switch (action) {
       case 'view':   this.openView(row.id!);  break;
-      case 'edit':   this.openEdit(row.id!);  break;
-      case 'delete': this.openDeleteConfirm(row.id!); break;
+      case 'edit':   if (this.canEdit())   this.openEdit(row.id!);  break;
+      case 'delete': if (this.canDelete()) this.openDeleteConfirm(row.id!); break;
     }
   }
 
@@ -220,7 +241,7 @@ export class ListComponent implements OnInit {
             { key: 'chiefComplaint', label: 'Motivo de consulta', icon: 'notes'          },
             { key: 'visitDate',      label: 'Fecha de visita',  icon: 'event_available'  },
           ],
-          primaryActionLabel: 'Editar',
+          primaryActionLabel: this.canEdit() ? 'Editar' : undefined,
           primaryActionIcon:  'edit',
           sections:           this.buildDetailSections(record),
         });
