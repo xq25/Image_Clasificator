@@ -1,6 +1,8 @@
-import { Component, OnInit, signal, computed } from '@angular/core';
+import { Component, OnInit, signal, computed, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
+import { map } from 'rxjs/operators';
 import { CommonModule } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -9,12 +11,18 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTableModule } from '@angular/material/table';
 import { MatDividerModule } from '@angular/material/divider';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 
 import { ClinicalRecordService } from '@app/services/ms-clasificator/clinical-record.service';
 import { PatientService } from '@app/services/ms-clasificator/patient.service';
 import { PatientDatumService } from '@app/services/ms-clasificator/patient-datum.service';
 import { MedicalImageService } from '@app/services/ms-clasificator/medical-image.service';
 import { DiagnosisService } from '@app/services/ms-clasificator/diagnosis.service';
+import { PermissionCheckService, PermissionRequirement } from '@app/services/ms-security/permission-check.service';
+import { SecurityService } from '@app/services/ms-security/security';
+import { SecureImageDirective } from '@app/components/secure-image/secure-image.directive';
+import { ImageViewerDialogComponent, ImageViewerData } from '@app/components/image-viewer/image-viewer-dialog.component';
+import { isPreviewable } from '@app/components/image-viewer/medical-image-file';
 
 import { ClinicalRecordExtended } from '@models/ms-clasificator/ClinicalRecord/ClinicalRecord';
 import { PatientExtended } from '@models/ms-clasificator/Patient/Patient';
@@ -35,6 +43,8 @@ import { extractContent } from '@app/models/ms-clasificator/Pagination';
     MatProgressSpinnerModule,
     MatTableModule,
     MatDividerModule,
+    MatDialogModule,
+    SecureImageDirective,
   ],
   templateUrl: './info.component.html',
   styleUrl: './info.component.scss',
@@ -64,6 +74,30 @@ export class InfoComponent implements OnInit {
   previewImages      = computed(() => this.images().slice(0, 2));
 
   datumColumns = ['tipo', 'valor', 'tipoDato'];
+
+  /** Rutas que usa la pantalla de carga (datos, imágenes y diagnósticos de la visita). */
+  private static readonly UPLOAD_PERMISSIONS: PermissionRequirement[] = [
+    { url: '/api/medical-images/upload', method: 'POST' },
+    { url: '/api/patient-datums', method: 'POST' },
+    { url: '/api/diagnosis', method: 'POST' },
+  ];
+
+  private dialog = inject(MatDialog);
+  private permissions = inject(PermissionCheckService);
+  private security = inject(SecurityService);
+
+  /**
+   * "Cargar datos" solo si ms-security permite alguna de las rutas de carga: el mismo criterio
+   * que el menú lateral (DD-007). El paciente no lo ve; el backend igual respondería 403.
+   */
+  canUpload = toSignal(
+    this.permissions.canAll(InfoComponent.UPLOAD_PERMISSIONS, this.security.activeToken).pipe(
+      map((allowed) => [...allowed.values()].some(Boolean)),
+    ),
+    { initialValue: false },
+  );
+
+  readonly isPreviewable = isPreviewable;
 
   constructor(
     private route: ActivatedRoute,
@@ -146,6 +180,20 @@ export class InfoComponent implements OnInit {
     const doc = this.patient()?.document ?? this.record()?.patientInfo?.document;
     if (doc) this.router.navigate(['/clinical-records/patient', doc, 'records']);
     else     this.router.navigate(['/clinical-records']);
+  }
+
+  /** Abre el visor ampliado sobre las imágenes de la visita, desde `index`. */
+  openViewer(index = 0): void {
+    const images = this.images();
+    if (!images.length) return;
+    const data: ImageViewerData = { images, index, formatDate: (d) => this.formatVisitDate(d) };
+    this.dialog.open(ImageViewerDialogComponent, {
+      data,
+      width: '960px',
+      maxWidth: '96vw',
+      autoFocus: false,
+      ariaLabel: 'Visor de imágenes médicas',
+    });
   }
 
   goUpload(): void {

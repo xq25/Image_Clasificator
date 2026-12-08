@@ -67,10 +67,12 @@
             <mat-icon>download</mat-icon>
             Descargar reporte
           </button>
-          <button mat-flat-button color="primary" (click)="goUpload()">
-            <mat-icon>upload</mat-icon>
-            Cargar datos
-          </button>
+          @if (canUpload()) {
+            <button mat-flat-button color="primary" (click)="goUpload()">
+              <mat-icon>upload</mat-icon>
+              Cargar datos
+            </button>
+          }
         </div>
 
       </div>
@@ -135,7 +137,7 @@
                   <div class="section-icon"><mat-icon>image_search</mat-icon></div>
                   <h3>Imágenes médicas</h3>
                   @if (images().length > 2) {
-                    <button mat-button color="primary" class="see-all-btn">Ver todas</button>
+                    <button mat-button color="primary" class="see-all-btn" (click)="openViewer(0)">Ver todas</button>
                   }
                 </div>
 
@@ -146,14 +148,8 @@
                   </div>
                 } @else {
                   <div class="image-grid">
-                    @for (img of previewImages(); track img.id) {
-                      <div class="image-thumb">
-                        <div class="image-thumb__bg">
-                          <mat-icon>image</mat-icon>
-                        </div>
-                        <p class="image-thumb__name">{{ img.medicalImageTypeName ?? 'Imagen médica' }}@if (img.medicalImageTypeActive === false) { <span class="retired-tag" title="El tipo de imagen fue retirado">Tipo retirado</span> }</p>
-                        <p class="image-thumb__date">{{ formatVisitDate(img.createdAt) }}</p>
-                      </div>
+                    @for (img of previewImages(); track img.id; let i = $index) {
+                      <ng-container *ngTemplateOutlet="imageThumb; context: { $implicit: img, index: i }" />
                     }
                   </div>
                 }
@@ -216,14 +212,8 @@
               </div>
             } @else {
               <div class="image-grid image-grid--full">
-                @for (img of images(); track img.id) {
-                  <div class="image-thumb">
-                    <div class="image-thumb__bg">
-                      <mat-icon>image</mat-icon>
-                    </div>
-                    <p class="image-thumb__name">{{ img.medicalImageTypeName ?? 'Imagen médica' }}@if (img.medicalImageTypeActive === false) { <span class="retired-tag" title="El tipo de imagen fue retirado">Tipo retirado</span> }</p>
-                    <p class="image-thumb__date">{{ formatVisitDate(img.createdAt) }}</p>
-                  </div>
+                @for (img of images(); track img.id; let i = $index) {
+                  <ng-container *ngTemplateOutlet="imageThumb; context: { $implicit: img, index: i }" />
                 }
               </div>
             }
@@ -270,3 +260,19 @@
   }
 
 </div>
+
+<!-- Miniatura de una imagen de la visita: abre el visor. Mientras carga, si falla o si es
+     TIFF/DICOM se ve el ícono (DD-009). -->
+<ng-template #imageThumb let-img let-i="index">
+  <button type="button" class="image-thumb" (click)="openViewer(i)"
+    [attr.aria-label]="'Ver ' + (img.medicalImageTypeName ?? 'imagen médica')">
+    <div class="image-thumb__bg">
+      <mat-icon>{{ isPreviewable(img) ? 'image' : 'insert_drive_file' }}</mat-icon>
+      @if (img.id != null && isPreviewable(img)) {
+        <img [appSecureImage]="img.id" alt="" class="image-thumb__img" />
+      }
+    </div>
+    <p class="image-thumb__name">{{ img.medicalImageTypeName ?? 'Imagen médica' }}@if (img.medicalImageTypeActive === false) { <span class="retired-tag" title="El tipo de imagen fue retirado">Tipo retirado</span> }</p>
+    <p class="image-thumb__date">{{ formatVisitDate(img.createdAt) }}</p>
+  </button>
+</ng-template>

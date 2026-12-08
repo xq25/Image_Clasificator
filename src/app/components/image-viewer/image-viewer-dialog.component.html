@@ -1,0 +1,53 @@
+@if (current(); as img) {
+  <div class="viewer">
+    <header class="viewer__header">
+      <div class="viewer__title">
+        <h2 mat-dialog-title>{{ img.medicalImageTypeName ?? 'Imagen médica' }}</h2>
+        <p class="viewer__meta">{{ formatDate(img.createdAt) }} · {{ index() + 1 }} de {{ images.length }}</p>
+      </div>
+      <button mat-icon-button (click)="close()" aria-label="Cerrar visor">
+        <mat-icon>close</mat-icon>
+      </button>
+    </header>
+
+    <div class="viewer__stage">
+      <button mat-icon-button class="viewer__nav viewer__nav--prev" (click)="prev()" [disabled]="index() === 0"
+        aria-label="Imagen anterior">
+        <mat-icon>chevron_left</mat-icon>
+      </button>
+
+      <div class="viewer__frame">
+        @if (previewable()) {
+          <img [appSecureImage]="img.id" (secureImageState)="state.set($event)"
+            [class.is-hidden]="state() !== 'loaded'"
+            [alt]="img.medicalImageTypeName ?? 'Imagen médica'" class="viewer__img" />
+          @if (state() === 'loading') {
+            <mat-spinner diameter="40" aria-label="Cargando imagen"></mat-spinner>
+          }
+        }
+
+        @if (showFallback()) {
+          <div class="viewer__fallback">
+            <mat-icon>{{ previewable() ? 'broken_image' : 'insert_drive_file' }}</mat-icon>
+            <p>
+              @if (previewable()) { No se pudo mostrar la imagen. }
+              @else { El navegador no muestra este formato ({{ img.contentType }}). }
+            </p>
+            <button mat-flat-button color="primary" (click)="download()" [disabled]="downloading()">
+              <mat-icon>download</mat-icon>
+              {{ downloading() ? 'Descargando…' : 'Descargar' }}
+            </button>
+            @if (downloadError()) {
+              <p class="viewer__error">No se pudo descargar la imagen.</p>
+            }
+          </div>
+        }
+      </div>
+
+      <button mat-icon-button class="viewer__nav viewer__nav--next" (click)="next()"
+        [disabled]="index() === images.length - 1" aria-label="Imagen siguiente">
+        <mat-icon>chevron_right</mat-icon>
+      </button>
+    </div>
+  </div>
+}
