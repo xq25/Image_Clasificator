@@ -1,4 +1,4 @@
-import { Component, OnInit, signal, inject, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, signal, inject, ChangeDetectorRef, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { Validators } from '@angular/forms';
@@ -45,6 +45,9 @@ interface Toast {
   styleUrl: './list.component.scss',
 })
 export class ListComponent implements OnInit {
+
+  /** Formulario del panel: se libera tras un error para poder reintentar. */
+  private dynamicForm = viewChild(DynamicFormComponent);
 
   private initialPath = '/patients';
   private cdr = inject(ChangeDetectorRef);
@@ -346,7 +349,7 @@ export class ListComponent implements OnInit {
           this.closePanel();
           this.loadPatients();
         },
-        error: () => this.showToast('Error al crear paciente', 'error'),
+        error: (err) => { this.showToast(err.error?.message || 'Error al crear paciente', 'error'); this.dynamicForm()?.release(); },
       });
     } else if (mode === 2) {
       // Sin selector (doctor) el userId no viaja en el formulario: se reenvía el que ya tenía.
@@ -357,7 +360,7 @@ export class ListComponent implements OnInit {
           this.closePanel();
           this.loadPatients();
         },
-        error: () => this.showToast('Error al actualizar paciente', 'error'),
+        error: (err) => { this.showToast(err.error?.message || 'Error al actualizar paciente', 'error'); this.dynamicForm()?.release(); },
       });
     }
   }

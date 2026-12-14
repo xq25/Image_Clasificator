@@ -1,4 +1,4 @@
-import { Component, OnInit, signal, inject, ChangeDetectorRef, computed } from '@angular/core';
+import { Component, OnInit, signal, inject, ChangeDetectorRef, computed, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
@@ -56,6 +56,9 @@ interface Toast {
   styleUrl: './list.component.scss',
 })
 export class ListComponent implements OnInit {
+
+  /** Formulario del panel: se libera tras un error para poder reintentar. */
+  private dynamicForm = viewChild(DynamicFormComponent);
 
   private cdr = inject(ChangeDetectorRef);
 
@@ -518,7 +521,7 @@ export class ListComponent implements OnInit {
           this.closePanel();
           this.loadDoctors();
         },
-        error: () => this.showToast('Error al crear doctor', 'error'),
+        error: (err) => { this.showToast(err.error?.message || 'Error al crear doctor', 'error'); this.dynamicForm()?.release(); },
       });
     } else if (mode === 2) {
       // Sin selector (doctor) el userId no viaja en el formulario: se reenvía el que ya tenía.
@@ -529,7 +532,7 @@ export class ListComponent implements OnInit {
           this.closePanel();
           this.loadDoctors();
         },
-        error: () => this.showToast('Error al actualizar doctor', 'error'),
+        error: (err) => { this.showToast(err.error?.message || 'Error al actualizar doctor', 'error'); this.dynamicForm()?.release(); },
       });
     }
   }

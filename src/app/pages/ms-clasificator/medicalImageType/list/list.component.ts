@@ -1,4 +1,4 @@
-import { Component, OnInit, signal, inject, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, signal, inject, ChangeDetectorRef, viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -51,6 +51,9 @@ interface Toast { message: string; type: 'success' | 'error'; }
   styleUrl: './list.component.scss',
 })
 export class MedicalImageTypeListComponent implements OnInit {
+
+  /** Formulario del panel: se libera tras un error para poder reintentar. */
+  private dynamicForm = viewChild(DynamicFormComponent);
 
   private cdr        = inject(ChangeDetectorRef);
   private fb         = inject(FormBuilder);
@@ -300,7 +303,7 @@ export class MedicalImageTypeListComponent implements OnInit {
           this.showToast(r.message || 'Tipo de imagen creado', 'success');
           this.closePanel(); this.loadAll();
         },
-        error: (err) => this.showToast(apiErrorMessage(err, 'Error al crear tipo de imagen'), 'error'),
+        error: (err) => { this.showToast(apiErrorMessage(err, 'Error al crear tipo de imagen'), 'error'); this.dynamicForm()?.release(); },
       });
     } else if (mode === 2) {
       this.medicalImageTypeService.update(Number(data.id), { name: data.name?.trim() }).subscribe({
@@ -308,7 +311,7 @@ export class MedicalImageTypeListComponent implements OnInit {
           this.showToast(r.message || 'Tipo de imagen actualizado', 'success');
           this.closePanel(); this.loadAll();
         },
-        error: (err) => this.showToast(apiErrorMessage(err, 'Error al actualizar tipo de imagen'), 'error'),
+        error: (err) => { this.showToast(apiErrorMessage(err, 'Error al actualizar tipo de imagen'), 'error'); this.dynamicForm()?.release(); },
       });
     }
   }
