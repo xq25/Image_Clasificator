@@ -1,4 +1,4 @@
-import { Component, OnInit, signal, ChangeDetectorRef, inject } from '@angular/core';
+import { Component, OnInit, signal, ChangeDetectorRef, inject, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { Validators } from '@angular/forms';
@@ -39,6 +39,9 @@ interface Toast {
   styleUrl: './list.component.scss',
 })
 export class ListComponent implements OnInit {
+
+  /** Formulario del panel: se libera tras un error para poder reintentar. */
+  private dynamicForm = viewChild(DynamicFormComponent);
 
   private initialPath = '/permissions';
   private cdr = inject(ChangeDetectorRef);
@@ -206,8 +209,11 @@ export class ListComponent implements OnInit {
           name:        'url',
           label:       'URL',
           type:        'text',
-          placeholder: '/api/users',
-          validators:  [Validators.required, Validators.minLength(3), Validators.maxLength(200)],
+          placeholder: '/api/users/{id}',
+          // Misma regla que RoutePattern de ms-security (ADR-013): cada tramo con texto y, si lleva hueco, {id} al final
+          validators:  [Validators.required, Validators.minLength(3), Validators.maxLength(200),
+                        Validators.pattern(/^(\/([A-Za-z0-9._~@:-]+(\{id\})?|\{id\}))+$/)],
+          patternMessage: 'La ruta del permiso no es válida: debe empezar con /, sin tramos vacíos, y cada hueco escrito {id} al final de su tramo',
         },
         {
           name:       'method',
@@ -243,7 +249,7 @@ export class ListComponent implements OnInit {
           this.closePanel();
           this.loadPermissions();
         },
-        error: () => this.showToast('Error al crear permiso', 'error'),
+        error: (err) => { this.showToast(err.error?.message || 'Error al crear permiso', 'error'); this.dynamicForm()?.release(); },
       });
     } else if (mode === 2) {
       this.permissionService.updatePermission(data.id, data).subscribe({
@@ -252,7 +258,7 @@ export class ListComponent implements OnInit {
           this.closePanel();
           this.loadPermissions();
         },
-        error: () => this.showToast('Error al actualizar permiso', 'error'),
+        error: (err) => { this.showToast(err.error?.message || 'Error al actualizar permiso', 'error'); this.dynamicForm()?.release(); },
       });
     }
   }

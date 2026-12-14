@@ -1,4 +1,4 @@
-import { Component, OnInit, signal, inject, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, signal, inject, ChangeDetectorRef, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
@@ -42,6 +42,9 @@ interface Toast {
   styleUrl:    './list.component.scss',
 })
 export class ListComponent implements OnInit {
+
+  /** Formulario del panel: se libera tras un error para poder reintentar. */
+  private dynamicForm = viewChild(DynamicFormComponent);
 
   private initialPath = '/medical-diagnostics';
   private cdr = inject(ChangeDetectorRef);
@@ -316,7 +319,7 @@ export class ListComponent implements OnInit {
           this.closePanel();
           this.loadDiagnostics();
         },
-        error: (err) => this.showToast(apiErrorMessage(err, 'Error al crear diagnóstico'), 'error'),
+        error: (err) => { this.showToast(apiErrorMessage(err, 'Error al crear diagnóstico'), 'error'); this.dynamicForm()?.release(); },
       });
     } else if (mode === 2) {
       this.medicalDiagnosticService.update(Number(data.id), payload).subscribe({
@@ -325,7 +328,7 @@ export class ListComponent implements OnInit {
           this.closePanel();
           this.loadDiagnostics();
         },
-        error: (err) => this.showToast(apiErrorMessage(err, 'Error al actualizar diagnóstico'), 'error'),
+        error: (err) => { this.showToast(apiErrorMessage(err, 'Error al actualizar diagnóstico'), 'error'); this.dynamicForm()?.release(); },
       });
     }
   }

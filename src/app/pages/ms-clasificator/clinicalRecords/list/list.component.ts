@@ -1,4 +1,4 @@
-import { Component, signal, computed, ChangeDetectorRef, inject, OnInit } from '@angular/core';
+import { Component, signal, computed, ChangeDetectorRef, inject, OnInit, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -45,6 +45,9 @@ interface Toast {
   styleUrl: './list.component.scss',
 })
 export class ListComponent implements OnInit {
+
+  /** Formulario del panel: se libera tras un error para poder reintentar. */
+  private dynamicForm = viewChild(DynamicFormComponent);
 
   // ── Estado de la página ──────────────────────────────────────
   readonly PAGE_SIZE = 10;
@@ -373,7 +376,7 @@ export class ListComponent implements OnInit {
           this.closePanel();
           this.reloadRecords();
         },
-        error: () => this.showToast('Error al crear el registro clínico', 'error'),
+        error: (err) => { this.showToast(err.error?.message || 'Error al crear el registro clínico', 'error'); this.dynamicForm()?.release(); },
       });
     } else if (config.mode === 2) {
       this.clinicalRecordService.update(data.id, payload).subscribe({
@@ -382,7 +385,7 @@ export class ListComponent implements OnInit {
           this.closePanel();
           this.reloadRecords();
         },
-        error: () => this.showToast('Error al actualizar el registro clínico', 'error'),
+        error: (err) => { this.showToast(err.error?.message || 'Error al actualizar el registro clínico', 'error'); this.dynamicForm()?.release(); },
       });
     }
   }

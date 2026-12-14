@@ -1,4 +1,4 @@
-import { Component, OnInit, signal, ChangeDetectorRef, inject } from '@angular/core';
+import { Component, OnInit, signal, ChangeDetectorRef, inject, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
@@ -43,6 +43,9 @@ interface Toast {
   styleUrl: './list.component.scss',
 })
 export class ListComponent implements OnInit {
+
+  /** Formulario del panel: se libera tras un error para poder reintentar. */
+  private dynamicForm = viewChild(DynamicFormComponent);
 
   private initialPath = '/roles';
   private cdr = inject(ChangeDetectorRef);
@@ -239,7 +242,7 @@ export class ListComponent implements OnInit {
           this.closePanel();
           this.loadRoles();
         },
-        error: (err) => this.showToast(err.error?.message || 'Error al crear rol', 'error'),
+        error: (err) => { this.showToast(err.error?.message || 'Error al crear rol', 'error'); this.dynamicForm()?.release(); },
       });
     } else if (mode === 2) {
       this.roleService.updateRole(data.id, data).subscribe({
@@ -248,7 +251,7 @@ export class ListComponent implements OnInit {
           this.closePanel();
           this.loadRoles();
         },
-        error: (err) => this.showToast(err.error?.message || 'Error al actualizar rol', 'error'),
+        error: (err) => { this.showToast(err.error?.message || 'Error al actualizar rol', 'error'); this.dynamicForm()?.release(); },
       });
     }
   }

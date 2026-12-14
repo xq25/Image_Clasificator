@@ -98,6 +98,14 @@ export class DynamicFormComponent implements OnInit {
 
       this.form.addControl(field.name, control);
     }
+
+    // Tras un error del servidor el panel sigue abierto: al corregir cualquier campo se puede reenviar.
+    this.form.valueChanges.subscribe(() => this.submitting = false);
+  }
+
+  /** Lo llama la pantalla en el `error` del guardado: vuelve a habilitar el botón para reintentar. */
+  release(): void {
+    this.submitting = false;
   }
 
   // ── Submit / Cancel ───────────────────────────────────────────

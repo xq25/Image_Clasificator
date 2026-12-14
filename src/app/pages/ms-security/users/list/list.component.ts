@@ -1,4 +1,4 @@
-import { Component, OnInit, signal, ChangeDetectorRef, inject, computed } from '@angular/core';
+import { Component, OnInit, signal, ChangeDetectorRef, inject, computed, viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Validators } from '@angular/forms';
@@ -50,6 +50,9 @@ interface Toast {
   styleUrl: './list.component.scss',
 })
 export class ListComponent implements OnInit {
+
+  /** Formulario del panel: se libera tras un error para poder reintentar. */
+  private dynamicForm = viewChild(DynamicFormComponent);
 
   private cdr = inject(ChangeDetectorRef);
   private toastTimer: any;
@@ -354,7 +357,7 @@ export class ListComponent implements OnInit {
           this.closePanel();
           this.loadUsers();
         },
-        error: () => this.showToast('Error al crear usuario', 'error'),
+        error: (err) => { this.showToast(err.error?.message || 'Error al crear usuario', 'error'); this.dynamicForm()?.release(); },
       });
     } else if (mode === 2) {
       this.userService.updateUser(data.id, data).subscribe({
@@ -363,7 +366,7 @@ export class ListComponent implements OnInit {
           this.closePanel();
           this.loadUsers();
         },
-        error: () => this.showToast('Error al actualizar usuario', 'error'),
+        error: (err) => { this.showToast(err.error?.message || 'Error al actualizar usuario', 'error'); this.dynamicForm()?.release(); },
       });
     }
   }
