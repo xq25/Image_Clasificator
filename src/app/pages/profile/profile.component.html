@@ -56,16 +56,16 @@
 
 											<div class="mt-5 flex flex-wrap justify-center gap-3">
 												<input #photoInput type="file" accept="image/*" hidden (change)="onFileSelected($event)" />
-												<button mat-flat-button color="primary" type="button" (click)="photoInput.click()">
-													Subir
+												<button mat-flat-button color="primary" type="button" [disabled]="photoBusy()" (click)="photoInput.click()">
+													{{ photoBusy() ? 'Guardando…' : 'Subir' }}
 												</button>
-												<button mat-stroked-button color="warn" type="button" (click)="resetPhoto()">
+												<button mat-stroked-button color="warn" type="button" [disabled]="photoBusy() || !activePhoto" (click)="resetPhoto()">
 													Quitar
 												</button>
 											</div>
 
 											<span class="text-sm mt-6 block text-gray-600">
-												JPG, GIF o PNG. Tamaño máximo recomendado 800K
+												JPG, GIF o PNG. Tamaño máximo recomendado 800K. Se guarda al subirla o quitarla.
 											</span>
 										</mat-card-content>
 									</mat-card>

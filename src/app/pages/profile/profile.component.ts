@@ -32,6 +32,8 @@ export class ProfileComponent implements OnInit {
 
   loading = signal(true);
   saving = signal(false);
+  /** Subiendo o quitando la foto: se guarda en el perfil al momento, sin esperar a "Guardar". */
+  photoBusy = signal(false);
   errorMessage = signal<string | null>(null);
   successMessage = signal<string | null>(null);
   previewUrl = signal<string | null>(null);
@@ -39,7 +41,8 @@ export class ProfileComponent implements OnInit {
 
   currentSessionUserId = '';
   profileId = '';
-  selectedFile: File | null = null;
+  /** Teléfono y foto tal como están guardados: la foto se guarda sobre esto, no sobre lo que está escrito. */
+  private savedProfile: { phone: string; photo: string } = { phone: '', photo: '' };
 
   userForm: User = {};
   profileForm: Partial<Profile> = {};
@@ -94,6 +97,8 @@ export class ProfileComponent implements OnInit {
           email: profileUser?.email || user?.email || sessionUser.email || '',
         };
 
+        this.savedProfile = { phone: profile?.phone || '', photo: profile?.photo || '' };
+
         if (profile) {
           this.profileId = profile.id;
           this.profileForm = {
@@ -120,30 +125,71 @@ export class ProfileComponent implements OnInit {
     this.selectedTabIndex = index;
   }
 
+  /** Sube la foto y la guarda en el perfil de inmediato; el servidor borra la anterior (ADR-021). */
   onFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
-    if (!input.files?.length) return;
+    const file = input.files?.[0];
+    input.value = ''; // permite volver a elegir el mismo archivo
+    if (!file || this.photoBusy()) return;
 
-    this.selectedFile = input.files[0];
-    const reader = new FileReader();
-    reader.onload = () => this.previewUrl.set(reader.result as string);
-    reader.readAsDataURL(this.selectedFile);
+    this.errorMessage.set(null);
+    this.successMessage.set(null);
+    this.photoBusy.set(true);
+
+    this.photoService.uploadPhoto(file).subscribe({
+      next: (response) => this.persistPhoto(response.url, 'Foto actualizada.'),
+      error: (err) => {
+        this.photoBusy.set(false);
+        this.errorMessage.set(err.error?.message || 'No se pudo subir la foto.');
+      }
+    });
   }
 
+  /** Quita la foto y guarda el perfil de inmediato; el servidor borra el archivo (ADR-021). */
   resetPhoto(): void {
-    const currentPhoto = this.profileForm.photo || '';
+    if (!this.savedProfile.photo || this.photoBusy()) return;
 
-    this.selectedFile = null;
-    this.profileForm.photo = '';
-    this.previewUrl.set(null);
+    this.errorMessage.set(null);
+    this.successMessage.set(null);
+    this.photoBusy.set(true);
+    this.persistPhoto('', 'Foto quitada.');
+  }
 
-    if (!currentPhoto || currentPhoto.startsWith('data:') || currentPhoto.includes('/assets/images/profile/user-1.jpg')) {
-      return;
-    }
+  /**
+   * Guarda solo la foto, sobre el teléfono ya guardado (no el que esté escrito sin guardar).
+   * Si el perfil no existe todavía, lo crea. La cabecera se entera por setProfilePhoto.
+   */
+  private persistPhoto(photo: string, message: string): void {
+    const payload: Profile = {
+      id: this.profileId,
+      phone: this.savedProfile.phone,
+      photo,
+      user: this.userForm,
+    };
+    const request = this.profileId
+      ? this.profileService.updateProfile(this.profileId, payload)
+      : this.profileService.createProfile(payload);
 
-    this.photoService.deletePhoto(currentPhoto).subscribe({
-      error: () => {
-        // Keep the UI reset even if the backend photo removal fails.
+    request.subscribe({
+      next: (response) => {
+        const saved = response.data;
+        this.photoBusy.set(false);
+        if (!saved) {
+          this.errorMessage.set('No se pudo guardar la foto.');
+          return;
+        }
+        if (!this.profileId) this.profileId = saved.id;
+
+        const savedPhoto = saved.photo || '';
+        this.savedProfile.photo = savedPhoto;
+        this.profileForm.photo = savedPhoto;
+        this.previewUrl.set(savedPhoto || null);
+        this.profileService.setProfilePhoto(savedPhoto || null);
+        this.successMessage.set(message);
+      },
+      error: (err) => {
+        this.photoBusy.set(false);
+        this.errorMessage.set(err.error?.message || 'No se pudo guardar la foto.');
       }
     });
   }
@@ -160,7 +206,7 @@ export class ProfileComponent implements OnInit {
       const payload: Profile = {
         id: this.profileId,
         phone: this.profileForm.phone,
-        photo: this.profileForm.photo,
+        photo: this.savedProfile.photo, // la foto se guarda aparte, al subirla o quitarla
         user: this.userForm,
       };
 
@@ -182,11 +228,7 @@ export class ProfileComponent implements OnInit {
           }
 
           this.profileForm.phone = savedProfile.phone || this.profileForm.phone;
-          this.profileForm.photo = savedProfile.photo || this.profileForm.photo;
-          const savedPhoto = this.profileForm.photo || null;
-          this.previewUrl.set(savedPhoto);
-          this.profileService.setProfilePhoto(savedPhoto);
-          this.selectedFile = null;
+          this.savedProfile.phone = savedProfile.phone || '';
           this.saving.set(false);
           this.successMessage.set('Perfil actualizado correctamente.');
         },
@@ -237,20 +279,6 @@ export class ProfileComponent implements OnInit {
         }
       });
     };
-
-    if (this.selectedFile) {
-      this.photoService.uploadPhoto(this.selectedFile).subscribe({
-        next: (response) => {
-          this.profileForm.photo = response.url;
-          updateUser();
-        },
-        error: () => {
-          this.saving.set(false);
-          this.errorMessage.set('No se pudo subir la foto.');
-        }
-      });
-      return;
-    }
 
     updateUser();
   }
