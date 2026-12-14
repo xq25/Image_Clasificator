@@ -37,6 +37,12 @@ export class AuthInterceptor implements HttpInterceptor {
       return next.handle(request);
     }
 
+    // Petición con su propio token (recuperar contraseña, cerrar sesión): no se reemplaza ni se
+    // cierra la sesión guardada ante un 401; sus errores los maneja quien llama.
+    if (request.headers.has('Authorization')) {
+      return next.handle(request);
+    }
+
     // Adjunta el token a la solicitud
     let authRequest = request;
     if (token) {

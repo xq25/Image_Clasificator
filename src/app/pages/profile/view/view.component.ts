@@ -78,7 +78,6 @@ export class ProfileViewComponent implements OnInit {
           id: user?.id || sessionUser.id,
           name: user?.name || sessionUser.name || '',
           email: user?.email || sessionUser.email || '',
-          password: user?.password,
         };
 
         this.profile = profile;

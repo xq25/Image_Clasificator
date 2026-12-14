@@ -44,6 +44,11 @@ export class ForgotPasswordComponent implements OnInit {
   // Paso 3
   resetToken: string = '';
   private processedToken: string = '';
+  /**
+   * Sesión de recuperar contraseña (S-5): solo sirve para `PUT /api/users/{id}/password`.
+   * No se guarda como un login (ni localStorage ni tokenSubject) para que el menú y la cabecera no la usen.
+   */
+  private resetSession: { userId: string; token: string } | null = null;
 
   formData = {
     password: '',
@@ -98,10 +103,10 @@ export class ForgotPasswordComponent implements OnInit {
       next: (response) => {
         this.tokenLoading = false;
         this.tokenError = false;
-        // Guardamos la sesión temporal — se usará para el PUT /users/{id}
-        if (response.data) {
-          this.securityService.saveSession(response.data);
-        }
+        const userId = response.data?.user?.id;
+        const sessionToken = response.data?.token;
+        this.resetSession = userId && sessionToken ? { userId, token: sessionToken } : null;
+        this.tokenError = !this.resetSession;
         this.cdr.detectChanges();
       },
       error: () => {
@@ -180,23 +185,18 @@ export class ForgotPasswordComponent implements OnInit {
 
     this.loading = true;
 
-    const session = this.securityService.getCurrentSession();
-    if (!session?.user?.id) {
+    const reset = this.resetSession;
+    if (!reset) {
       Swal.fire('Error', 'Sesión inválida, solicita un nuevo enlace', 'error');
       this.loading = false;
       return;
     }
 
-    // Actualizar contraseña via UserService
-    this.userService.updateUser(session.user.id, {
-      name: session.user.name,
-      email: session.user.email,
-      password: this.formData.password
-    } as any).subscribe({
+    // PUT /api/users/{id}/password con el token del enlace (ADR-009, S-5)
+    this.userService.changePassword(reset.userId, this.formData.password, reset.token).subscribe({
       next: () => {
         this.loading = false;
-        // Destruir sesión temporal
-        this.securityService.logout();
+        this.resetSession = null;
         Swal.fire('¡Listo!', 'Tu contraseña fue restablecida exitosamente', 'success');
         this.router.navigate(['auth/authentication/side-login']);
       },
@@ -208,11 +208,12 @@ export class ForgotPasswordComponent implements OnInit {
             'El tiempo para restablecer tu contraseña ha expirado. Solicita un nuevo enlace.',
             'warning'
           );
-          this.securityService.logout();
+          this.resetSession = null;
           this.tokenError = true;
         } else {
-          Swal.fire('Error', 'No se pudo actualizar la contraseña, intenta de nuevo', 'error');
+          Swal.fire('Error', err.error?.message || 'No se pudo actualizar la contraseña, intenta de nuevo', 'error');
         }
+        this.cdr.detectChanges();
       }
     });
   }

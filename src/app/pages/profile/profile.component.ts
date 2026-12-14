@@ -92,7 +92,6 @@ export class ProfileComponent implements OnInit {
           id: profileUser?.id || user?.id || sessionUser.id,
           name: profileUser?.name || user?.name || sessionUser.name || '',
           email: profileUser?.email || user?.email || sessionUser.email || '',
-          password: profileUser?.password || user?.password || ''
         };
 
         if (profile) {

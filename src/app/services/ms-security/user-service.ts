@@ -48,6 +48,19 @@ export class UserService {
   }
 
   // ===============================
+  // CHANGE PASSWORD (ADR-009)
+  // ===============================
+  /**
+   * `PUT /api/users/{id}/password`. Con `token` (enlace de recuperar contraseña) la petición lleva
+   * ese token y no el de la sesión guardada; el interceptor la deja pasar y los errores los maneja
+   * quien llama.
+   */
+  changePassword(id: string, password: string, token?: string): Observable<ApiResponse<void>> {
+    const headers = token ? { Authorization: `Bearer ${token}` } : undefined;
+    return this.http.put<ApiResponse<void>>(`${this.apiUrl}/${id}/password`, { password }, { headers });
+  }
+
+  // ===============================
   // DELETE USER
   // ===============================
   deleteUser(id: string): Observable<ApiResponse<void>> {
