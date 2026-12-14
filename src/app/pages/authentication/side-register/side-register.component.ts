@@ -5,14 +5,12 @@ import { Router, RouterModule } from '@angular/router';
 
 import { MaterialModule } from 'src/app/material.module';
 import { SecurityService, PasswordStrength } from '@app/services/ms-security/security';
-import { InternalServicesService } from '@app/services/ms-clasificator/internal-services.service';
 import { RegisterRequest } from '@app/models/RegisterRequest';
-import { Session } from '@app/models/Session';
 import { User } from '@app/models/User';
+import { Sex } from '@app/models/ms-clasificator/Patient/Patient';
 import { BRAND_FULL_NAME, brandAsset } from '@app/brand';
 import { CoreService } from '@app/services/core.service';
 
-type RegisterStep = 'user-form' | 'patient-form';
 type FeedbackType = 'info' | 'success' | 'error';
 
 @Component({
@@ -27,14 +25,11 @@ export class AppSideRegisterComponent {
   readonly brandName = BRAND_FULL_NAME;
   readonly brandLogo = brandAsset('logo', 'light', inject(CoreService).getOptions().brandVariant);
 
-	currentStep: RegisterStep = 'user-form';
 	loading = false;
 	hidePassword = true;
 	hideConfirmPassword = true;
 
 	emailInput = '';
-	registeredUserId = '';
-	pendingSession: Session | null = null;
 
 	feedbackMessage = '';
 	feedbackType: FeedbackType = 'info';
@@ -45,10 +40,21 @@ export class AppSideRegisterComponent {
 		confirmPassword: ''
 	};
 
+	/** Datos del paciente: van en la misma petición de registro (ADR-016). */
 	profileData = {
 		document: '',
-		years: null as number | null,
+		dob: '',          // yyyy-MM-dd, del <input type="date">
+		sex: '' as Sex | '',
 	};
+
+	readonly sexOptions = [
+		{ value: Sex.FEMALE,   label: 'Femenino' },
+		{ value: Sex.MALE,     label: 'Masculino' },
+		{ value: Sex.INTERSEX, label: 'Intersexual' },
+	];
+
+	/** Hoy, para el máximo del selector de fecha. */
+	readonly today = this.toIsoDate(new Date());
 
 	errors = {
 		email: '',
@@ -56,7 +62,8 @@ export class AppSideRegisterComponent {
 		password: '',
 		confirmPassword: '',
 		document: '',
-		years: ''
+		dob: '',
+		sex: ''
 	};
 
 	strength: PasswordStrength = {
@@ -76,30 +83,7 @@ export class AppSideRegisterComponent {
 	constructor(
 		private router: Router,
 		public securityService: SecurityService,
-		private internalServicesService: InternalServicesService,
 	) {}
-
-	get stepBadgeText(): string {
-		return this.currentStep === 'user-form' ? 'Paso 1 de 2' : 'Paso 2 de 2';
-	}
-
-	get stepTitle(): string {
-		return this.currentStep === 'user-form'
-			? 'Crear cuenta de usuario'
-			: 'Completa tu perfil de paciente';
-	}
-
-	get stepDescription(): string {
-		return this.currentStep === 'user-form'
-			? 'Ingresa tus datos base para crear la cuenta y validar el registro.'
-			: 'Finaliza tu registro con la información del paciente.';
-	}
-
-	get stepActionLabel(): string {
-		return this.currentStep === 'user-form'
-			? 'Registrarme'
-			: 'Finalizar registro';
-	}
 
 	togglePasswordVisibility(): void {
 		this.hidePassword = !this.hidePassword;
@@ -111,12 +95,6 @@ export class AppSideRegisterComponent {
 
 	goToLogin(): void {
 		this.router.navigate(['/auth/authentication/login']);
-	}
-
-	goBackToUserStep(): void {
-		this.currentStep = 'user-form';
-		this.feedbackMessage = '';
-		this.pendingSession = null;
 	}
 
 	validateEmail(): void {
@@ -159,59 +137,68 @@ export class AppSideRegisterComponent {
 		this.errors.document = '';
 	}
 
-	validateYears(): void {
-		const years = Number(this.profileData.years);
-		if (!Number.isFinite(years) || years <= 0) {
-			this.errors.years = 'Ingresa una edad válida';
+	validateDob(): void {
+		const dob = this.profileData.dob;
+		if (!dob) {
+			this.errors.dob = 'La fecha de nacimiento es requerida';
 			return;
 		}
 
-		if (years > 120) {
-			this.errors.years = 'La edad no puede ser mayor a 120';
+		if (dob > this.today) {
+			this.errors.dob = 'La fecha no puede ser futura';
 			return;
 		}
 
-		this.errors.years = '';
+		const oldest = new Date();
+		oldest.setFullYear(oldest.getFullYear() - 120);
+		if (dob < this.toIsoDate(oldest)) {
+			this.errors.dob = 'La fecha no puede ser de hace más de 120 años';
+			return;
+		}
+
+		this.errors.dob = '';
 	}
 
-	isUserFormValid(): boolean {
+	validateSex(): void {
+		this.errors.sex = this.profileData.sex ? '' : 'Selecciona el sexo';
+	}
+
+	private isFormValid(): boolean {
 		this.validateEmail();
 		this.validateName();
 		this.validatePassword();
 		this.validateConfirmPassword();
+		this.validateDocument();
+		this.validateDob();
+		this.validateSex();
 
 		return (
 			!this.errors.email &&
 			!this.errors.name &&
 			!this.errors.password &&
 			!this.errors.confirmPassword &&
-			this.strength.level === 'strong'
+			this.strength.level === 'strong' &&
+			!this.errors.document &&
+			!this.errors.dob &&
+			!this.errors.sex
 		);
 	}
 
-	isProfileFormValid(): boolean {
-		this.validateDocument();
-		this.validateYears();
-
-		return !this.errors.document && !this.errors.years;
-	}
-
+	/**
+	 * Registro en una sola petición (ADR-016): usuario y paciente juntos. Si algo falla
+	 * (400 con el motivo, 503 si ms-clasificator no responde) no queda nada creado y se puede reintentar.
+	 */
 	register(): void {
 		if (this.loading) {
 			return;
 		}
 
-		if (this.currentStep === 'user-form') {
-			this.registerUser();
-			return;
-		}
-
-		this.registerPatient();
-	}
-
-	private registerUser(): void {
 		this.feedbackMessage = '';
-		if (!this.isUserFormValid()) {
+		if (!this.isFormValid()) {
+			// Los mat-error de los campos no se ven (ngModel sin validadores): se avisa el primero arriba
+			const firstError = Object.values(this.errors).find((e) => !!e)
+				|| (this.strength.level !== 'strong' ? 'La contraseña no cumple todos los requisitos' : '');
+			this.showFeedback(firstError || 'Revisa los datos del formulario', 'error');
 			return;
 		}
 
@@ -220,7 +207,12 @@ export class AppSideRegisterComponent {
 				name: this.formData.name.trim(),
 				email: this.emailInput.trim(),
 				password: this.formData.password
-			} as User
+			} as User,
+			patient: {
+				document: this.profileData.document.trim(),
+				dob: this.profileData.dob,
+				sex: this.profileData.sex as Sex,
+			}
 		};
 
 		this.loading = true;
@@ -228,21 +220,14 @@ export class AppSideRegisterComponent {
 			next: (response) => {
 				this.loading = false;
 
-				if (!response.success) {
-					this.showFeedback(response.message || 'No se pudo registrar el usuario.', 'error');
+				if (!response.success || !response.data) {
+					this.showFeedback(response.message || 'No se pudo completar el registro.', 'error');
 					return;
 				}
 
-				const userId = response.data?.user?.id;
-				if (!userId) {
-					this.showFeedback('El registro se completó, pero no se pudo obtener el usuario para crear el perfil.', 'error');
-					return;
-				}
-
-				this.pendingSession = response.data || null;
-				this.registeredUserId = userId;
-				this.currentStep = 'patient-form';
-				this.showFeedback('Usuario creado correctamente. Ahora completa el perfil de paciente.', 'success');
+				this.securityService.saveSession(response.data);
+				this.showFeedback('Registro completado con éxito.', 'success');
+				this.router.navigate(['/dashboard']);
 			},
 			error: (error) => {
 				this.loading = false;
@@ -251,47 +236,10 @@ export class AppSideRegisterComponent {
 		});
 	}
 
-	private registerPatient(): void {
-		this.feedbackMessage = '';
-
-		if (!this.registeredUserId) {
-			this.showFeedback('No existe un usuario registrado para asociar el perfil de paciente.', 'error');
-			return;
-		}
-
-		if (!this.isProfileFormValid()) {
-			return;
-		}
-
-		const payload = {
-			document: this.profileData.document.trim(),
-			years: Number(this.profileData.years),
-			userId: this.registeredUserId
-		};
-
-		this.loading = true;
-		this.internalServicesService.registerPatient(payload).subscribe({
-			next: (response) => {
-				this.loading = false;
-
-				if (!response) {
-					this.showFeedback('No se pudo crear el perfil de paciente.', 'error');
-					return;
-				}
-
-				if (this.pendingSession) {
-					this.securityService.saveSession(this.pendingSession);
-					this.pendingSession = null;
-				}
-
-				this.showFeedback('Registro completado con éxito. Ya puedes iniciar sesión.', 'success');
-				this.router.navigate(['/dashboard']);
-			},
-			error: (error) => {
-				this.loading = false;
-				this.showFeedback(this.extractErrorMessage(error), 'error');
-			}
-		});
+	private toIsoDate(date: Date): string {
+		const m = String(date.getMonth() + 1).padStart(2, '0');
+		const d = String(date.getDate()).padStart(2, '0');
+		return `${date.getFullYear()}-${m}-${d}`;
 	}
 
 	private showFeedback(message: string, type: FeedbackType): void {
