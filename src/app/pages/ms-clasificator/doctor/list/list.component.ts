@@ -1,4 +1,5 @@
 import { Component, OnInit, signal, inject, ChangeDetectorRef, computed } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -18,6 +19,8 @@ import { DoctorService } from '@app/services/ms-clasificator/doctor.service';
 import { DoctorAreaService } from '@app/services/ms-clasificator/doctor-area.service';
 import { EvaluationAreaService } from '@app/services/ms-clasificator/evaluation-area.service';
 import { UserService } from '@app/services/ms-security/user-service';
+import { PermissionCheckService } from '@app/services/ms-security/permission-check.service';
+import { SecurityService } from '@app/services/ms-security/security';
 import { Doctor, DoctorExtended } from '@app/models/ms-clasificator/Doctor/Doctor';
 import { extractContent, extractPaginationMeta } from '@app/models/ms-clasificator/Pagination';
 import { EvaluationArea } from '@app/models/ms-clasificator/EvaluationArea/EvaluationArea';
@@ -55,6 +58,16 @@ interface Toast {
 export class ListComponent implements OnInit {
 
   private cdr = inject(ChangeDetectorRef);
+
+  // ─── PERMISOS (F-7) ───────────────────────────────────────────────────────────
+  // Elegir el usuario ligado, y por eso crear, es de quien puede listar usuarios: GET /api/users
+  // es solo de administradores (ADR-008). Un doctor edita los demás datos y el userId se conserva.
+  private permissions = inject(PermissionCheckService);
+  private security    = inject(SecurityService);
+  canPickUser = toSignal(
+    this.permissions.can({ url: '/api/users', method: 'GET' }, this.security.activeToken),
+    { initialValue: false },
+  );
   private toastTimer: any;
 
   // ─── TABLE STATE ─────────────────────────────────────────────────────────────
@@ -188,21 +201,17 @@ export class ListComponent implements OnInit {
   // ─── APERTURA DEL PANEL ───────────────────────────────────────────────────────
 
   openCreate(): void {
+    // Crear liga un usuario: solo quien puede elegirlo (el botón tampoco se muestra).
+    if (!this.canPickUser()) return;
+
     this.panelLoading.set(true);
     this.panelOpen.set(true);
     this.isViewMode.set(false);
 
-    this.userService.getUsers().subscribe({
-      next: (response) => {
-        const users: User[] = response.data ?? [];
-        this.buildConfig(1, null, users);
-        this.panelLoading.set(false);
-        this.cdr.detectChanges();
-      },
-      error: () => {
-        this.showToast('Error al cargar el catálogo de usuarios', 'error');
-        this.closePanel();
-      },
+    this.withUsers((users) => {
+      this.buildConfig(1, null, users);
+      this.panelLoading.set(false);
+      this.cdr.detectChanges();
     });
   }
 
@@ -252,17 +261,10 @@ export class ListComponent implements OnInit {
         const doctor = response.data ?? null;
         if (!doctor) { this.closePanel(); return; }
 
-        this.userService.getUsers().subscribe({
-          next: (userResponse) => {
-            const users: User[] = userResponse.data ?? [];
-            this.buildConfig(2, doctor, users);
-            this.panelLoading.set(false);
-            this.cdr.detectChanges();
-          },
-          error: () => {
-            this.showToast('Error al cargar el catálogo de usuarios', 'error');
-            this.closePanel();
-          },
+        this.withUsers((users) => {
+          this.buildConfig(2, doctor, users);
+          this.panelLoading.set(false);
+          this.cdr.detectChanges();
         });
       },
       error: () => {
@@ -415,6 +417,18 @@ export class ListComponent implements OnInit {
     });
   }
 
+  /** Usuarios para el selector: solo si puede elegirlos (admin); si no, el campo no se muestra. */
+  private withUsers(next: (users: User[]) => void): void {
+    if (!this.canPickUser()) { next([]); return; }
+    this.userService.getUsers().subscribe({
+      next: (response) => next(response.data ?? []),
+      error: () => {
+        this.showToast('Error al cargar el catálogo de usuarios', 'error');
+        this.closePanel();
+      },
+    });
+  }
+
   closePanel(): void {
     this.panelOpen.set(false);
     this.isViewMode.set(false);
@@ -461,6 +475,7 @@ export class ListComponent implements OnInit {
         },
         {
           name: 'userId',
+          hidden: !this.canPickUser(),
           label: 'ID de usuario',
           type: 'select',
           placeholder: 'Selecciona un usuario',
@@ -506,7 +521,9 @@ export class ListComponent implements OnInit {
         error: () => this.showToast('Error al crear doctor', 'error'),
       });
     } else if (mode === 2) {
-      this.doctorService.update(Number(data.id), data).subscribe({
+      // Sin selector (doctor) el userId no viaja en el formulario: se reenvía el que ya tenía.
+      const payload = this.canPickUser() ? data : { ...data, userId: this.formConfig()?.model?.['userId'] };
+      this.doctorService.update(Number(data.id), payload).subscribe({
         next: () => {
           this.showToast('Doctor actualizado exitosamente', 'success');
           this.closePanel();
