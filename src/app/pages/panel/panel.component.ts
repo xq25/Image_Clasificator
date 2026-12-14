@@ -120,7 +120,7 @@ export class PanelComponent implements OnInit {
   }
 
   private loadClassifications(doctorId: number, token: string | null): void {
-    const req: PermissionRequirement = { url: '/api/image-diagnostics/doctor/?', method: 'GET' };
+    const req: PermissionRequirement = { url: `/api/image-diagnostics/doctor/${doctorId}`, method: 'GET' };
     this.permissions.can(req, token).pipe(
       switchMap((allowed) => allowed
         ? this.imageDiagnostics.findByDoctorId(doctorId, { size: 100, sortBy: 'diagnosticDate', direction: 'desc' })

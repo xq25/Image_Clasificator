@@ -81,21 +81,21 @@ export class ListComponent implements OnInit {
 
   // ── Permisos (mismo criterio que el menú lateral, DD-007) ──────
   // El paciente ve sus visitas pero no las crea, edita ni borra; el backend igual respondería 403.
-  private static readonly CREATE: PermissionRequirement = { url: '/api/clinical-records',   method: 'POST' };
-  private static readonly EDIT:   PermissionRequirement = { url: '/api/clinical-records/?', method: 'PUT' };
-  private static readonly DELETE: PermissionRequirement = { url: '/api/clinical-records/?', method: 'DELETE' };
+  // La pregunta lleva la URL real (ADR-013). Editar y borrar se preguntan con el id de la primera
+  // historia cargada: el permiso compara la forma de la ruta, así que vale para todas las filas.
+  private static readonly CREATE: PermissionRequirement = { url: '/api/clinical-records', method: 'POST' };
 
   private permissions = inject(PermissionCheckService);
   private security    = inject(SecurityService);
   private allowed     = toSignal(
-    this.permissions.canAll([ListComponent.CREATE, ListComponent.EDIT, ListComponent.DELETE], this.security.activeToken),
-    { initialValue: new Map<string, boolean>() },
+    this.permissions.can(ListComponent.CREATE, this.security.activeToken),
+    { initialValue: false },
   );
-  private can = (req: PermissionRequirement) => this.allowed().get(`${req.method} ${req.url}`) === true;
 
-  canCreate = computed(() => this.can(ListComponent.CREATE));
-  canEdit   = computed(() => this.can(ListComponent.EDIT));
-  canDelete = computed(() => this.can(ListComponent.DELETE));
+  canCreate = computed(() => this.allowed() === true);
+  canEdit   = signal(false);
+  canDelete = signal(false);
+  private rowPermissionsFor: number | null = null;
 
   actionButtons = computed<TableAction[]>(() => [
     { action: 'view', icon: 'visibility', class: 'btn-view' },
@@ -178,6 +178,7 @@ export class ListComponent implements OnInit {
     this.clinicalRecordService.findByPatientId(patientId, { page, size: this.PAGE_SIZE }).subscribe({
       next: (res) => {
         this.records.set(this.formatRecords(extractContent(res.data)));
+        this.loadRowPermissions(this.records()[0]?.id);
         const meta = extractPaginationMeta(res.data);
         this.totalPages.set(meta.totalPages);
         this.totalElements.set(meta.totalElements);
@@ -188,6 +189,20 @@ export class ListComponent implements OnInit {
         console.error('[ClinicalRecords] Error al cargar registros:', err);
         this.loading.set(false);
       },
+    });
+  }
+
+  /** Pregunta PUT y DELETE con el id real de una historia (una vez; vale para todas las filas). */
+  private loadRowPermissions(recordId: number | undefined): void {
+    if (recordId == null || this.rowPermissionsFor !== null) return;
+    this.rowPermissionsFor = recordId;
+    const url = `/api/clinical-records/${recordId}`;
+    this.permissions.canAll(
+      [{ url, method: 'PUT' }, { url, method: 'DELETE' }],
+      this.security.activeToken,
+    ).subscribe((allowed) => {
+      this.canEdit.set(allowed.get(`PUT ${url}`) === true);
+      this.canDelete.set(allowed.get(`DELETE ${url}`) === true);
     });
   }
 

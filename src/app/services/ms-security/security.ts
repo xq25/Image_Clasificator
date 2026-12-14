@@ -70,18 +70,22 @@ export class SecurityService {
   // LOGOUT
   logout(): void {
     const session = this.getCurrentSession();
+    // El token se lee antes de limpiar: el logout cierra la sesión de ese token (ADR-015, S-16).
+    const token = session?.token;
 
     // Limpiamos primero para que guards y navegación reaccionen de inmediato.
     localStorage.removeItem('session');
     this.tokenSubject.next(null);
 
-    if (!session?.id) {
+    if (!session?.id || !token) {
       return;
     }
 
+    // Con su propio Authorization el interceptor no lo reemplaza ni trata su 401 como sesión vencida.
     this.http.put<ApiResponse<void>>(
       `${environment.url_backend}/api/public/security/logout`,
-      { id: session.id }
+      { id: session.id },
+      { headers: { Authorization: `Bearer ${token}` } }
     ).subscribe({
       next: (response) => {
         console.log(response.message); // "Sesión cerrada correctamente"

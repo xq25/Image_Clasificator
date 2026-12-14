@@ -5,7 +5,7 @@ import { catchError, map, shareReplay } from 'rxjs/operators';
 import { environment } from '@environments/environment';
 import { ApiResponse } from '@app/models/ms-clasificator';
 
-/** Un permiso de ms-security: URL de la API (ids reemplazados por `?`) y método HTTP. */
+/** Un permiso de ms-security: URL real de la API, con los ids (ADR-013), y método HTTP. */
 export interface PermissionRequirement {
   url: string;
   method: 'GET' | 'POST' | 'PUT' | 'DELETE';
