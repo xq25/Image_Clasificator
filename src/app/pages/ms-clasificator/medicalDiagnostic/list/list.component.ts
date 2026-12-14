@@ -151,17 +151,9 @@ export class ListComponent implements OnInit {
     this.panelOpen.set(true);
     this.isViewMode.set(false);
 
-    this.medicalDiagnosticService.findAll({ size: 100 }).subscribe({
-      next: (res) => {
-        this.buildFormConfig(1, null, extractContent(res.data));
-        this.panelLoading.set(false);
-        this.cdr.detectChanges();
-      },
-      error: () => {
-        this.showToast('Error al cargar el catálogo de diagnósticos', 'error');
-        this.closePanel();
-      },
-    });
+    this.buildFormConfig(1, null);
+    this.panelLoading.set(false);
+    this.cdr.detectChanges();
   }
 
   openView(diagnosticId: number): void {
@@ -211,18 +203,10 @@ export class ListComponent implements OnInit {
         const diagnostic = response.data ?? null;
         if (!diagnostic) { this.closePanel(); return; }
 
-        this.medicalDiagnosticService.findAll({ size: 100 }).subscribe({
-          next: (res) => {
-            const modelForForm = { ...diagnostic, parentDiagnosticId: diagnostic.parentDiagnostic?.id ?? null };
-            this.buildFormConfig(2, modelForForm as any, extractContent(res.data));
-            this.panelLoading.set(false);
-            this.cdr.detectChanges();
-          },
-          error: () => {
-            this.showToast('Error al cargar el catálogo de diagnósticos', 'error');
-            this.closePanel();
-          },
-        });
+        const modelForForm = { ...diagnostic, parentDiagnosticId: diagnostic.parentDiagnostic?.id ?? null };
+        this.buildFormConfig(2, modelForForm as any);
+        this.panelLoading.set(false);
+        this.cdr.detectChanges();
       },
       error: () => {
         this.showToast('Error al cargar el diagnóstico', 'error');
@@ -242,11 +226,11 @@ export class ListComponent implements OnInit {
 
   // ─── FORM BUILDER ─────────────────────────────────────────────────────────────
 
-  buildFormConfig(mode: 1 | 2, model: MedicalDiagnosticExtended | null, allDiagnostics: MedicalDiagnosticExtended[]): void {
-    const parentOptions = allDiagnostics
-      .filter(d => !model?.id || d.id !== model.id)
-      .filter(d => d.id)
-      .map(d => ({ value: d.id, label: `${d.diagnosticName?.trim() || 'Sin nombre'} (${d.diagnosticCode?.trim() || 'Sin código'})` }));
+  buildFormConfig(mode: 1 | 2, model: MedicalDiagnosticExtended | null): void {
+    // El padre se busca en el servidor por páginas (hay más de 100 diagnósticos)
+    const optionLabel = (d: MedicalDiagnosticExtended) =>
+      `${d.diagnosticName?.trim() || 'Sin nombre'} (${d.diagnosticCode?.trim() || 'Sin código'})`;
+    const parent = model?.parentDiagnostic;
 
     this.formConfig.set({
       mode,
@@ -275,9 +259,12 @@ export class ListComponent implements OnInit {
         {
           name:        'parentDiagnosticId',
           label:       'Diagnóstico padre',
-          type:        'select',
-          placeholder: 'Selecciona el diagnóstico padre',
-          options:     [{ value: '', label: 'Sin diagnóstico padre' }, ...parentOptions],
+          type:        'autocomplete',
+          placeholder: 'Busca por código (J70) o nombre; vacío: sin padre',
+          search:      (query, page) => this.medicalDiagnosticService.search(query, page),
+          optionLabel,
+          exclude:     (d: MedicalDiagnosticExtended) => !!model?.id && d.id === model.id,
+          initialLabel: parent ? optionLabel(parent as MedicalDiagnosticExtended) : undefined,
         },
       ],
     });

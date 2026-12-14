@@ -10,6 +10,8 @@ import { MatCardModule } from '@angular/material/card';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule } from '@angular/material/core';
 import { MatIconModule } from '@angular/material/icon';
+import { SearchFn } from '@app/models/ms-clasificator';
+import { AutocompleteFieldComponent } from './autocomplete-field.component';
 
 // =========================
 // INTERFACES
@@ -18,7 +20,7 @@ import { MatIconModule } from '@angular/material/icon';
 export interface FieldConfig {
   name: string;
   label?: string;
-  type?: 'text' | 'email' | 'number' | 'password' | 'date' | 'select' | 'file' | 'textarea';
+  type?: 'text' | 'email' | 'number' | 'password' | 'date' | 'select' | 'file' | 'textarea' | 'autocomplete';
   options?: { value: any; label: string }[];
   validators?: ValidatorFn[];
   disabled?: boolean;
@@ -27,6 +29,18 @@ export interface FieldConfig {
   fullWidth?: boolean;
   /** Mensaje cuando no cumple `Validators.pattern`. */
   patternMessage?: string;
+
+  // ── Solo para type 'autocomplete' (catálogos grandes: busca en el servidor por páginas) ──
+  /** Búsqueda en el servidor por texto y página. */
+  search?: SearchFn<any>;
+  /** Texto de cada opción. */
+  optionLabel?: (item: any) => string;
+  /** Valor que se guarda al elegir una opción (por defecto `item.id`). */
+  optionValue?: (item: any) => any;
+  /** Opciones que no se muestran (por ejemplo, el propio registro). */
+  exclude?: (item: any) => boolean;
+  /** Texto del valor que ya tiene el campo al editar. */
+  initialLabel?: string;
 }
 
 export interface DynamicFormConfig {
@@ -49,6 +63,7 @@ export interface DynamicFormConfig {
     MatDatepickerModule,
     MatNativeDateModule,
     MatIconModule,
+    AutocompleteFieldComponent,
   ],
   templateUrl: './dynamic-form.component.html',
   styleUrl: './dynamic-form.component.scss',
