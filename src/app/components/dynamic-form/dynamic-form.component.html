@@ -77,6 +77,15 @@
               </mat-form-field>
             }
 
+            <!-- AUTOCOMPLETE (busca en el servidor) -->
+            @case ('autocomplete') {
+              <app-autocomplete-field
+                [field]="field"
+                [control]="$any(form.get(field.name))"
+                [label]="getLabel(field)"
+                [required]="!!field.validators?.length" />
+            }
+
             <!-- FILE -->
             @case ('file') {
               <div>
