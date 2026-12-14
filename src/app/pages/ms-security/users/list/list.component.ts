@@ -357,7 +357,11 @@ export class ListComponent implements OnInit {
           this.closePanel();
           this.loadUsers();
         },
-        error: (err) => { this.showToast(err.error?.message || 'Error al crear usuario', 'error'); this.dynamicForm()?.release(); },
+        error: (err) => {
+          const message = err.error?.message || 'Error al crear usuario';
+          this.showToast(message, 'error');
+          this.dynamicForm()?.showError(message);
+        },
       });
     } else if (mode === 2) {
       this.userService.updateUser(data.id, data).subscribe({
@@ -366,7 +370,11 @@ export class ListComponent implements OnInit {
           this.closePanel();
           this.loadUsers();
         },
-        error: (err) => { this.showToast(err.error?.message || 'Error al actualizar usuario', 'error'); this.dynamicForm()?.release(); },
+        error: (err) => {
+          const message = err.error?.message || 'Error al actualizar usuario';
+          this.showToast(message, 'error');
+          this.dynamicForm()?.showError(message);
+        },
       });
     }
   }

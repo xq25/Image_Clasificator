@@ -514,7 +514,11 @@ export class SystemDataListComponent implements OnInit {
           this.showToast(r.message || 'Dato actualizado', 'success');
           this.closePanel(); this.loadAll();
         },
-        error: (err) => { this.showToast(apiErrorMessage(err, 'Error al actualizar dato primitivo'), 'error'); this.dynamicForm()?.release(); },
+        error: (err) => {
+          const message = apiErrorMessage(err, 'Error al actualizar dato primitivo');
+          this.showToast(message, 'error');
+          this.dynamicForm()?.showError(message);
+        },
       });
     } else {
       const id = Number(data.id);
@@ -523,7 +527,11 @@ export class SystemDataListComponent implements OnInit {
           this.showToast(r.message || 'Tipo de imagen actualizado', 'success');
           this.closePanel(); this.loadAll();
         },
-        error: (err) => { this.showToast(apiErrorMessage(err, 'Error al actualizar tipo de imagen'), 'error'); this.dynamicForm()?.release(); },
+        error: (err) => {
+          const message = apiErrorMessage(err, 'Error al actualizar tipo de imagen');
+          this.showToast(message, 'error');
+          this.dynamicForm()?.showError(message);
+        },
       });
     }
   }

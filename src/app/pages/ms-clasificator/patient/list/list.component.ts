@@ -367,7 +367,11 @@ export class ListComponent implements OnInit {
           this.closePanel();
           this.loadPatients();
         },
-        error: (err) => { this.showToast(err.error?.message || 'Error al crear paciente', 'error'); this.dynamicForm()?.release(); },
+        error: (err) => {
+          const message = err.error?.message || 'Error al crear paciente';
+          this.showToast(message, 'error');
+          this.dynamicForm()?.showError(message);
+        },
       });
     } else if (mode === 2) {
       // Sin selector (doctor) el userId no viaja en el formulario: se reenvía el que ya tenía.
@@ -378,7 +382,11 @@ export class ListComponent implements OnInit {
           this.closePanel();
           this.loadPatients();
         },
-        error: (err) => { this.showToast(err.error?.message || 'Error al actualizar paciente', 'error'); this.dynamicForm()?.release(); },
+        error: (err) => {
+          const message = err.error?.message || 'Error al actualizar paciente';
+          this.showToast(message, 'error');
+          this.dynamicForm()?.showError(message);
+        },
       });
     }
   }

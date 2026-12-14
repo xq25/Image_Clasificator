@@ -303,7 +303,11 @@ export class MedicalImageTypeListComponent implements OnInit {
           this.showToast(r.message || 'Tipo de imagen creado', 'success');
           this.closePanel(); this.loadAll();
         },
-        error: (err) => { this.showToast(apiErrorMessage(err, 'Error al crear tipo de imagen'), 'error'); this.dynamicForm()?.release(); },
+        error: (err) => {
+          const message = apiErrorMessage(err, 'Error al crear tipo de imagen');
+          this.showToast(message, 'error');
+          this.dynamicForm()?.showError(message);
+        },
       });
     } else if (mode === 2) {
       this.medicalImageTypeService.update(Number(data.id), { name: data.name?.trim() }).subscribe({
@@ -311,7 +315,11 @@ export class MedicalImageTypeListComponent implements OnInit {
           this.showToast(r.message || 'Tipo de imagen actualizado', 'success');
           this.closePanel(); this.loadAll();
         },
-        error: (err) => { this.showToast(apiErrorMessage(err, 'Error al actualizar tipo de imagen'), 'error'); this.dynamicForm()?.release(); },
+        error: (err) => {
+          const message = apiErrorMessage(err, 'Error al actualizar tipo de imagen');
+          this.showToast(message, 'error');
+          this.dynamicForm()?.showError(message);
+        },
       });
     }
   }

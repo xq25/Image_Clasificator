@@ -62,6 +62,8 @@ export class DynamicFormComponent implements OnInit {
   form: FormGroup = new FormGroup({});
   previewUrls: Record<string, SafeUrl> = {};
   submitting = false;
+  /** Error del servidor al guardar: se muestra en el formulario hasta que se cambie algún campo. */
+  serverError: string | null = null;
 
   readonly MODE_CREATE = 1;
   readonly MODE_UPDATE = 2;
@@ -80,6 +82,7 @@ export class DynamicFormComponent implements OnInit {
   // ── Construcción del formulario ───────────────────────────────
   buildForm(): void {
     this.submitting = false;
+    this.serverError = null;
     this.form = this.fb.group({});
 
     for (const field of this.config.fields) {
@@ -99,13 +102,20 @@ export class DynamicFormComponent implements OnInit {
       this.form.addControl(field.name, control);
     }
 
-    // Tras un error del servidor el panel sigue abierto: al corregir cualquier campo se puede reenviar.
-    this.form.valueChanges.subscribe(() => this.submitting = false);
+    // Tras un error del servidor el botón queda bloqueado: al cambiar cualquier campo se borra el error
+    // y se puede reenviar. Así no se manda otra vez lo mismo que el servidor ya rechazó.
+    this.form.valueChanges.subscribe(() => {
+      this.serverError = null;
+      this.submitting = false;
+    });
   }
 
-  /** Lo llama la pantalla en el `error` del guardado: vuelve a habilitar el botón para reintentar. */
-  release(): void {
-    this.submitting = false;
+  /**
+   * Lo llama la pantalla en el `error` del guardado: muestra el mensaje dentro del formulario
+   * (el aviso de la pantalla queda detrás del panel). El botón sigue bloqueado hasta que se cambie un campo.
+   */
+  showError(message: string): void {
+    this.serverError = message;
   }
 
   // ── Submit / Cancel ───────────────────────────────────────────

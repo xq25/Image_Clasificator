@@ -381,7 +381,11 @@ export class ListComponent implements OnInit {
           this.closePanel();
           this.loadEvaluationAreas();
         },
-        error: (err) => { this.showToast(err.error?.message || 'Error al crear área de evaluación', 'error'); this.dynamicForm()?.release(); },
+        error: (err) => {
+          const message = err.error?.message || 'Error al crear área de evaluación';
+          this.showToast(message, 'error');
+          this.dynamicForm()?.showError(message);
+        },
       });
     } else if (mode === 2) {
       this.evaluationAreaService.update(Number(data.id), data).subscribe({
@@ -390,7 +394,11 @@ export class ListComponent implements OnInit {
           this.closePanel();
           this.loadEvaluationAreas();
         },
-        error: (err) => { this.showToast(err.error?.message || 'Error al actualizar área de evaluación', 'error'); this.dynamicForm()?.release(); },
+        error: (err) => {
+          const message = err.error?.message || 'Error al actualizar área de evaluación';
+          this.showToast(message, 'error');
+          this.dynamicForm()?.showError(message);
+        },
       });
     }
   }

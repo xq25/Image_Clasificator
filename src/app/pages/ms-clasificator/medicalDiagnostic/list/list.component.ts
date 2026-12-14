@@ -319,7 +319,11 @@ export class ListComponent implements OnInit {
           this.closePanel();
           this.loadDiagnostics();
         },
-        error: (err) => { this.showToast(apiErrorMessage(err, 'Error al crear diagnóstico'), 'error'); this.dynamicForm()?.release(); },
+        error: (err) => {
+          const message = apiErrorMessage(err, 'Error al crear diagnóstico');
+          this.showToast(message, 'error');
+          this.dynamicForm()?.showError(message);
+        },
       });
     } else if (mode === 2) {
       this.medicalDiagnosticService.update(Number(data.id), payload).subscribe({
@@ -328,7 +332,11 @@ export class ListComponent implements OnInit {
           this.closePanel();
           this.loadDiagnostics();
         },
-        error: (err) => { this.showToast(apiErrorMessage(err, 'Error al actualizar diagnóstico'), 'error'); this.dynamicForm()?.release(); },
+        error: (err) => {
+          const message = apiErrorMessage(err, 'Error al actualizar diagnóstico');
+          this.showToast(message, 'error');
+          this.dynamicForm()?.showError(message);
+        },
       });
     }
   }

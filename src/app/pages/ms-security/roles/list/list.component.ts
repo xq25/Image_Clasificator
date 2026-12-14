@@ -242,7 +242,11 @@ export class ListComponent implements OnInit {
           this.closePanel();
           this.loadRoles();
         },
-        error: (err) => { this.showToast(err.error?.message || 'Error al crear rol', 'error'); this.dynamicForm()?.release(); },
+        error: (err) => {
+          const message = err.error?.message || 'Error al crear rol';
+          this.showToast(message, 'error');
+          this.dynamicForm()?.showError(message);
+        },
       });
     } else if (mode === 2) {
       this.roleService.updateRole(data.id, data).subscribe({
@@ -251,7 +255,11 @@ export class ListComponent implements OnInit {
           this.closePanel();
           this.loadRoles();
         },
-        error: (err) => { this.showToast(err.error?.message || 'Error al actualizar rol', 'error'); this.dynamicForm()?.release(); },
+        error: (err) => {
+          const message = err.error?.message || 'Error al actualizar rol';
+          this.showToast(message, 'error');
+          this.dynamicForm()?.showError(message);
+        },
       });
     }
   }
