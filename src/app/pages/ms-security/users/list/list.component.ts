@@ -396,8 +396,8 @@ export class ListComponent implements OnInit {
         this.deleteTargetId.set(null);
         this.loadUsers();
       },
-      error: () => {
-        this.showToast('Error al eliminar usuario', 'error');
+      error: (err) => {
+        this.showToast(err.error?.message || 'Error al eliminar usuario', 'error');
         this.deleteTargetId.set(null);
       },
     });

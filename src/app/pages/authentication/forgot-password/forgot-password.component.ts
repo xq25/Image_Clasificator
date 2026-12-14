@@ -109,8 +109,11 @@ export class ForgotPasswordComponent implements OnInit {
         this.tokenError = !this.resetSession;
         this.cdr.detectChanges();
       },
-      error: () => {
+      error: (err) => {
         this.tokenLoading = false;
+        if (err.status === 429) {
+          Swal.fire('Espera un momento', err.error?.message || 'Demasiados intentos. Inténtalo de nuevo en un momento', 'warning');
+        }
         this.tokenError = true;
         this.cdr.detectChanges();
       }
@@ -130,8 +133,14 @@ export class ForgotPasswordComponent implements OnInit {
         this.step = 2;
         this.cdr.detectChanges();
       },
-      error: () => {
+      error: (err) => {
         this.loading = false;
+        // Demasiados intentos (nginx, F-13): se avisa y no se avanza
+        if (err.status === 429) {
+          Swal.fire('Espera un momento', err.error?.message || 'Demasiados intentos. Inténtalo de nuevo en un momento', 'warning');
+          this.cdr.detectChanges();
+          return;
+        }
         // Aun en caso de error mostramos el paso 2 — no revelamos si el correo existe
         this.step = 2;
         this.cdr.detectChanges();
@@ -147,8 +156,12 @@ export class ForgotPasswordComponent implements OnInit {
         this.resendLoading = false;
         Swal.fire('Enviado', 'Te reenviamos las instrucciones a tu correo', 'success');
       },
-      error: () => {
+      error: (err) => {
         this.resendLoading = false;
+        if (err.status === 429) {
+          Swal.fire('Espera un momento', err.error?.message || 'Demasiados intentos. Inténtalo de nuevo en un momento', 'warning');
+          return;
+        }
         Swal.fire('Enviado', 'Te reenviamos las instrucciones a tu correo', 'success');
       }
     });

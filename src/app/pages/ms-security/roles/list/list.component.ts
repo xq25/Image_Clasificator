@@ -15,6 +15,10 @@ import { Role } from '@app/models/Role';
 import { RoleService } from '@app/services/ms-security/role-service';
 import { BottomSheetComponent } from '@app/components/bottom-sheet/bottom-sheet.component';
 
+/** Roles del sistema (ADR-010 §4): el servidor no deja borrarlos ni renombrarlos (409). */
+const SYSTEM_ROLES = ['patient', 'doctor', 'admin', 'security-admin', 'catalog-admin'];
+const isSystemRole = (role: Role | null | undefined) => !!role?.name && SYSTEM_ROLES.includes(role.name);
+
 interface Toast {
   message: string;
   type: 'success' | 'error';
@@ -72,7 +76,7 @@ export class ListComponent implements OnInit {
   actionButtons: TableAction[] = [
     { action: 'view',              icon: 'visibility', class: 'btn-view'               },
     { action: 'edit',              icon: 'edit',       class: 'btn-edit'               },
-    { action: 'delete',            icon: 'delete',     class: 'btn-delete'             },
+    { action: 'delete',            icon: 'delete',     class: 'btn-delete', hidden: isSystemRole },
     { action: 'managePermissions', icon: 'security',   class: 'btn-manage-permissions' },
   ];
 
@@ -201,8 +205,12 @@ export class ListComponent implements OnInit {
           name:        'name',
           label:       'Nombre del rol',
           type:        'text',
-          placeholder: 'Ej: ADMIN, USER, EDITOR...',
-          validators:  [Validators.required, Validators.minLength(2), Validators.maxLength(50)],
+          placeholder: 'Ej: medico-jefe, auditor...',
+          // Mismo formato que el servidor (ADR-010 §2): minúsculas, sin tildes ni espacios, guiones entre palabras
+          validators:  [Validators.required, Validators.minLength(2), Validators.maxLength(50), Validators.pattern('^[a-z0-9]+(-[a-z0-9]+)*$')],
+          patternMessage: 'Solo minúsculas sin tildes ni espacios, con guiones entre palabras (ej.: medico-jefe)',
+          // Un rol del sistema no se renombra: solo cambia la descripción
+          disabled:    mode === 2 && isSystemRole(model),
         },
         {
           name:        'description',
@@ -231,7 +239,7 @@ export class ListComponent implements OnInit {
           this.closePanel();
           this.loadRoles();
         },
-        error: () => this.showToast('Error al crear rol', 'error'),
+        error: (err) => this.showToast(err.error?.message || 'Error al crear rol', 'error'),
       });
     } else if (mode === 2) {
       this.roleService.updateRole(data.id, data).subscribe({
@@ -240,7 +248,7 @@ export class ListComponent implements OnInit {
           this.closePanel();
           this.loadRoles();
         },
-        error: () => this.showToast('Error al actualizar rol', 'error'),
+        error: (err) => this.showToast(err.error?.message || 'Error al actualizar rol', 'error'),
       });
     }
   }
@@ -273,8 +281,8 @@ export class ListComponent implements OnInit {
         this.deleteTargetId.set(null);
         this.loadRoles();
       },
-      error: () => {
-        this.showToast('Error al eliminar rol', 'error');
+      error: (err) => {
+        this.showToast(err.error?.message || 'Error al eliminar rol', 'error');
         this.deleteTargetId.set(null);
       },
     });

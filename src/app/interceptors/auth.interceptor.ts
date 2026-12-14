@@ -58,8 +58,13 @@ export class AuthInterceptor implements HttpInterceptor {
     // (appSecureImage queda en estado de error; el contador no se muestra), sin alertas ni redirecciones.
     const isImageBackground = isClasificator && /\/medical-images\/.*\/(content|count)$/.test(request.url.split('?')[0]);
 
+    // El 2FA maneja sus propios errores (F-8): un 401 ahí no es una sesión vencida que cerrar aquí.
+    const handledByCaller = request.url.includes('/validateCode2FA');
+
     return next.handle(authRequest).pipe(
       catchError((err: HttpErrorResponse) => {
+        if (handledByCaller) return throwError(() => err);
+
         // Todas las respuestas de error usan ApiResponse { success, message, timestamp }
         const errorBody = err.error || {};
         const backendMessage: string = (typeof errorBody === 'object' && errorBody.message) || 'Error desconocido';
@@ -120,7 +125,15 @@ export class AuthInterceptor implements HttpInterceptor {
             Swal.fire({ title: 'Sin conexión', text: 'No se pudo conectar con el servidor', icon: 'error', timer: 5000 });
             return throwError(() => err);
 
-          case 500:
+          case 500: // ApiResponse con mensaje genérico (D-10); si no trae mensaje, uno propio (F-5)
+            Swal.fire({
+              title: 'Error',
+              text: (typeof errorBody === 'object' && errorBody.message) || 'Ocurrió un error en el servidor. Inténtalo de nuevo.',
+              icon: 'error',
+              timer: 5000
+            });
+            return throwError(() => err);
+
           default:
             Swal.fire({
               title: 'Error',

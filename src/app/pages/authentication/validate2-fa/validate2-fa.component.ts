@@ -71,9 +71,16 @@ export class Validate2FAComponent implements OnInit {
 
         Swal.fire('Código inválido', 'Revisa el código e inténtalo de nuevo', 'error');
       },
-      error: () => {
+      error: (err) => {
         this.isLoading = false;
-        Swal.fire('Error', 'No se pudo validar el código 2FA', 'error');
+        const message: string = err.error?.message || 'No se pudo validar el código 2FA';
+        // Código vencido o demasiados intentos (S-4): la sesión ya no sirve, se vuelve al login.
+        // Con "Código 2FA inválido" (o 429 de nginx) se queda para reintentar (F-8, F-13).
+        if (message.trim().endsWith('Inicia sesión de nuevo.')) {
+          this.securityService.logout();
+          this.router.navigate(['/auth/authentication/login']);
+        }
+        Swal.fire('Error', message, 'error');
       }
     });
   }

@@ -112,7 +112,8 @@ export class AppSideLoginComponent implements OnInit {
           error: (error) => {
             this.isLoading = false;
             console.error('Error de login:', error);
-            Swal.fire('Error de login', 'Credenciales incorrectas o captcha inválido', 'error');
+            // 401, 429 (nginx) o 503 (servicio externo caído) traen su mensaje (F-1, F-13)
+            Swal.fire('Error de login', error.error?.message || 'Credenciales incorrectas o captcha inválido', 'error');
           }
         });
 
@@ -146,7 +147,7 @@ export class AppSideLoginComponent implements OnInit {
         error: (error) => {
           this.isLoading = false;
           console.error('Error OAuth Google:', error);
-          Swal.fire('Error de login', 'No se pudo autenticar con Google', 'error');
+          Swal.fire('Error de login', error.error?.message || 'No se pudo autenticar con Google', 'error');
         }
       });
     });
@@ -178,7 +179,7 @@ export class AppSideLoginComponent implements OnInit {
         error: (error) => {
           this.isLoading = false;
           console.error('Error OAuth GitHub:', error);
-          Swal.fire('Error de login', 'No se pudo autenticar con GitHub', 'error');
+          Swal.fire('Error de login', error.error?.message || 'No se pudo autenticar con GitHub', 'error');
         }
       });
     });
@@ -210,7 +211,7 @@ export class AppSideLoginComponent implements OnInit {
         error: (error) => {
           this.isLoading = false;
           console.error('Error OAuth Microsoft:', error);
-          Swal.fire('Error de login', 'No se pudo autenticar con Microsoft', 'error');
+          Swal.fire('Error de login', error.error?.message || 'No se pudo autenticar con Microsoft', 'error');
         }
       });
     });
