@@ -17,7 +17,7 @@ import { PrimitiveDatumService }    from '@app/services/ms-clasificator/primitiv
 import { MedicalImageTypeService }  from '@app/services/ms-clasificator/medical-image-type.service';
 import { ClinicalRecordService }    from '@app/services/ms-clasificator/clinical-record.service';
 import { DiagnosisService }         from '@app/services/ms-clasificator/diagnosis.service';
-import { MedicalDiagnosticService } from '@app/services/ms-clasificator/medical-diagnostic.service';
+import { DiagnosticPickerComponent } from '@app/components/diagnostic-picker/diagnostic-picker.component';
 
 import { PrimitiveDatum }       from '@app/models/ms-clasificator/PrimitiveDatum/PrimitiveDatum';
 import { MedicalImageType }     from '@app/models/ms-clasificator/MedicalImageType/MedicalImageType';
@@ -45,6 +45,7 @@ interface Toast { message: string; type: 'success' | 'error'; }
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
+    DiagnosticPickerComponent,
     MatProgressSpinnerModule,
     MatDividerModule,
   ],
@@ -65,7 +66,8 @@ export class UploadComponent implements OnInit {
   // ─── CATÁLOGOS ───────────────────────────────────────────────────────────────
   primitiveDatums    = signal<PrimitiveDatum[]>([]);
   imageTypes         = signal<MedicalImageType[]>([]);
-  medicalDiagnostics = signal<MedicalDiagnosticExtended[]>([]);
+  /** Diagnóstico elegido en el buscador (se busca en el servidor: hay más de 100). */
+  selectedDiagnosis = signal<MedicalDiagnosticExtended | null>(null);
   loadingCatalogs    = signal(true);
 
   // ─── HISTORIAL CARGADO EN SESIÓN ─────────────────────────────────────────────
@@ -94,7 +96,6 @@ export class UploadComponent implements OnInit {
     private imageTypeService:         MedicalImageTypeService,
     private clinicalRecordService:    ClinicalRecordService,
     private diagnosisService:         DiagnosisService,
-    private medicalDiagnosticService: MedicalDiagnosticService,
   ) {}
 
   ngOnInit(): void {
@@ -129,7 +130,7 @@ export class UploadComponent implements OnInit {
   loadCatalogs(clinicalRecordId: number): void {
     this.loadingCatalogs.set(true);
     let done = 0;
-    const checkDone = () => { if (++done === 4) this.loadingCatalogs.set(false); };
+    const checkDone = () => { if (++done === 3) this.loadingCatalogs.set(false); };
 
     this.primitiveDatumService.findAll({ size: 100 }).subscribe({
       next: r => { this.primitiveDatums.set(extractContent(r.data)); checkDone(); },
@@ -143,11 +144,6 @@ export class UploadComponent implements OnInit {
 
     this.clinicalRecordService.findById(clinicalRecordId).subscribe({
       next: r => { this.clinicalRecord.set(r.data ?? null); checkDone(); },
-      error: () => checkDone(),
-    });
-
-    this.medicalDiagnosticService.findAll({ size: 100 }).subscribe({
-      next: r => { this.medicalDiagnostics.set(extractContent(r.data)); checkDone(); },
       error: () => checkDone(),
     });
   }
@@ -230,6 +226,13 @@ export class UploadComponent implements OnInit {
 
   // ─── SUBMIT DIAGNOSIS ────────────────────────────────────────────────────────
 
+  selectDiagnosis(d: MedicalDiagnosticExtended | null): void {
+    this.selectedDiagnosis.set(d);
+    const control = this.diagnosisForm.get('medicalDiagnosticId')!;
+    control.setValue(d?.id ?? null);
+    control.markAsTouched();
+  }
+
   submitDiagnosis(): void {
     this.diagnosisForm.markAllAsTouched();
     if (this.diagnosisForm.invalid) return;
@@ -245,6 +248,7 @@ export class UploadComponent implements OnInit {
         this.showToast('Diagnóstico registrado', 'success');
         this.uploadedDiagnoses.update(list => [r.data!, ...list]);
         this.diagnosisForm.get('medicalDiagnosticId')!.reset();
+        this.selectedDiagnosis.set(null);
         this.submittingDiagnosis.set(false);
       },
       error: (err) => {

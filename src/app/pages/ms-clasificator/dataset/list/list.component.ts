@@ -1,5 +1,5 @@
 import {
-  Component, OnInit, signal, inject, computed, ChangeDetectorRef,
+  Component, OnInit, signal, inject, ChangeDetectorRef,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -45,6 +45,8 @@ const COLORS = [
   '#3b82f6', '#8b5cf6', '#ec4899', '#14b8a6',
 ];
 
+import { DiagnosticPickerComponent } from '@app/components/diagnostic-picker/diagnostic-picker.component';
+
 @Component({
   selector: 'app-dataset-list',
   standalone: true,
@@ -59,6 +61,7 @@ const COLORS = [
     MatDividerModule,
     DynamicTableComponent,
     ConfirmDeleteComponent,
+    DiagnosticPickerComponent,
   ],
   templateUrl: './list.component.html',
   styleUrl:    './list.component.scss',
@@ -96,21 +99,10 @@ export class DatasetListComponent implements OnInit {
   editName        = signal('');
   editDiagnostic  = signal<MedicalDiagnosticExtended | null>(null);
   editImageType   = signal<MedicalImageType | null>(null);
-  diagSearch      = signal('');
-  allDiagnostics  = signal<MedicalDiagnosticExtended[]>([]);
   allImageTypes   = signal<MedicalImageType[]>([]);
   savingGeneral   = signal(false);
   loadingCatalogs = signal(false);
 
-  filteredDiags = computed(() => {
-    const q = this.diagSearch().toLowerCase().trim();
-    const list = this.allDiagnostics();
-    if (!q) return list.slice(0, 40);
-    return list.filter(d =>
-      d.diagnosticCode.toLowerCase().includes(q) ||
-      d.diagnosticName.toLowerCase().includes(q)
-    ).slice(0, 40);
-  });
 
   // ─── MODO EDITAR CATEGORÍAS ───────────────────────────────────────────────────
   editingCategories = signal(false);
@@ -278,17 +270,13 @@ export class DatasetListComponent implements OnInit {
     this.editName.set(d.name);
     this.editDiagnostic.set(d.medicalDiagnostic as MedicalDiagnosticExtended);
     this.editImageType.set(d.medicalImageType ?? null);
-    this.diagSearch.set('');
     this.editingCategories.set(false);
 
-    if (this.allDiagnostics().length === 0 || this.allImageTypes().length === 0) {
+    // Los diagnósticos se buscan en el servidor desde app-diagnostic-picker (hay más de 100)
+    if (this.allImageTypes().length === 0) {
       this.loadingCatalogs.set(true);
-      forkJoin([
-        this.medDiagService.findAll({ size: 100 }),
-        this.imageTypeService.findAll({ size: 100 }),
-      ]).subscribe({
-        next: ([diags, imageTypesRes]) => {
-          this.allDiagnostics.set(extractContent(diags.data));
+      this.imageTypeService.findAll({ size: 100 }).subscribe({
+        next: (imageTypesRes) => {
           this.allImageTypes.set(extractContent(imageTypesRes.data));
           this.loadingCatalogs.set(false);
         },
@@ -304,7 +292,6 @@ export class DatasetListComponent implements OnInit {
 
   cancelEditGeneral(): void {
     this.editingGeneral.set(false);
-    this.diagSearch.set('');
   }
 
   saveGeneral(): void {

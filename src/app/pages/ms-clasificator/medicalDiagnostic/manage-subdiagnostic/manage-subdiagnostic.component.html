@@ -17,11 +17,11 @@
   </div>
 
   <app-entity-association
-    [allItems]="allDiagnostics()"
+    [allItems]="[]"
     [associatedItems]="subDiagnostics()"
     [config]="associationConfig"
     [loadingAssociated]="loadingSubs()"
-    [loadingAll]="loadingAll()"
+    [searchFn]="searchAvailable"
     [onAssociate]="onAssociate"
     [onDisassociate]="onDisassociate"
   />

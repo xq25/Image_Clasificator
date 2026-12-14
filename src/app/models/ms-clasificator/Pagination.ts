@@ -5,6 +5,15 @@ export interface PageRequest {
   direction?: 'asc' | 'desc';
 }
 
+/** Una página de resultados de búsqueda: los ítems y si es la última. */
+export interface SearchPage<T> {
+  items: T[];
+  last: boolean;
+}
+
+/** Búsqueda en el servidor por texto y número de página (empieza en 0). */
+export type SearchFn<T> = (query: string, page: number) => import('rxjs').Observable<SearchPage<T>>;
+
 export interface PagedResponse<T> {
   content: T[];
   page: number;

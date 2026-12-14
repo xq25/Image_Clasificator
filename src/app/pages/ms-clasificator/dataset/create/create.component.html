@@ -74,42 +74,9 @@
 
             <div class="field-block">
               <label class="field-label">Diagnóstico padre (CIE-10) *</label>
-              @if (selectedDiagnostic()) {
-                <div class="selected-chip">
-                  <mat-icon class="chip-icon">check_circle</mat-icon>
-                  <div class="chip-info">
-                    <span class="chip-code">{{ selectedDiagnostic()!.diagnosticCode }}</span>
-                    <span class="chip-name">{{ selectedDiagnostic()!.diagnosticName }}</span>
-                  </div>
-                  <button type="button" mat-icon-button class="chip-clear" (click)="clearDiagnostic()">
-                    <mat-icon>close</mat-icon>
-                  </button>
-                </div>
-              } @else {
-                <div class="search-wrapper">
-                  <mat-icon class="search-prefix">search</mat-icon>
-                  <input class="search-input" [value]="diagnosticSearch()"
-                    (input)="onSearchChange($any($event.target).value)"
-                    placeholder="Buscar diagnóstico CIE-10..." />
-                </div>
-                @if (diagnosticSearch().length > 0 || diagnostics().length <= 20) {
-                  <div class="diagnostic-list">
-                    @if (filteredDiagnostics().length === 0) {
-                      <div class="empty-search"><mat-icon>search_off</mat-icon><span>Sin resultados</span></div>
-                    } @else {
-                      @for (d of filteredDiagnostics().slice(0, 50); track d.id) {
-                        <div class="diagnostic-item" (click)="selectDiagnostic(d)">
-                          <span class="diag-code">{{ d.diagnosticCode }}</span>
-                          <span class="diag-name">{{ d.diagnosticName }}</span>
-                          @if (d.parentDiagnostic) {
-                            <span class="diag-parent">↳ {{ d.parentDiagnostic.diagnosticName }}</span>
-                          }
-                        </div>
-                      }
-                    }
-                  </div>
-                }
-              }
+              <app-diagnostic-picker
+                [selected]="selectedDiagnostic()"
+                (selectedChange)="selectDiagnostic($event)" />
               @if (form.get('medicalDiagnosticId')?.invalid && form.get('medicalDiagnosticId')?.touched) {
                 <p class="field-error">Selecciona un diagnóstico CIE-10</p>
               }

@@ -272,3 +272,17 @@
 
 .history-name  { font-size: 0.8rem; font-weight: 600; color: var(--med-text); }
 .history-value { font-size: 0.72rem; color: var(--med-text-muted); }
+
+// Buscador de diagnósticos (app-diagnostic-picker)
+.diagnosis-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--med-text);
+}
+.diagnosis-error {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--med-danger);
+}

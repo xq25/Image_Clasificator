@@ -9,7 +9,6 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatDividerModule } from '@angular/material/divider';
-import { forkJoin } from 'rxjs';
 
 import { DatasetService } from '@app/services/ms-clasificator/dataset.service';
 import { DatasetCategoryService } from '@app/services/ms-clasificator/dataset-category.service';
@@ -20,6 +19,7 @@ import { MedicalImageTypeService } from '@app/services/ms-clasificator/medical-i
 import { MedicalDiagnostic, MedicalDiagnosticExtended } from '@app/models/ms-clasificator/MedicalDiagnostic/MedicalDiagnostic';
 import { MedicalImageType } from '@app/models/ms-clasificator/MedicalImageType/MedicalImageType';
 import { extractContent } from '@app/models/ms-clasificator/Pagination';
+import { DiagnosticPickerComponent } from '@app/components/diagnostic-picker/diagnostic-picker.component';
 
 interface Toast { message: string; type: 'success' | 'error'; }
 
@@ -64,6 +64,7 @@ const TINDER_POSITIONS: { label: string; icon: string }[] = [
     MatInputModule,
     MatProgressSpinnerModule,
     MatDividerModule,
+    DiagnosticPickerComponent,
   ],
   templateUrl: './create.component.html',
   styleUrl: './create.component.scss',
@@ -81,14 +82,11 @@ export class CreateDatasetComponent implements OnInit {
   createdDatasetId = signal<number | null>(null);
 
   // ─── CATÁLOGOS ───────────────────────────────────────────────────────────────
-  diagnostics      = signal<MedicalDiagnosticExtended[]>([]);
   imageTypes       = signal<MedicalImageType[]>([]);
   subDiagnostics   = signal<MedicalDiagnostic[]>([]);
   loadingCatalogs  = signal(true);
 
   // ─── ICD-10 SEARCH (step 1) ──────────────────────────────────────────────────
-  diagnosticSearch    = signal('');
-  filteredDiagnostics = signal<MedicalDiagnosticExtended[]>([]);
 
   // ─── FORMULARIO ──────────────────────────────────────────────────────────────
   form!: FormGroup;
@@ -153,14 +151,10 @@ export class CreateDatasetComponent implements OnInit {
       medicalImageTypeId:  [null, Validators.required],
     });
 
-    forkJoin([
-      this.medicalDiagnosticService.findAll({ size: 100 }),
-      this.medicalImageTypeService.findAll({ size: 100 }),
-    ]).subscribe({
-      next: ([diagRes, imageTypeRes]) => {
-        this.diagnostics.set(extractContent(diagRes.data));
+    // Los diagnósticos se buscan en el servidor desde app-diagnostic-picker (hay más de 100)
+    this.medicalImageTypeService.findAll({ size: 100 }).subscribe({
+      next: (imageTypeRes) => {
         this.imageTypes.set(extractContent(imageTypeRes.data));
-        this.filteredDiagnostics.set(extractContent(diagRes.data));
         this.loadingCatalogs.set(false);
       },
       error: () => {
@@ -172,30 +166,10 @@ export class CreateDatasetComponent implements OnInit {
 
   // ─── ICD-10 SEARCH ───────────────────────────────────────────────────────────
 
-  onSearchChange(value: string): void {
-    this.diagnosticSearch.set(value);
-    const q = value.toLowerCase().trim();
-    this.filteredDiagnostics.set(
-      !q ? this.diagnostics()
-         : this.diagnostics().filter(d =>
-             d.diagnosticCode.toLowerCase().includes(q) ||
-             d.diagnosticName.toLowerCase().includes(q)
-           )
-    );
-  }
-
-  selectDiagnostic(d: MedicalDiagnosticExtended): void {
+  selectDiagnostic(d: MedicalDiagnosticExtended | null): void {
     this.selectedDiagnostic.set(d);
-    this.form.patchValue({ medicalDiagnosticId: d.id });
-    this.diagnosticSearch.set(`${d.diagnosticCode} – ${d.diagnosticName}`);
-    this.filteredDiagnostics.set([]);
-  }
-
-  clearDiagnostic(): void {
-    this.selectedDiagnostic.set(null);
-    this.form.patchValue({ medicalDiagnosticId: null });
-    this.diagnosticSearch.set('');
-    this.filteredDiagnostics.set(this.diagnostics());
+    this.form.patchValue({ medicalDiagnosticId: d?.id ?? null });
+    this.form.get('medicalDiagnosticId')?.markAsTouched();
   }
 
   selectImageType(imageType: MedicalImageType): void {

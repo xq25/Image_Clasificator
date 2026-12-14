@@ -95,7 +95,7 @@
           <div>
             <mat-card-title class="panel__title">{{ availablePanelTitle }}</mat-card-title>
             <mat-card-subtitle class="panel__subtitle">
-              @if (loadingAll) {
+              @if (loadingAvailable) {
                 Cargando...
               } @else {
                 {{ availableItems().length }}
@@ -114,12 +114,12 @@
           <input
             matInput
             [value]="searchQuery()"
-            (input)="searchQuery.set($any($event.target).value)"
+            (input)="onSearchInput($any($event.target).value)"
           />
           <mat-icon matSuffix>search</mat-icon>
         </mat-form-field>
 
-        @if (loadingAll) {
+        @if (loadingAvailable) {
           <div class="panel__loading">
             <mat-spinner diameter="32"></mat-spinner>
           </div>
@@ -169,6 +169,13 @@
               </li>
             }
           </ul>
+        }
+
+        @if (searchFn && !loadingAvailable && !remoteLast()) {
+          <button mat-stroked-button type="button" class="load-more" [disabled]="loadingMore()" (click)="loadMore()">
+            @if (loadingMore()) { <mat-spinner diameter="16"></mat-spinner> } @else { <mat-icon>expand_more</mat-icon> }
+            Cargar más
+          </button>
         }
       </mat-card-content>
     </mat-card>

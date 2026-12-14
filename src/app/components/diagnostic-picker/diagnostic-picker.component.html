@@ -1,0 +1,45 @@
+@if (selected) {
+  <div class="picker-chip">
+    <mat-icon class="picker-chip__icon">check_circle</mat-icon>
+    <div class="picker-chip__info">
+      <span class="picker-chip__code">{{ selected.diagnosticCode }}</span>
+      <span class="picker-chip__name">{{ selected.diagnosticName }}</span>
+    </div>
+    <button type="button" mat-icon-button (click)="clear()" aria-label="Quitar diagnóstico">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+} @else {
+  <div class="picker-search">
+    <mat-icon class="picker-search__icon">search</mat-icon>
+    <input class="picker-search__input" [value]="query()" (input)="onInput($any($event.target).value)"
+           [placeholder]="placeholder" />
+  </div>
+
+  <div class="picker-list">
+    @if (loading()) {
+      <div class="picker-list__state"><mat-spinner diameter="22"></mat-spinner></div>
+    } @else if (results().length === 0) {
+      <div class="picker-list__state">
+        <mat-icon>search_off</mat-icon>
+        <span>Sin resultados{{ query() ? ' para "' + query() + '"' : '' }}</span>
+      </div>
+    } @else {
+      @for (d of results(); track d.id) {
+        <div class="picker-item" (click)="select(d)">
+          <span class="picker-item__code">{{ d.diagnosticCode }}</span>
+          <span class="picker-item__name">{{ d.diagnosticName }}</span>
+          @if (d.parentDiagnostic) {
+            <span class="picker-item__parent">↳ {{ d.parentDiagnostic.diagnosticName }}</span>
+          }
+        </div>
+      }
+      @if (!last()) {
+        <button type="button" mat-button class="picker-more" [disabled]="loadingMore()" (click)="loadMore()">
+          @if (loadingMore()) { <mat-spinner diameter="16"></mat-spinner> } @else { <mat-icon>expand_more</mat-icon> }
+          Cargar más
+        </button>
+      }
+    }
+  </div>
+}

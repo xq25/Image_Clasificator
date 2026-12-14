@@ -8,5 +8,5 @@ export { MedicalImg } from './MedicalImage/MedicalImg';
 export { ImageDiagnostic } from './ImageDiagnostic/ImageDiagnostic';
 export type { ApiResponse } from './ApiResponse';
 export { apiErrorMessage } from './ApiResponse';
-export type { PageRequest, PagedResponse } from './Pagination';
+export type { PageRequest, PagedResponse, SearchPage, SearchFn } from './Pagination';
 export { extractContent, extractPaginationMeta } from './Pagination';

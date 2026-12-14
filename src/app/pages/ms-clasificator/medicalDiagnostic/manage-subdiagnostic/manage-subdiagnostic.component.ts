@@ -6,8 +6,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { Observable } from 'rxjs';
 
 import { MedicalDiagnosticService } from '@app/services/ms-clasificator/medical-diagnostic.service';
-import { MedicalDiagnostic } from '@app/models/ms-clasificator';
-import { extractContent } from '@app/models/ms-clasificator/Pagination';
+import { MedicalDiagnostic, SearchFn } from '@app/models/ms-clasificator';
 import {
   EntityAssociationComponent,
   AssociationConfig,
@@ -26,9 +25,11 @@ export class ManageSubDiagnosticComponent implements OnInit {
 
   parent       = signal<MedicalDiagnostic | null>(null);
   subDiagnostics  = signal<MedicalDiagnostic[]>([]);
-  allDiagnostics  = signal<MedicalDiagnostic[]>([]);
   loadingSubs     = signal(true);
-  loadingAll      = signal(true);
+
+  /** Disponibles: se buscan en el servidor por páginas (hay más de 100 diagnósticos). */
+  searchAvailable: SearchFn<MedicalDiagnostic> = (query, page) =>
+    this.medicalDiagnosticService.search(query, page);
 
   readonly associationConfig: AssociationConfig<MedicalDiagnostic> = {
     idKey:                 'id',
@@ -38,7 +39,7 @@ export class ManageSubDiagnosticComponent implements OnInit {
     availableIcon:         'add_circle_outline',
     associatedPanelTitle:  'Sub-diagnósticos asignados',
     availablePanelTitle:   'Sub-diagnósticos disponibles',
-    searchPlaceholder:     'Buscar por código o nombre...',
+    searchPlaceholder:     'Buscar por código (J70) o nombre...',
   };
 
   constructor(
@@ -51,7 +52,6 @@ export class ManageSubDiagnosticComponent implements OnInit {
     this.parentId = this.route.snapshot.paramMap.get('id') ?? '';
     this.loadParent();
     this.loadSubs();
-    this.loadAll();
   }
 
   private loadParent(): void {
@@ -71,14 +71,6 @@ export class ManageSubDiagnosticComponent implements OnInit {
         this.loadingSubs.set(false);
       },
       error: () => this.loadingSubs.set(false),
-    });
-  }
-
-  private loadAll(): void {
-    this.loadingAll.set(true);
-    this.medicalDiagnosticService.findAll({ size: 100 }).subscribe({
-      next: (res) => { this.allDiagnostics.set(extractContent(res.data)); this.loadingAll.set(false); },
-      error: () => this.loadingAll.set(false),
     });
   }
 
