@@ -19,6 +19,7 @@ import { SecurityService } from '@app/services/ms-security/security';
 import { Patient, PatientExtended, Sex } from '@app/models/ms-clasificator/Patient/Patient';
 import { extractContent, extractPaginationMeta } from '@app/models/ms-clasificator/Pagination';
 import { User } from '@app/models/User';
+import { DOCUMENT_TYPES, DOCUMENT_NUMBER_PATTERN, DOCUMENT_NUMBER_MESSAGE, joinDocument, splitDocument } from '@app/models/document-id';
 import { BottomSheetComponent } from '@app/components/bottom-sheet/bottom-sheet.component';
 
 interface Toast {
@@ -271,7 +272,7 @@ export class ListComponent implements OnInit {
 
     this.formConfig.set({
       mode,
-      model: model ? { ...model, userId: userIdValue } : null,
+      model: model ? { ...model, userId: userIdValue, ...this.documentParts(model.document) } : null,
       fields: [
         {
           name:   'id',
@@ -279,12 +280,22 @@ export class ListComponent implements OnInit {
           type:   'text',
           hidden: mode === 1,
         },
+        // El documento se guarda como tipo + número (CC12345678); aquí se piden por separado.
         {
-          name:        'document',
-          label:       'Documento',
-          type:        'text',
-          placeholder: 'Ingresa el documento del paciente',
-          validators:  [Validators.required, Validators.minLength(4)],
+          name:        'documentType',
+          label:       'Tipo de documento',
+          type:        'select',
+          placeholder: 'Selecciona el tipo',
+          validators:  [Validators.required],
+          options:     DOCUMENT_TYPES.map(t => ({ value: t.value, label: t.label })),
+        },
+        {
+          name:           'documentNumber',
+          label:          'Número de documento',
+          type:           'text',
+          placeholder:    'Ej: 12345678',
+          validators:     [Validators.required, Validators.pattern(DOCUMENT_NUMBER_PATTERN)],
+          patternMessage: DOCUMENT_NUMBER_MESSAGE,
         },
         {
           name:        'dob',
@@ -315,6 +326,11 @@ export class ListComponent implements OnInit {
     });
   }
 
+  private documentParts(document: string | undefined): { documentType: string; documentNumber: string } {
+    const { type, number } = splitDocument(document);
+    return { documentType: type, documentNumber: number };
+  }
+
   private buildDetailSections(patient: PatientExtended): DetailSectionConfig[] {
     const sections: DetailSectionConfig[] = [];
 
@@ -336,7 +352,9 @@ export class ListComponent implements OnInit {
 
   // ─── SUBMIT / CANCEL ──────────────────────────────────────────────────────────
 
-  handleFormSubmit(data: any): void {
+  handleFormSubmit(form: any): void {
+    const { documentType, documentNumber, ...rest } = form;
+    const data = { ...rest, document: joinDocument(documentType, documentNumber) };
     const mode = this.formConfig()?.mode;
 
     if (mode === 1) {

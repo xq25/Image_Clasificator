@@ -8,6 +8,7 @@ import { SecurityService, PasswordStrength } from '@app/services/ms-security/sec
 import { RegisterRequest } from '@app/models/RegisterRequest';
 import { User } from '@app/models/User';
 import { Sex } from '@app/models/ms-clasificator/Patient/Patient';
+import { DOCUMENT_TYPES, DOCUMENT_NUMBER_PATTERN, DocumentType, joinDocument } from '@app/models/document-id';
 import { BRAND_FULL_NAME, brandAsset } from '@app/brand';
 import { CoreService } from '@app/services/core.service';
 
@@ -42,10 +43,13 @@ export class AppSideRegisterComponent {
 
 	/** Datos del paciente: van en la misma petición de registro (ADR-016). */
 	profileData = {
-		document: '',
+		documentType: 'CC' as DocumentType,
+		documentNumber: '',
 		dob: '',          // yyyy-MM-dd, del <input type="date">
 		sex: '' as Sex | '',
 	};
+
+	readonly documentTypes = DOCUMENT_TYPES;
 
 	readonly sexOptions = [
 		{ value: Sex.FEMALE,   label: 'Femenino' },
@@ -122,15 +126,14 @@ export class AppSideRegisterComponent {
 	}
 
 	validateDocument(): void {
-		const normalized = this.profileData.document.trim();
-		if (!normalized) {
-			this.errors.document = 'El documento es requerido';
+		const number = this.profileData.documentNumber.trim();
+		if (!number) {
+			this.errors.document = 'El número de documento es requerido';
 			return;
 		}
 
-		const documentPattern = /^(TI|CC)\d{6,11}$/;
-		if (!documentPattern.test(normalized)) {
-			this.errors.document = 'El documento debe comenzar con TI o CC seguido de 6 a 11 dígitos (ejemplo: TI123456, CC12345678901)';
+		if (!DOCUMENT_NUMBER_PATTERN.test(number)) {
+			this.errors.document = 'El número de documento debe tener solo números, de 6 a 11 dígitos';
 			return;
 		}
 
@@ -209,7 +212,7 @@ export class AppSideRegisterComponent {
 				password: this.formData.password
 			} as User,
 			patient: {
-				document: this.profileData.document.trim(),
+				document: joinDocument(this.profileData.documentType, this.profileData.documentNumber),
 				dob: this.profileData.dob,
 				sex: this.profileData.sex as Sex,
 			}
