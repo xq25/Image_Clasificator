@@ -140,6 +140,14 @@
       }
     </div>
 
+    <!-- ERROR DEL SERVIDOR (se borra al cambiar un campo) -->
+    @if (serverError) {
+      <div class="form-server-error" role="alert">
+        <mat-icon>error_outline</mat-icon>
+        <span>{{ serverError }}</span>
+      </div>
+    }
+
     <!-- ACCIONES -->
     <div class="flex items-center justify-end gap-3 pt-6 border-t border-gray-200">
       <button type="button" mat-stroked-button (click)="onCancel()" class="btn-cancel">

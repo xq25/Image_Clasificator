@@ -145,3 +145,24 @@ form .border-t {
     box-shadow: none !important;
   }
 }
+// ── Error del servidor al guardar (se borra al cambiar un campo) ──
+.form-server-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 10px 14px;
+  border-radius: 9px;
+  border: 1px solid color-mix(in srgb, #{$error} 35%, transparent);
+  background: var(--med-danger-soft);
+  color: $error;
+  font-size: 14px;
+  line-height: 1.4;
+
+  mat-icon {
+    flex-shrink: 0;
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+  }
+}

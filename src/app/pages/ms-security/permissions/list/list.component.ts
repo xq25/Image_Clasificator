@@ -249,7 +249,11 @@ export class ListComponent implements OnInit {
           this.closePanel();
           this.loadPermissions();
         },
-        error: (err) => { this.showToast(err.error?.message || 'Error al crear permiso', 'error'); this.dynamicForm()?.release(); },
+        error: (err) => {
+          const message = err.error?.message || 'Error al crear permiso';
+          this.showToast(message, 'error');
+          this.dynamicForm()?.showError(message);
+        },
       });
     } else if (mode === 2) {
       this.permissionService.updatePermission(data.id, data).subscribe({
@@ -258,7 +262,11 @@ export class ListComponent implements OnInit {
           this.closePanel();
           this.loadPermissions();
         },
-        error: (err) => { this.showToast(err.error?.message || 'Error al actualizar permiso', 'error'); this.dynamicForm()?.release(); },
+        error: (err) => {
+          const message = err.error?.message || 'Error al actualizar permiso';
+          this.showToast(message, 'error');
+          this.dynamicForm()?.showError(message);
+        },
       });
     }
   }

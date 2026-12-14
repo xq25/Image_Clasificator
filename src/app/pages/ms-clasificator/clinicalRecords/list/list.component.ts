@@ -376,7 +376,11 @@ export class ListComponent implements OnInit {
           this.closePanel();
           this.reloadRecords();
         },
-        error: (err) => { this.showToast(err.error?.message || 'Error al crear el registro clínico', 'error'); this.dynamicForm()?.release(); },
+        error: (err) => {
+          const message = err.error?.message || 'Error al crear el registro clínico';
+          this.showToast(message, 'error');
+          this.dynamicForm()?.showError(message);
+        },
       });
     } else if (config.mode === 2) {
       this.clinicalRecordService.update(data.id, payload).subscribe({
@@ -385,7 +389,11 @@ export class ListComponent implements OnInit {
           this.closePanel();
           this.reloadRecords();
         },
-        error: (err) => { this.showToast(err.error?.message || 'Error al actualizar el registro clínico', 'error'); this.dynamicForm()?.release(); },
+        error: (err) => {
+          const message = err.error?.message || 'Error al actualizar el registro clínico';
+          this.showToast(message, 'error');
+          this.dynamicForm()?.showError(message);
+        },
       });
     }
   }
