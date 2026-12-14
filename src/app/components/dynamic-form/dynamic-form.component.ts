@@ -25,6 +25,8 @@ export interface FieldConfig {
   hidden?: boolean;
   placeholder?: string;
   fullWidth?: boolean;
+  /** Mensaje cuando no cumple `Validators.pattern`. */
+  patternMessage?: string;
 }
 
 export interface DynamicFormConfig {

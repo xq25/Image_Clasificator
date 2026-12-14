@@ -3,7 +3,6 @@ import { BehaviorSubject, Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '@environments/environment';
 import { Session } from '@app/models/Session';
-import { User } from '@app/models/User';
 import { RegisterRequest } from '@app/models/RegisterRequest';
 import { map } from 'rxjs/operators';
 import { ApiResponse } from '@app/models/ms-clasificator/ApiResponse';
@@ -149,21 +148,6 @@ export class SecurityService {
     );
   }
 //Validaciones (FORMULARIOS)------------
-  // VERIFICAR SI EXISTE EMAIL
-  existUserValidate(email: string): Observable<boolean> {
-    return this.http.get<ApiResponse<boolean>>(
-      `${environment.url_backend}/api/public/security/user-exist/email/${email}`
-    ).pipe(
-      map(response => !!response.data)
-    );
-  }
-
-  findUserByEmail(email: string): Observable<ApiResponse<User>> {
-    return this.http.get<ApiResponse<User>>(
-      `${environment.url_backend}/api/public/security/user/email/${email}`
-    );
-  }
-
   // VALIDAR EMAIL
   validateEmail(email: string): string {
     if (!email) return 'El correo es requerido';

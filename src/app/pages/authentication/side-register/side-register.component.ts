@@ -9,7 +9,6 @@ import { InternalServicesService } from '@app/services/ms-clasificator/internal-
 import { RegisterRequest } from '@app/models/RegisterRequest';
 import { Session } from '@app/models/Session';
 import { User } from '@app/models/User';
-import { environment } from '@environments/environment';
 import { BRAND_FULL_NAME, brandAsset } from '@app/brand';
 import { CoreService } from '@app/services/core.service';
 
@@ -221,8 +220,7 @@ export class AppSideRegisterComponent {
 				name: this.formData.name.trim(),
 				email: this.emailInput.trim(),
 				password: this.formData.password
-			} as User,
-			defaultRoleId: environment.securityRoles.patientRole
+			} as User
 		};
 
 		this.loading = true;

@@ -49,6 +49,7 @@
                     @if (form.get(field.name)?.errors?.['maxlength']) {
                       Máximo {{ form.get(field.name)?.errors?.['maxlength'].requiredLength }} caracteres
                     }
+                    @if (form.get(field.name)?.errors?.['pattern']) { {{ field.patternMessage || 'Formato inválido' }} }
                   </mat-error>
                 }
               </mat-form-field>
@@ -121,6 +122,7 @@
                     @if (form.get(field.name)?.errors?.['maxlength']) {
                       Máximo {{ form.get(field.name)?.errors?.['maxlength'].requiredLength }} caracteres
                     }
+                    @if (form.get(field.name)?.errors?.['pattern']) { {{ field.patternMessage || 'Formato inválido' }} }
                     @if (form.get(field.name)?.errors?.['min']) {
                       Valor mínimo: {{ form.get(field.name)?.errors?.['min'].min }}
                     }

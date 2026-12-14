@@ -19,6 +19,8 @@ export interface TableAction {
   class?: string;
   action: string;
   icon?: string;
+  /** Oculta el botón en las filas donde devuelve true (por ejemplo, roles del sistema). */
+  hidden?: (row: any) => boolean;
 }
 
 @Component({
