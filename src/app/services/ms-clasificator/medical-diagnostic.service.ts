@@ -1,8 +1,9 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
-import { ApiResponse, PageRequest, PagedResponse } from '@models/ms-clasificator';
+import { ApiResponse, PageRequest, PagedResponse, SearchPage, extractContent, extractPaginationMeta } from '@models/ms-clasificator';
 import { MedicalDiagnostic, MedicalDiagnosticExtended } from '@app/models/ms-clasificator/MedicalDiagnostic/MedicalDiagnostic';
 
 const apiUrl = `${environment.url_backend_clasificator}/api/medical-diagnostics`;
@@ -39,6 +40,23 @@ export class MedicalDiagnosticService {
   searchByCode(query: string, pageRequest: PageRequest = {}): Observable<ApiResponse<PagedResponse<MedicalDiagnosticExtended>>> {
     const params = new HttpParams({ fromObject: this.toStringMap({ query, ...pageRequest }) });
     return this.http.get<ApiResponse<PagedResponse<MedicalDiagnosticExtended>>>(`${apiUrl}/search/by-code`, { params });
+  }
+
+  /**
+   * Búsqueda en el servidor para elegir un diagnóstico, por páginas (el backend no da más de 100 por página).
+   * Sin texto: todos. "J", "J70" o "J70.1" (letra y, si hay, dígitos): por código. Lo demás: por nombre.
+   */
+  search(query: string, page = 0, size = 20): Observable<SearchPage<MedicalDiagnosticExtended>> {
+    const q = (query ?? '').trim();
+    const request = !q
+      ? this.findAll({ page, size })
+      : /^[A-Za-z](\d[\d.]*)?$/.test(q)
+        ? this.searchByCode(q, { page, size })
+        : this.searchByName(q, { page, size });
+    return request.pipe(map((res) => ({
+      items: extractContent(res.data),
+      last: extractPaginationMeta(res.data).last,
+    })));
   }
 
   private toStringMap(obj: Record<string, unknown>): Record<string, string> {

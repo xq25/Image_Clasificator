@@ -246,3 +246,13 @@
     }
   }
 }
+
+// "Cargar más" de la búsqueda en el servidor
+.load-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 12px;
+}

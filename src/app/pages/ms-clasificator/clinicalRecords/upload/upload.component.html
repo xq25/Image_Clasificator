@@ -212,20 +212,15 @@
 
           <form [formGroup]="diagnosisForm" (ngSubmit)="submitDiagnosis()" class="section-form">
 
-            <mat-form-field appearance="outline" class="full-width">
-              <mat-label>Diagnóstico médico</mat-label>
-              <mat-select formControlName="medicalDiagnosticId">
-                @for (d of medicalDiagnostics(); track d.id) {
-                  <mat-option [value]="d.id">
-                    {{ d.diagnosticName }}
-                    <span class="option-badge">{{ d.diagnosticCode }}</span>
-                  </mat-option>
-                }
-              </mat-select>
+            <div class="full-width">
+              <label class="diagnosis-label">Diagnóstico médico</label>
+              <app-diagnostic-picker
+                [selected]="selectedDiagnosis()"
+                (selectedChange)="selectDiagnosis($event)" />
               @if (diagnosisForm.get('medicalDiagnosticId')?.invalid && diagnosisForm.get('medicalDiagnosticId')?.touched) {
-                <mat-error>Selecciona un diagnóstico</mat-error>
+                <p class="diagnosis-error">Selecciona un diagnóstico</p>
               }
-            </mat-form-field>
+            </div>
 
             <button mat-flat-button color="primary" type="submit"
               class="submit-btn" [disabled]="submittingDiagnosis()">

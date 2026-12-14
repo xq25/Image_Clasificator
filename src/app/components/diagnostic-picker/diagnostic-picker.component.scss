@@ -1,0 +1,49 @@
+:host { display: block; }
+
+.picker-search {
+  display: flex; align-items: center; gap: 8px;
+  border: 1.5px solid var(--med-border); border-radius: 8px;
+  padding: 0 12px; background: var(--med-surface); transition: border-color .2s;
+  &:focus-within { border-color: var(--med-primary); }
+  &__icon { color: var(--med-text-muted); font-size: 20px; width: 20px; height: 20px; }
+  &__input {
+    flex: 1; border: none; outline: none;
+    font-size: 14px; padding: 10px 0; background: transparent; color: var(--med-text);
+    &::placeholder { color: var(--med-text-muted); }
+  }
+}
+
+.picker-list {
+  margin-top: 6px;
+  border: 1px solid var(--med-border); border-radius: 10px;
+  overflow-y: auto; max-height: 240px;
+  &__state {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 16px; color: var(--med-text-muted); font-size: 13px;
+  }
+}
+
+.picker-item {
+  display: grid; grid-template-columns: 90px 1fr;
+  gap: 0 10px; padding: 10px 14px; cursor: pointer;
+  border-bottom: 1px solid var(--med-surface-alt); transition: background .15s;
+  &:hover { background: var(--med-primary-soft); }
+  &__code   { font-size: 12px; font-weight: 700; color: var(--med-primary); grid-column: 1; align-self: center; }
+  &__name   { font-size: 13px; color: var(--med-text); grid-column: 2; }
+  &__parent { font-size: 11px; color: var(--med-text-muted); grid-column: 2; }
+}
+
+.picker-more {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  width: 100%; padding: 8px;
+}
+
+.picker-chip {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--med-success-soft); border: 1.5px solid var(--med-success);
+  border-radius: 10px; padding: 8px 8px 8px 14px;
+  &__icon { color: var(--med-success); font-size: 22px; width: 22px; height: 22px; }
+  &__info { flex: 1; display: flex; flex-direction: column; }
+  &__code { font-size: 12px; font-weight: 700; color: var(--med-success); letter-spacing: .5px; }
+  &__name { font-size: 14px; color: var(--med-text); }
+}

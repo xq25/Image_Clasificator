@@ -5,7 +5,10 @@ import {
   OnChanges,
   signal,
   computed,
+  inject,
+  DestroyRef,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -15,7 +18,9 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { Observable } from 'rxjs';
+import { Observable, Subject, of } from 'rxjs';
+import { catchError, debounceTime, distinctUntilChanged, switchMap, tap } from 'rxjs/operators';
+import { SearchFn } from '@app/models/ms-clasificator';
 
 export interface AssociationConfig<T> {
   /** Clave del objeto que actúa como identificador único */
@@ -90,6 +95,12 @@ export class EntityAssociationComponent<T extends Record<string, any>>
    */
   @Input({ required: true }) onDisassociate!: (item: T) => Observable<any>;
 
+  /**
+   * Búsqueda en el servidor (opcional). Con ella el panel de disponibles busca mientras se escribe y
+   * pagina con "Cargar más", en lugar de filtrar `allItems` en el navegador: sirve para catálogos grandes.
+   */
+  @Input() searchFn?: SearchFn<T>;
+
   // ─── STATE ─────────────────────────────────────────────────────────────────
 
   searchQuery = signal('');
@@ -101,11 +112,60 @@ export class EntityAssociationComponent<T extends Record<string, any>>
 
   private toastTimer: any;
 
+  // Búsqueda en el servidor (solo con searchFn)
+  private destroyRef = inject(DestroyRef);
+  private query$ = new Subject<string>();
+  private remotePage = 0;
+  private _remote = signal<T[]>([]);
+  remoteLast = signal(true);
+  remoteLoading = signal(false);
+  loadingMore = signal(false);
+
   // ─── LIFECYCLE ─────────────────────────────────────────────────────────────
 
   ngOnInit(): void {
     this._associated.set(this.associatedItems);
     this._all.set(this.allItems);
+
+    if (this.searchFn) {
+      this.query$.pipe(
+        debounceTime(300),
+        distinctUntilChanged(),
+        tap(() => { this.remoteLoading.set(true); this.remotePage = 0; }),
+        switchMap((q) => this.searchFn!(q, 0).pipe(catchError(() => of({ items: [] as T[], last: true })))),
+        takeUntilDestroyed(this.destroyRef),
+      ).subscribe((page) => {
+        this._remote.set(page.items);
+        this.remoteLast.set(page.last);
+        this.remoteLoading.set(false);
+      });
+      this.query$.next('');
+    }
+  }
+
+  onSearchInput(value: string): void {
+    this.searchQuery.set(value);
+    if (this.searchFn) this.query$.next(value.trim());
+  }
+
+  /** Siguiente página de la búsqueda en el servidor. */
+  loadMore(): void {
+    if (!this.searchFn || this.remoteLast() || this.loadingMore()) return;
+    this.loadingMore.set(true);
+    this.searchFn(this.searchQuery().trim(), this.remotePage + 1).subscribe({
+      next: (page) => {
+        this.remotePage++;
+        this._remote.update((list) => [...list, ...page.items]);
+        this.remoteLast.set(page.last);
+        this.loadingMore.set(false);
+      },
+      error: () => this.loadingMore.set(false),
+    });
+  }
+
+  /** Cargando la lista de disponibles (primera página o catálogo completo). */
+  get loadingAvailable(): boolean {
+    return this.loadingAll || this.remoteLoading();
   }
 
   ngOnChanges(): void {
@@ -119,6 +179,10 @@ export class EntityAssociationComponent<T extends Record<string, any>>
     const associatedIds = new Set(
       this._associated().map((item) => item[this.config.idKey])
     );
+    // Con searchFn el servidor ya filtró por el texto; solo se quitan los ya asociados
+    if (this.searchFn) {
+      return this._remote().filter((item) => !associatedIds.has(item[this.config.idKey]));
+    }
     const query = this.searchQuery().toLowerCase();
     return this._all().filter((item) => {
       const isAssociated = associatedIds.has(item[this.config.idKey]);

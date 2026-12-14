@@ -136,38 +136,9 @@
                 <!-- Diagnóstico -->
                 <div class="edit-field">
                   <label class="edit-label">Diagnóstico padre (CIE-10)</label>
-                  @if (editDiagnostic()) {
-                    <div class="selected-chip-edit">
-                      <mat-icon class="chip-check-icon">check_circle</mat-icon>
-                      <span class="chip-code-txt">{{ editDiagnostic()!.diagnosticCode }}</span>
-                      <span class="chip-name-txt">{{ editDiagnostic()!.diagnosticName }}</span>
-                      <button type="button" mat-icon-button class="chip-clear-btn"
-                              (click)="editDiagnostic.set(null); diagSearch.set('')">
-                        <mat-icon>close</mat-icon>
-                      </button>
-                    </div>
-                  } @else {
-                    <div class="search-box">
-                      <mat-icon class="search-prefix">search</mat-icon>
-                      <input class="search-input-edit" [(ngModel)]="diagSearch"
-                             placeholder="Buscar diagnóstico CIE-10..." />
-                    </div>
-                    @if (diagSearch().length > 0) {
-                      <div class="diag-dropdown">
-                        @for (d of filteredDiags(); track d.id) {
-                          <div class="diag-option" (click)="editDiagnostic.set(d); diagSearch.set('')">
-                            <span class="opt-code">{{ d.diagnosticCode }}</span>
-                            <span class="opt-name">{{ d.diagnosticName }}</span>
-                          </div>
-                        }
-                        @if (filteredDiags().length === 0) {
-                          <div class="opt-empty">
-                            <mat-icon>search_off</mat-icon> Sin resultados
-                          </div>
-                        }
-                      </div>
-                    }
-                  }
+                  <app-diagnostic-picker
+                    [selected]="editDiagnostic()"
+                    (selectedChange)="editDiagnostic.set($event)" />
                 </div>
 
                 <!-- Tipo de imagen médica -->
