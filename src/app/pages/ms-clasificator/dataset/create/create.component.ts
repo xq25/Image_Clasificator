@@ -210,7 +210,9 @@ export class CreateDatasetComponent implements OnInit {
       });
     } else {
       const id = this.createdDatasetId()!;
+      // PUT /api/datasets/{id} exige `name` (DatasetUpdateDTO), aunque no cambie.
       this.datasetService.update(id, {
+        name: raw.name,
         medicalDiagnosticId: raw.medicalDiagnosticId,
         medicalImageTypeId: raw.medicalImageTypeId,
       } as any).subscribe({
