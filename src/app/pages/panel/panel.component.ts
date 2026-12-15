@@ -27,7 +27,7 @@ import { EvaluationArea, MedicalImageType } from '@app/models/ms-clasificator';
 interface Kpi { label: string; icon: string; value: number | null; route?: string; }
 interface RecentClassification { id: number; imageId?: number; date: Date | string; category: string; }
 interface CategoryShare { name: string; count: number; pct: number; }
-interface ConfigAlert { icon: string; text: string; detail: string; route: string; }
+interface ConfigAlert { icon: string; text: string; detail: string; route: string; queryParams?: Record<string, string | number>; }
 interface PatientSummary { visits: number; last: ClinicalRecord | null; route: string; }
 
 /** Indicadores del sistema: cada uno se muestra solo con permiso sobre su `/count` (DD-008). */
@@ -221,7 +221,8 @@ export class PanelComponent implements OnInit {
         }).pipe(map(({ typesWithoutDataset, areasWithoutDoctors }) => [
           ...typesWithoutDataset.map((t): ConfigAlert => ({
             icon: 'dataset', text: `${t.name} no tiene dataset activo`,
-            detail: 'Sus imágenes no se pueden clasificar', route: '/datasets/list',
+            // "Resolver" abre el asistente con el tipo de imagen ya elegido
+            detail: 'Sus imágenes no se pueden clasificar', route: '/datasets/create', queryParams: { imageTypeId: t.id! },
           })),
           ...areasWithoutDoctors.map((a): ConfigAlert => ({
             icon: 'account_tree', text: `${a.name} no tiene doctores`,
