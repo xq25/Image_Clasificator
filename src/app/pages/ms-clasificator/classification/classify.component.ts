@@ -58,6 +58,13 @@ const TINDER_POSITIONS: { label: string; icon: string; key: string }[] = [
 
 const DRAG_THRESHOLD = 80;
 
+const REFINE_KEY = 'medicalx.classify.refine';
+
+/** Activada por defecto (comportamiento anterior); solo '0' la apaga. */
+function readRefinePreference(): boolean {
+  try { return localStorage.getItem(REFINE_KEY) !== '0'; } catch { return true; }
+}
+
 @Component({
   selector: 'app-classify',
   standalone: true,
@@ -108,6 +115,9 @@ export class ClassifyComponent implements OnInit, OnDestroy {
   /** Panel opcional de sub-diagnósticos tras deslizar; null = cerrado. */
   detail           = signal<DetailPanel | null>(null);
   savingDetail     = signal(false);
+  /** Preferencia del doctor: tras clasificar, ¿abrir el panel para precisar sub-diagnósticos?
+   *  Se guarda en el navegador para que se conserve entre cargas y sesiones. */
+  refineEnabled    = signal(readRefinePreference());
 
   // ─── COMPUTED ────────────────────────────────────────────────────────────────
   readonly tinderMode = computed(() => this.categories().length <= 4);
@@ -292,7 +302,8 @@ export class ClassifyComponent implements OnInit, OnDestroy {
         this.queue.decrement(this.imageTypeId);   // el contador del menú baja en vivo
 
         const options = classification.diagnostics ?? [];
-        if (options.length === 0) {
+        // Sin precisión activada (o sin opciones): queda clasificada solo por la categoría.
+        if (!this.refineEnabled() || options.length === 0) {
           this.advanceImage();
           return;
         }
@@ -312,6 +323,12 @@ export class ClassifyComponent implements OnInit, OnDestroy {
   }
 
   // ─── SUB-DIAGNÓSTICOS (OPCIONALES) ─────────────────────────────────────────────
+  toggleRefine(): void {
+    const next = !this.refineEnabled();
+    this.refineEnabled.set(next);
+    try { localStorage.setItem(REFINE_KEY, next ? '1' : '0'); } catch { /* modo privado: solo en memoria */ }
+  }
+
   isDetailAdded(diagnosticId: number | undefined): boolean {
     return diagnosticId != null && this.detail()?.added[diagnosticId] != null;
   }

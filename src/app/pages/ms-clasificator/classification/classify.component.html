@@ -313,6 +313,21 @@
         <span>No estoy seguro</span>
       </button>
 
+      <button
+        type="button"
+        class="bottom-btn bottom-btn--refine"
+        [class.bottom-btn--refine-on]="refineEnabled()"
+        role="switch"
+        [attr.aria-checked]="refineEnabled()"
+        [title]="refineEnabled()
+          ? 'Tras clasificar se abre el panel para precisar diagnósticos CIE-10. Pulsa para clasificar solo por categoría.'
+          : 'Se clasifica solo por categoría. Pulsa para precisar diagnósticos CIE-10 tras clasificar.'"
+        (click)="toggleRefine()"
+      >
+        <mat-icon>{{ refineEnabled() ? 'toggle_on' : 'toggle_off' }}</mat-icon>
+        <span>Precisar diagnóstico</span>
+      </button>
+
       <button class="bottom-btn bottom-btn--kbd" (click)="showKeyboardHint.set(true)">
         <mat-icon>keyboard</mat-icon>
         <span>Atajo de teclado</span>

@@ -668,6 +668,21 @@ kbd {
     &:hover { background: var(--mat-sys-surface-bright); color: color-mix(in srgb, var(--mat-sys-on-background) 70%, transparent); }
   }
 
+  // Interruptor "Precisar diagnóstico": icono más grande para que se lea como switch
+  &--refine {
+    color: color-mix(in srgb, var(--mat-sys-on-background) 55%, transparent);
+    border: 1.5px solid var(--mat-sys-outline);
+    mat-icon { font-size: 22px; width: 22px; height: 22px; }
+    &:hover { background: var(--mat-sys-surface-bright); }
+  }
+
+  &--refine-on {
+    color: var(--med-primary);
+    border-color: color-mix(in srgb, var(--med-primary) 45%, var(--mat-sys-outline));
+    background: var(--med-primary-soft);
+    &:hover { background: color-mix(in srgb, var(--med-primary) 14%, var(--mat-sys-surface)); }
+  }
+
   &--discard {
     color: var(--med-danger);
     border: 1.5px solid color-mix(in srgb, var(--med-danger) 35%, var(--mat-sys-outline));
