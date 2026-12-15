@@ -95,6 +95,12 @@ export class CreateDatasetComponent implements OnInit {
 
   // ─── CATEGORÍAS ──────────────────────────────────────────────────────────────
   categories = signal<CategoryRow[]>([]);
+  /**
+   * true desde que se crea la primera categoría en el backend. El backend no deja cambiar el
+   * diagnóstico padre de un dataset con categorías, aunque estén retiradas (ADR-011), así que
+   * no vuelve a false aunque se borren.
+   */
+  diagnosticLocked = signal(false);
 
   // ─── FLAGS ───────────────────────────────────────────────────────────────────
   submittingStep1 = signal(false);
@@ -279,6 +285,7 @@ export class CreateDatasetComponent implements OnInit {
       this.datasetCategoryService.create({ numValue, datasetId, name } as any).subscribe({
         next: (res) => {
           const categoryId = res.data?.id;
+          this.diagnosticLocked.set(true);
           this.categories.update(cats =>
             cats.map((c, i) => i === index ? { ...c, categoryId, saving: false } : c)
           );

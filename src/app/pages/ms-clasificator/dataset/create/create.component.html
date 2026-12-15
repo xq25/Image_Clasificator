@@ -76,11 +76,16 @@
               <label class="field-label">Diagnóstico padre (CIE-10) *</label>
               <app-diagnostic-picker
                 [selected]="selectedDiagnostic()"
+                [disabled]="diagnosticLocked()"
                 (selectedChange)="selectDiagnostic($event)" />
               @if (form.get('medicalDiagnosticId')?.invalid && form.get('medicalDiagnosticId')?.touched) {
                 <p class="field-error">Selecciona un diagnóstico CIE-10</p>
               }
-              <p class="field-hint">Diagnóstico principal o categoría padre en CIE-10.</p>
+              @if (diagnosticLocked()) {
+                <p class="field-hint">El dataset ya tiene categorías, así que el diagnóstico padre no se puede cambiar.</p>
+              } @else {
+                <p class="field-hint">Diagnóstico principal o categoría padre en CIE-10.</p>
+              }
             </div>
 
             <div class="field-block">

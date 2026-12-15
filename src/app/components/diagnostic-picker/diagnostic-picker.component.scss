@@ -46,4 +46,5 @@
   &__info { flex: 1; display: flex; flex-direction: column; }
   &__code { font-size: 12px; font-weight: 700; color: var(--med-success); letter-spacing: .5px; }
   &__name { font-size: 14px; color: var(--med-text); }
+  &__lock { color: var(--med-text-muted); font-size: 20px; width: 20px; height: 20px; margin: 0 10px; }
 }
