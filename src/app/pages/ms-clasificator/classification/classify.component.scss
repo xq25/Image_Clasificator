@@ -824,7 +824,11 @@ kbd {
 // Móvil pequeño (< 480px)
 @media (max-width: 480px) {
   // Stats: solo barra de progreso
-  .stats-col:first-child { display: none; }
+  // Se oculta el diagnóstico padre, pero el interruptor "Precisar diagnóstico" sigue visible
+  .stats-col:first-child {
+    > .stats-label, > .stats-value { display: none; }
+    .refine-toggle { margin-top: 0; }
+  }
 
   .stats-header { padding: 6px 10px; }
 
@@ -912,4 +916,42 @@ kbd {
 
   &:disabled { opacity: .6; cursor: progress; }
   kbd { font-size: 11px; opacity: .8; }
+}
+
+// ─── Interruptor "Precisar diagnóstico" (tarjeta superior) ────────────────────
+.refine-toggle {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: 8px;
+
+  ::ng-deep .mdc-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--med-text);
+    padding-left: 8px;
+  }
+}
+
+.refine-info {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--med-text-muted, color-mix(in srgb, var(--mat-sys-on-background) 55%, transparent));
+  cursor: help;
+
+  mat-icon { font-size: 15px; width: 15px; height: 15px; }
+  &:hover, &:focus-visible { color: var(--med-primary); background: var(--med-primary-soft); }
+}
+
+::ng-deep .refine-tooltip .mdc-tooltip__surface {
+  max-width: 280px;
+  font-size: 12px;
+  line-height: 1.4;
 }
