@@ -7,6 +7,8 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { forkJoin, switchMap, of, Subscription, catchError } from 'rxjs';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { MatTooltipModule } from '@angular/material/tooltip';
 
 import { DatasetService } from '@app/services/ms-clasificator/dataset.service';
 import { DatasetCategoryService } from '@app/services/ms-clasificator/dataset-category.service';
@@ -71,7 +73,7 @@ function readRefinePreference(): boolean {
   imports: [
     CommonModule,
     MatIconModule,
-    MatProgressSpinnerModule,
+    MatProgressSpinnerModule, MatSlideToggleModule, MatTooltipModule,
     SecureImageDirective,
   ],
   templateUrl: './classify.component.html',

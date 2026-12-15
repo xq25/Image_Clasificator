@@ -89,6 +89,30 @@
             {{ dataset()!.medicalDiagnostic.diagnosticCode }} –
             {{ dataset()!.medicalDiagnostic.diagnosticName }}
           </span>
+
+          <!-- Preferencia del doctor: precisar sub-diagnósticos CIE-10 tras clasificar -->
+          <div class="refine-toggle">
+            <mat-slide-toggle
+              hideIcon
+              [checked]="refineEnabled()"
+              (change)="toggleRefine()"
+            >Precisar diagnóstico</mat-slide-toggle>
+            <button
+              id="refine-info"
+              type="button"
+              class="refine-info"
+              #refineTip="matTooltip"
+              [matTooltip]="refineEnabled()
+                ? 'Activado: tras clasificar una imagen se abre un panel para indicar qué diagnóstico(s) CIE-10 de la categoría observas. Es opcional y puedes seguir sin marcar ninguno.'
+                : 'Desactivado: la imagen se clasifica solo por la categoría y pasas directo a la siguiente. Actívalo si quieres indicar diagnósticos CIE-10 más específicos.'"
+              matTooltipPosition="below"
+              matTooltipClass="refine-tooltip"
+              aria-label="¿Para qué sirve Precisar diagnóstico?"
+              (click)="refineTip.toggle()"
+            >
+              <mat-icon>info_outline</mat-icon>
+            </button>
+          </div>
         </div>
 
         <div class="stats-col stats-col--center">
@@ -311,21 +335,6 @@
       <button class="bottom-btn bottom-btn--unsure" [disabled]="classifying() || !currentImage()" (click)="markUnsure()">
         <mat-icon>help_outline</mat-icon>
         <span>No estoy seguro</span>
-      </button>
-
-      <button
-        type="button"
-        class="bottom-btn bottom-btn--refine"
-        [class.bottom-btn--refine-on]="refineEnabled()"
-        role="switch"
-        [attr.aria-checked]="refineEnabled()"
-        [title]="refineEnabled()
-          ? 'Tras clasificar se abre el panel para precisar diagnósticos CIE-10. Pulsa para clasificar solo por categoría.'
-          : 'Se clasifica solo por categoría. Pulsa para precisar diagnósticos CIE-10 tras clasificar.'"
-        (click)="toggleRefine()"
-      >
-        <mat-icon>{{ refineEnabled() ? 'toggle_on' : 'toggle_off' }}</mat-icon>
-        <span>Precisar diagnóstico</span>
       </button>
 
       <button class="bottom-btn bottom-btn--kbd" (click)="showKeyboardHint.set(true)">
