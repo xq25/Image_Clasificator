@@ -1,4 +1,23 @@
 // Menú de perfil (DD-005/DD-006). Solo tokens --med-*.
+
+// El mat-icon-button mide 40px con 8px de relleno: dentro solo caben 24px de ancho y, como es
+// flex, la foto de 36px se encogía de ancho pero no de alto (óvalo). Sin relleno y sin encogerse
+// queda un círculo de 36px.
+.profile-btn-dd {
+  padding: 0 !important;
+}
+
+.profile-dd,
+.profile-initials {
+  flex-shrink: 0;
+}
+
+.profile-dd {
+  width: 36px;
+  height: 36px;
+  aspect-ratio: 1;
+}
+
 .profile-initials {
   display: inline-flex;
   align-items: center;
