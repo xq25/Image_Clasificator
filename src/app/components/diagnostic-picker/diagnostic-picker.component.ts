@@ -25,6 +25,8 @@ export class DiagnosticPickerComponent implements OnInit {
   /** Diagnóstico elegido (null: ninguno). */
   @Input() selected: MedicalDiagnosticExtended | null = null;
   @Input() placeholder = 'Buscar por código (J70) o nombre...';
+  /** Fija la selección actual: no se puede quitar ni cambiar. */
+  @Input() disabled = false;
   @Output() selectedChange = new EventEmitter<MedicalDiagnosticExtended | null>();
 
   private service = inject(MedicalDiagnosticService);
@@ -79,6 +81,7 @@ export class DiagnosticPickerComponent implements OnInit {
   }
 
   clear(): void {
+    if (this.disabled) return;
     this.selectedChange.emit(null);
   }
 }

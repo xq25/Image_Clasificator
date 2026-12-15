@@ -5,9 +5,13 @@
       <span class="picker-chip__code">{{ selected.diagnosticCode }}</span>
       <span class="picker-chip__name">{{ selected.diagnosticName }}</span>
     </div>
-    <button type="button" mat-icon-button (click)="clear()" aria-label="Quitar diagnóstico">
-      <mat-icon>close</mat-icon>
-    </button>
+    @if (disabled) {
+      <mat-icon class="picker-chip__lock" aria-label="Diagnóstico fijo">lock</mat-icon>
+    } @else {
+      <button type="button" mat-icon-button (click)="clear()" aria-label="Quitar diagnóstico">
+        <mat-icon>close</mat-icon>
+      </button>
+    }
   </div>
 } @else {
   <div class="picker-search">
