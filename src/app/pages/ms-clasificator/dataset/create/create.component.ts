@@ -1,6 +1,6 @@
 import { Component, OnInit, signal, inject, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -73,6 +73,7 @@ export class CreateDatasetComponent implements OnInit {
 
   private fb     = inject(FormBuilder);
   private router = inject(Router);
+  private route  = inject(ActivatedRoute);
   private toastTimer: any;
 
   // ─── WIZARD ──────────────────────────────────────────────────────────────────
@@ -161,6 +162,7 @@ export class CreateDatasetComponent implements OnInit {
     this.medicalImageTypeService.findAll({ size: 100 }).subscribe({
       next: (imageTypeRes) => {
         this.imageTypes.set(extractContent(imageTypeRes.data));
+        this.preselectImageType();
         this.loadingCatalogs.set(false);
       },
       error: () => {
@@ -168,6 +170,14 @@ export class CreateDatasetComponent implements OnInit {
         this.loadingCatalogs.set(false);
       },
     });
+  }
+
+  /** `?imageTypeId=` (p. ej. desde "Resolver" del Panel) deja ese tipo de imagen ya elegido. */
+  private preselectImageType(): void {
+    const id = Number(this.route.snapshot.queryParamMap.get('imageTypeId'));
+    if (!id) return;
+    const type = this.imageTypes().find((t) => t.id === id && t.active !== false);
+    if (type) this.selectImageType(type);
   }
 
   // ─── ICD-10 SEARCH ───────────────────────────────────────────────────────────

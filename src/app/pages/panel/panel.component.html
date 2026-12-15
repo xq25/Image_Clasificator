@@ -190,7 +190,7 @@
                   <span class="med-label">{{ a.text }}</span>
                   <span class="med-caption">{{ a.detail }}</span>
                 </div>
-                <a class="link" [routerLink]="a.route">Resolver</a>
+                <a class="link" [routerLink]="a.route" [queryParams]="a.queryParams">Resolver</a>
               </li>
             }
           </ul>
