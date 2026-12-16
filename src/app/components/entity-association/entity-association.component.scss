@@ -48,12 +48,13 @@
 
 .panels-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  // minmax(0, 1fr): un nombre largo no ensancha su columna ni la saca de la pantalla
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.5rem;
   align-items: start;
 
   @media (max-width: 768px) {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -224,9 +225,9 @@
     font-weight: 500;
     font-size: 14px;
     line-height: 1.3;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    // El nombre completo importa (diagnósticos CIE-10): pasa a otra línea en vez de cortarse
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 
   &__desc {
