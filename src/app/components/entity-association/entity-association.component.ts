@@ -21,6 +21,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { Observable, Subject, merge, of } from 'rxjs';
 import { catchError, debounceTime, distinctUntilChanged, map, switchMap, tap } from 'rxjs/operators';
 import { SearchFn, SearchPage } from '@app/models/ms-clasificator';
+import { apiErrorMessage } from '@app/models/ms-clasificator/ApiResponse';
 import { ConfirmDeleteComponent } from '@app/components/confirm-delete/confirm-delete.component';
 
 export interface AssociationConfig<T> {
@@ -233,9 +234,10 @@ export class EntityAssociationComponent<T extends Record<string, any>>
         );
         this.processingId.set(null);
       },
-      error: () => {
+      error: (err) => {
+        // El backend explica el motivo (ApiResponse.message); el texto fijo solo si no llega
         this.showToast(
-          `Error al asociar "${item[this.config.labelKey]}"`,
+          apiErrorMessage(err, `Error al asociar "${item[this.config.labelKey]}"`),
           'error'
         );
         this.processingId.set(null);
@@ -278,8 +280,9 @@ export class EntityAssociationComponent<T extends Record<string, any>>
         this.showToast(`"${label}" desasociado exitosamente`, 'success');
         this.processingId.set(null);
       },
-      error: () => {
-        this.showToast(`Error al desasociar "${label}"`, 'error');
+      error: (err) => {
+        // P. ej. "No se puede remover este sub-diagnóstico porque está asignado a una categoría dentro de un dataset."
+        this.showToast(apiErrorMessage(err, `Error al desasociar "${label}"`), 'error');
         this.processingId.set(null);
       },
     });
