@@ -64,6 +64,18 @@
         </button>
       </div>
 
+      <!-- Aviso de lo que se hace en la hoja (el de la página queda tapado por ella) -->
+      @if (sheetAlert(); as alert) {
+        <div class="sheet-alert" [ngClass]="'sheet-alert--' + alert.type"
+             [attr.role]="alert.type === 'error' ? 'alert' : 'status'">
+          <mat-icon>{{ alert.type === 'error' ? 'error_outline' : 'check_circle' }}</mat-icon>
+          <span class="sheet-alert__text">{{ alert.message }}</span>
+          <button mat-icon-button type="button" class="sheet-alert__close" title="Cerrar aviso" (click)="dismissSheetAlert()">
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+      }
+
       @if (panelLoading()) {
         <div class="panel-loading">
           <mat-spinner diameter="48"></mat-spinner>
@@ -219,7 +231,8 @@
                 </button>
               } @else {
                 <div class="cat-edit-actions">
-                  <button mat-flat-button color="primary" type="button" (click)="addCategory()">
+                  <button mat-flat-button color="primary" type="button" (click)="addCategory()"
+                          [disabled]="newCategoryName() !== null">
                     <mat-icon>add</mat-icon> Agregar categoría
                   </button>
                   <button mat-stroked-button type="button" (click)="cancelEditCategories()" class="btn-cancel-cats">
@@ -321,6 +334,29 @@
 
                   </div>
                 }
+              </div>
+            }
+
+            <!-- Categoría nueva: el backend exige el nombre -->
+            @if (newCategoryName() !== null) {
+              <div class="new-cat-card">
+                <div class="new-cat-head">
+                  <span class="cat-num">{{ nextCategoryNum() }}</span>
+                  <label class="new-cat-label" for="new-cat-name">Nombre de la categoría</label>
+                </div>
+                <input id="new-cat-name" class="new-cat-input" type="text" maxlength="100"
+                       placeholder="p. ej. Grave" autofocus
+                       [value]="newCategoryName()"
+                       (input)="newCategoryName.set($any($event.target).value)"
+                       (keydown.enter)="saveNewCategory()"
+                       (keydown.escape)="cancelNewCategory()" />
+                <div class="new-cat-actions">
+                  <button mat-stroked-button type="button" (click)="cancelNewCategory()" [disabled]="savingCategory()">Cancelar</button>
+                  <button mat-flat-button color="primary" type="button" (click)="saveNewCategory()"
+                          [disabled]="!(newCategoryName() ?? '').trim() || savingCategory()">
+                    @if (savingCategory()) { <mat-spinner diameter="16"></mat-spinner> } @else { Crear }
+                  </button>
+                </div>
               </div>
             }
           </div>

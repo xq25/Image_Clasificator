@@ -292,7 +292,7 @@ export class CreateDatasetComponent implements OnInit {
       this.categories.update(cats =>
         cats.map((c, i) => i === index ? { ...c, saving: true } : c)
       );
-      this.datasetCategoryService.create({ numValue, datasetId, name } as any).subscribe({
+      this.datasetCategoryService.create({ numValue, datasetId, name }).subscribe({
         next: (res) => {
           const categoryId = res.data?.id;
           this.diagnosticLocked.set(true);

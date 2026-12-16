@@ -87,6 +87,12 @@ export class DatasetListComponent implements OnInit {
   viewCategories = signal<CategoryView[]>([]);
   currentId      = signal<number | null>(null);
   toast          = signal<Toast | null>(null);
+  /** Aviso dentro de la hoja del detalle: la hoja tapa el de la página (`toast`). */
+  sheetAlert     = signal<Toast | null>(null);
+  private sheetAlertTimer: any;
+  /** Nombre de la categoría que se está creando; null = tarjeta cerrada. */
+  newCategoryName = signal<string | null>(null);
+  savingCategory  = signal(false);
 
   // ─── CONFIRM DELETE ───────────────────────────────────────────────────────────
   showDeleteConfirm    = signal(false);
@@ -230,6 +236,8 @@ export class DatasetListComponent implements OnInit {
     this.currentId.set(null);
     this.editingGeneral.set(false);
     this.editingCategories.set(false);
+    this.newCategoryName.set(null);
+    this.dismissSheetAlert();
   }
 
   openDeleteConfirm(id: number): void {
@@ -281,7 +289,7 @@ export class DatasetListComponent implements OnInit {
           this.loadingCatalogs.set(false);
         },
         error: () => {
-          this.showToast('Error al cargar catálogos', 'error');
+          this.showSheetAlert('Error al cargar catálogos', 'error');
           this.loadingCatalogs.set(false);
         },
       });
@@ -309,13 +317,13 @@ export class DatasetListComponent implements OnInit {
     } as any).subscribe({
       next: () => {
         this.savingGeneral.set(false);
-        this.showToast('Dataset actualizado', 'success');
+        this.showSheetAlert('Dataset actualizado', 'success');
         this.openView(id);
         this.loadDatasets();
       },
       error: (err) => {
         this.savingGeneral.set(false);
-        this.showToast(apiErrorMessage(err, 'Error al actualizar el dataset'), 'error');
+        this.showSheetAlert(apiErrorMessage(err, 'Error al actualizar el dataset'), 'error');
       },
     });
   }
@@ -336,7 +344,7 @@ export class DatasetListComponent implements OnInit {
           this.refreshCategoryOptions();
         },
         error: () => {
-          this.showToast('Error al cargar sub-diagnósticos', 'error');
+          this.showSheetAlert('Error al cargar sub-diagnósticos', 'error');
           this.loadingSubs.set(false);
         },
       });
@@ -358,6 +366,7 @@ export class DatasetListComponent implements OnInit {
 
   cancelEditCategories(): void {
     this.editingCategories.set(false);
+    this.newCategoryName.set(null);
     this.viewCategories.update(cats => cats.map(cv => ({
       ...cv, searchValue: '', showDropdown: false, filteredOptions: [],
     })));
@@ -372,7 +381,7 @@ export class DatasetListComponent implements OnInit {
           return { ...cv, diagnostics, filteredOptions: this.getAvailableSubDiagsFromList(diagnostics) };
         }));
       },
-      error: (err) => this.showToast(apiErrorMessage(err, 'Error al retirar el diagnóstico de la categoría'), 'error'),
+      error: (err) => this.showSheetAlert(apiErrorMessage(err, 'Error al retirar el diagnóstico de la categoría'), 'error'),
     });
   }
 
@@ -382,9 +391,9 @@ export class DatasetListComponent implements OnInit {
     this.categoryService.delete(cv.category.id).subscribe({
       next: () => {
         this.viewCategories.update(cats => cats.filter((_, i) => i !== catIdx));
-        this.showToast('Categoría retirada', 'success');
+        this.showSheetAlert('Categoría retirada', 'success');
       },
-      error: (err) => this.showToast(apiErrorMessage(err, 'Error al retirar la categoría'), 'error'),
+      error: (err) => this.showSheetAlert(apiErrorMessage(err, 'Error al retirar la categoría'), 'error'),
     });
   }
 
@@ -438,32 +447,56 @@ export class DatasetListComponent implements OnInit {
           };
         }));
       },
-      error: (err) => this.showToast(apiErrorMessage(err, 'Error al agregar diagnóstico'), 'error'),
+      error: (err) => this.showSheetAlert(apiErrorMessage(err, 'Error al agregar diagnóstico'), 'error'),
     });
   }
 
+  /** Abre la tarjeta para nombrar la categoría nueva (el backend exige el nombre). */
   addCategory(): void {
-    const datasetId = this.currentId();
-    if (!datasetId) return;
-    const existingNums = this.viewCategories().map(cv => cv.category.numValue);
-    const nextNum = existingNums.length === 0 ? 1 : Math.max(...existingNums) + 1;
+    if (this.newCategoryName() === null) this.newCategoryName.set('');
+  }
 
-    this.categoryService.create({ numValue: nextNum, datasetId } as any).subscribe({
+  cancelNewCategory(): void {
+    this.newCategoryName.set(null);
+  }
+
+  /** Número que tendrá la categoría nueva: el siguiente al mayor. */
+  nextCategoryNum(): number {
+    const nums = this.viewCategories().map(cv => cv.category.numValue ?? 0);
+    return nums.length === 0 ? 1 : Math.max(...nums) + 1;
+  }
+
+  saveNewCategory(): void {
+    const datasetId = this.currentId();
+    const name = (this.newCategoryName() ?? '').trim();
+    if (!datasetId || !name || this.savingCategory()) return;
+
+    this.savingCategory.set(true);
+    this.categoryService.create({ name, numValue: this.nextCategoryNum(), datasetId }).subscribe({
       next: (res) => {
-        const newCat = res.data!;
+        this.savingCategory.set(false);
+        const newCat = res.data;
+        if (!res.success || !newCat) {
+          this.showSheetAlert(apiErrorMessage(res, 'Error al agregar categoría'), 'error');
+          return;
+        }
         this.viewCategories.update(cats => [
           ...cats,
           {
-            category:        { id: newCat.id, numValue: newCat.numValue, name: newCat.name ?? '' },
+            category:        { id: newCat.id, numValue: newCat.numValue, name: newCat.name ?? name },
             diagnostics:     [],
             searchValue:     '',
             showDropdown:    false,
             filteredOptions: this.subDiagnostics(),
           },
         ]);
-        this.showToast('Categoría agregada', 'success');
+        this.newCategoryName.set(null);
+        this.showSheetAlert(res.message || 'Categoría agregada', 'success');
       },
-      error: (err) => this.showToast(apiErrorMessage(err, 'Error al agregar categoría'), 'error'),
+      error: (err) => {
+        this.savingCategory.set(false);
+        this.showSheetAlert(apiErrorMessage(err, 'Error al agregar categoría'), 'error');
+      },
     });
   }
 
@@ -487,6 +520,18 @@ export class DatasetListComponent implements OnInit {
   }
 
   // ─── TOAST ───────────────────────────────────────────────────────────────────
+
+  /** Errores: quedan hasta cerrarlos o hasta la siguiente acción. Éxitos: 3 s. */
+  private showSheetAlert(message: string, type: 'success' | 'error'): void {
+    this.sheetAlert.set({ message, type });
+    clearTimeout(this.sheetAlertTimer);
+    if (type === 'success') this.sheetAlertTimer = setTimeout(() => this.sheetAlert.set(null), 3000);
+  }
+
+  dismissSheetAlert(): void {
+    clearTimeout(this.sheetAlertTimer);
+    this.sheetAlert.set(null);
+  }
 
   private showToast(message: string, type: 'success' | 'error'): void {
     this.toast.set({ message, type });
