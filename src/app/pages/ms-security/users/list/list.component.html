@@ -56,25 +56,28 @@
     @if (panelOpen()) {
       <app-bottom-sheet ariaLabel="Panel de usuario" (closed)="closePanel()">
 
-        <!-- Panel header -->
-        @if (isRolesMode()) {
-          <div class="flex items-center justify-between p-4 border-b border-gray-200">
-            <h3 class="text-lg font-semibold">Roles del Usuario</h3>
-            <button mat-icon-button (click)="closePanel()" aria-label="Cerrar panel">
-              <mat-icon>close</mat-icon>
-            </button>
-          </div>
-        } @else if (!isViewMode()) {
-          <div class="flex items-center justify-between p-4 border-b border-gray-200">
-            <h3 class="text-lg font-semibold">
-              @if (formConfig()?.mode === 1) { Nuevo Usuario }
-              @else if (formConfig()?.mode === 2) { Editar Usuario }
-            </h3>
-            <button mat-icon-button (click)="closePanel()" aria-label="Cerrar panel">
-              <mat-icon>close</mat-icon>
-            </button>
-          </div>
-        }
+        <!-- Encabezado fijo de la hoja -->
+        <div sheetHeader>
+          <!-- Panel header -->
+          @if (isRolesMode()) {
+            <div class="flex items-center justify-between p-4 border-b border-gray-200">
+              <h3 class="text-lg font-semibold">Roles del Usuario</h3>
+              <button mat-icon-button (click)="closePanel()" aria-label="Cerrar panel">
+                <mat-icon>close</mat-icon>
+              </button>
+            </div>
+          } @else if (!isViewMode()) {
+            <div class="flex items-center justify-between p-4 border-b border-gray-200">
+              <h3 class="text-lg font-semibold">
+                @if (formConfig()?.mode === 1) { Nuevo Usuario }
+                @else if (formConfig()?.mode === 2) { Editar Usuario }
+              </h3>
+              <button mat-icon-button (click)="closePanel()" aria-label="Cerrar panel">
+                <mat-icon>close</mat-icon>
+              </button>
+            </div>
+          }
+        </div>
 
         <div [class.p-4]="!isViewMode() && !isRolesMode()">
           @if (panelLoading()) {
@@ -195,6 +198,8 @@
 
           } @else if (isViewMode() && detailConfig()) {
             <app-entity-detail
+              [closable]="true"
+              (close)="closePanel()"
               [config]="detailConfig()!"
               (back)="handleFormCancel()"
               (primaryAction)="openEdit(currentUserId()!)"

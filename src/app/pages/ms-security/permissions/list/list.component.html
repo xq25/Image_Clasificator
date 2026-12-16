@@ -67,17 +67,20 @@
     @if (panelOpen()) {
       <app-bottom-sheet ariaLabel="Panel de permiso" (closed)="closePanel()">
 
-        @if (!isViewMode()) {
-          <div class="panel-header">
-            <h3>
-              @if (formConfig()?.mode === 1) { Nuevo Permiso }
-              @else if (formConfig()?.mode === 2) { Editar Permiso }
-            </h3>
-            <button mat-icon-button (click)="closePanel()" aria-label="Cerrar panel">
-              <mat-icon>close</mat-icon>
-            </button>
-          </div>
-        }
+        <!-- Encabezado fijo de la hoja -->
+        <div sheetHeader>
+          @if (!isViewMode()) {
+            <div class="panel-header">
+              <h3>
+                @if (formConfig()?.mode === 1) { Nuevo Permiso }
+                @else if (formConfig()?.mode === 2) { Editar Permiso }
+              </h3>
+              <button mat-icon-button (click)="closePanel()" aria-label="Cerrar panel">
+                <mat-icon>close</mat-icon>
+              </button>
+            </div>
+          }
+        </div>
 
         <div [class.panel-body]="!isViewMode()">
           @if (panelLoading()) {
@@ -86,6 +89,8 @@
             </div>
           } @else if (isViewMode() && detailConfig()) {
             <app-entity-detail
+              [closable]="true"
+              (close)="closePanel()"
               [config]="detailConfig()!"
               (back)="handleFormCancel()"
               (primaryAction)="openEdit(currentPermissionId()!)"

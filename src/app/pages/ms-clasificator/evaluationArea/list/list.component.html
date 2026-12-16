@@ -75,25 +75,28 @@
     @if (panelOpen()) {
       <app-bottom-sheet ariaLabel="Panel de área de evaluación" (closed)="closePanel()">
 
-        <!-- Header del panel -->
-        @if (isDoctorsMode()) {
-          <div class="flex items-center justify-between p-4 border-b border-gray-200">
-            <h3 class="text-lg font-semibold">Doctores del Área</h3>
-            <button mat-icon-button (click)="closePanel()" aria-label="Cerrar panel">
-              <mat-icon>close</mat-icon>
-            </button>
-          </div>
-        } @else if (!isViewMode()) {
-          <div class="flex items-center justify-between p-4 border-b border-gray-200">
-            <h3 class="text-lg font-semibold">
-              @if (formConfig()?.mode === 1) { Nueva Área de Evaluación }
-              @else if (formConfig()?.mode === 2) { Editar Área de Evaluación }
-            </h3>
-            <button mat-icon-button (click)="closePanel()" aria-label="Cerrar panel">
-              <mat-icon>close</mat-icon>
-            </button>
-          </div>
-        }
+        <!-- Encabezado fijo de la hoja -->
+        <div sheetHeader>
+          <!-- Header del panel -->
+          @if (isDoctorsMode()) {
+            <div class="flex items-center justify-between p-4 border-b border-gray-200">
+              <h3 class="text-lg font-semibold">Doctores del Área</h3>
+              <button mat-icon-button (click)="closePanel()" aria-label="Cerrar panel">
+                <mat-icon>close</mat-icon>
+              </button>
+            </div>
+          } @else if (!isViewMode()) {
+            <div class="flex items-center justify-between p-4 border-b border-gray-200">
+              <h3 class="text-lg font-semibold">
+                @if (formConfig()?.mode === 1) { Nueva Área de Evaluación }
+                @else if (formConfig()?.mode === 2) { Editar Área de Evaluación }
+              </h3>
+              <button mat-icon-button (click)="closePanel()" aria-label="Cerrar panel">
+                <mat-icon>close</mat-icon>
+              </button>
+            </div>
+          }
+        </div>
 
         <div [class.p-4]="!isViewMode() && !isDoctorsMode()">
           @if (panelLoading()) {
@@ -216,6 +219,8 @@
 
           } @else if (isViewMode() && detailConfig()) {
             <app-entity-detail
+              [closable]="true"
+              (close)="closePanel()"
               [config]="detailConfig()!"
               (back)="handleFormCancel()"
               (primaryAction)="openEdit(currentAreaId()!)"

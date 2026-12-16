@@ -99,6 +99,10 @@ export class EntityDetailComponent implements OnInit {
   /** Emite cuando el usuario pulsa Volver */
   @Output() back = new EventEmitter<void>();
 
+  /** Dentro de una hoja: el encabezado queda fijo al desplazar y muestra una X que emite `close`. */
+  @Input() closable = false;
+  @Output() close = new EventEmitter<void>();
+
   /** Estado de colapso por sección */
   private collapsedSections = new Map<string, boolean>();
 

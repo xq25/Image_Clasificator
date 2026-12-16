@@ -123,18 +123,21 @@
     @if (panelOpen()) {
       <app-bottom-sheet ariaLabel="Panel de historia clínica" (closed)="closePanel()">
 
-        <!-- Cabecera solo en create / edit -->
-        @if (!isViewMode()) {
-          <div class="flex items-center justify-between p-4 border-b border-gray-200">
-            <h3 class="text-lg font-semibold">
-              @if (formConfig()?.mode === 1) { Nuevo Registro Clínico }
-              @else if (formConfig()?.mode === 2) { Editar Registro Clínico }
-            </h3>
-            <button mat-icon-button (click)="closePanel()" aria-label="Cerrar panel">
-              <mat-icon>close</mat-icon>
-            </button>
-          </div>
-        }
+        <!-- Encabezado fijo de la hoja -->
+        <div sheetHeader>
+          <!-- Cabecera solo en create / edit -->
+          @if (!isViewMode()) {
+            <div class="flex items-center justify-between p-4 border-b border-gray-200">
+              <h3 class="text-lg font-semibold">
+                @if (formConfig()?.mode === 1) { Nuevo Registro Clínico }
+                @else if (formConfig()?.mode === 2) { Editar Registro Clínico }
+              </h3>
+              <button mat-icon-button (click)="closePanel()" aria-label="Cerrar panel">
+                <mat-icon>close</mat-icon>
+              </button>
+            </div>
+          }
+        </div>
 
         <!-- Cuerpo del panel -->
         <div [class.p-4]="!isViewMode()">
@@ -144,6 +147,8 @@
             </div>
           } @else if (isViewMode() && detailConfig()) {
             <app-entity-detail
+              [closable]="true"
+              (close)="closePanel()"
               [config]="detailConfig()!"
               (back)="handleFormCancel()"
               (primaryAction)="openEdit(currentRecordId()!)"

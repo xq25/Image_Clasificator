@@ -88,25 +88,28 @@
       <!-- Backdrop solo visible en móvil -->
       <app-bottom-sheet ariaLabel="Panel de doctor" (closed)="closePanel()">
 
-        <!-- Panel header -->
-        @if (isAreasMode()) {
-          <div class="flex items-center justify-between p-4 border-b border-gray-200">
-            <h3 class="text-lg font-semibold">Áreas del Doctor</h3>
-            <button mat-icon-button (click)="closePanel()" aria-label="Cerrar panel">
-              <mat-icon>close</mat-icon>
-            </button>
-          </div>
-        } @else if (!isViewMode()) {
-          <div class="flex items-center justify-between p-4 border-b border-gray-200">
-            <h3 class="text-lg font-semibold">
-              @if (formConfig()?.mode === 1) { Nuevo Doctor }
-              @else if (formConfig()?.mode === 2) { Editar Doctor }
-            </h3>
-            <button mat-icon-button (click)="closePanel()" aria-label="Cerrar panel">
-              <mat-icon>close</mat-icon>
-            </button>
-          </div>
-        }
+        <!-- Encabezado fijo de la hoja -->
+        <div sheetHeader>
+          <!-- Panel header -->
+          @if (isAreasMode()) {
+            <div class="flex items-center justify-between p-4 border-b border-gray-200">
+              <h3 class="text-lg font-semibold">Áreas del Doctor</h3>
+              <button mat-icon-button (click)="closePanel()" aria-label="Cerrar panel">
+                <mat-icon>close</mat-icon>
+              </button>
+            </div>
+          } @else if (!isViewMode()) {
+            <div class="flex items-center justify-between p-4 border-b border-gray-200">
+              <h3 class="text-lg font-semibold">
+                @if (formConfig()?.mode === 1) { Nuevo Doctor }
+                @else if (formConfig()?.mode === 2) { Editar Doctor }
+              </h3>
+              <button mat-icon-button (click)="closePanel()" aria-label="Cerrar panel">
+                <mat-icon>close</mat-icon>
+              </button>
+            </div>
+          }
+        </div>
 
         <!-- Panel body -->
         <div [class.p-4]="!isViewMode() && !isAreasMode()">
@@ -265,6 +268,8 @@
 
           } @else if (isViewMode() && detailConfig()) {
             <app-entity-detail
+              [closable]="true"
+              (close)="closePanel()"
               [config]="detailConfig()!"
               (back)="handleFormCancel()"
               (primaryAction)="openEdit(currentDoctorId()!)"

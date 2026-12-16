@@ -37,6 +37,18 @@ $badge-colors: (
   border-radius: 14px;
   overflow: hidden;
   box-shadow: 0 2px 12px rgba(0, 0, 0, .07);
+
+  // Dentro de una hoja: el encabezado (título y X) queda fijo al desplazar.
+  // `clip` recorta igual que `hidden` pero no rompe position: sticky.
+  &--sheet {
+    overflow: clip;
+
+    .detail-header {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+  }
 }
 
 // ── Header ────────────────────────────────────────────────────────────────
@@ -482,4 +494,15 @@ $badge-colors: (
     box-shadow: 0 4px 14px color-mix(in srgb, var(--med-primary) 44%, transparent) !important;
     transform: translateY(-1px);
   }
+}
+
+.detail-header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.detail-close {
+  color: var(--med-on-primary) !important;
 }

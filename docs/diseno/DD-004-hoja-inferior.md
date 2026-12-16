@@ -21,7 +21,7 @@ Todas las acciones sobre un elemento (ver, crear, editar, asignar) se abren en u
 ```html
 @if (panelOpen()) {
   <app-bottom-sheet ariaLabel="Panel de tipo de imagen" (closed)="closePanel()">
-    <div class="panel-header">…título y botón cerrar…</div>
+    <div sheetHeader class="panel-header">…título y botón cerrar…</div>
     <div class="panel-body">…detalle o formulario…</div>
   </app-bottom-sheet>
 }
@@ -31,6 +31,7 @@ Todas las acciones sobre un elemento (ver, crear, editar, asignar) se abren en u
 |---|---|
 | Posición | Fija abajo y centrada. Ancho máximo según `size`: `md` 720px, `lg` 960px (por defecto), `xl` 1200px (detalle de dataset). Ocupa el 100% en móvil. |
 | Alto | Hasta el 88% de la ventana; el contenido se desplaza dentro de la hoja. |
+| Encabezado | Lo marcado con el atributo `sheetHeader` (título, botón cerrar, avisos) queda fijo arriba y no se desplaza. En modo ver, `app-entity-detail` con `[closable]="true"` deja su encabezado fijo y muestra una X que emite `close`. |
 | Forma | Esquinas superiores `--med-radius-lg` (20px), manija superior, sombra `--med-shadow-lg`. |
 | Fondo | Capa `--med-backdrop`; un clic en el fondo cierra la hoja. |
 | Teclado | `Esc` cierra la hoja, salvo que haya un desplegable abierto (`mat-select`, menú): ese primer `Esc` cierra solo el desplegable y no se pierde el formulario. Al abrir, el foco pasa a la hoja; al cerrar, vuelve al elemento que la abrió. |
