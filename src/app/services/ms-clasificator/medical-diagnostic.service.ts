@@ -53,10 +53,10 @@ export class MedicalDiagnosticService {
       : /^[A-Za-z](\d[\d.]*)?$/.test(q)
         ? this.searchByCode(q, { page, size })
         : this.searchByName(q, { page, size });
-    return request.pipe(map((res) => ({
-      items: extractContent(res.data),
-      last: extractPaginationMeta(res.data).last,
-    })));
+    return request.pipe(map((res) => {
+      const meta = extractPaginationMeta(res.data);
+      return { items: extractContent(res.data), ...meta };
+    }));
   }
 
   private toStringMap(obj: Record<string, unknown>): Record<string, string> {

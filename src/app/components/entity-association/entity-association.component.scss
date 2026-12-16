@@ -248,12 +248,63 @@
   }
 }
 
-// "Cargar más" de la búsqueda en el servidor
-.load-more {
+// Paginador de la búsqueda en el servidor (mismo aspecto que el de dynamic-table)
+.paginator {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  width: 100%;
+  flex-wrap: wrap;
+  gap: 4px;
   margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--mat-sys-outline-variant);
+}
+
+.page-arrow {
+  width: 32px !important;
+  height: 32px !important;
+  line-height: 32px !important;
+  padding: 4px !important;
+
+  &[disabled] { opacity: .35; }
+}
+
+.page-btn {
+  min-width: 32px;
+  height: 32px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  color: inherit;
+  transition: background-color .15s, color .15s;
+
+  &:hover:not(.active):not([disabled]) {
+    background: color-mix(in srgb, var(--med-primary) 8%, transparent);
+    color: var(--med-primary);
+  }
+
+  &.active {
+    background: linear-gradient(135deg, var(--med-primary) 0%, var(--med-primary-strong) 100%);
+    color: var(--med-on-primary);
+    font-weight: 700;
+  }
+
+  &[disabled]:not(.active) { cursor: default; opacity: .6; }
+}
+
+.page-gap {
+  min-width: 20px;
+  text-align: center;
+  opacity: .6;
+}
+
+.page-info {
+  width: 100%;
+  text-align: center;
+  font-size: 12px;
+  opacity: .7;
 }
