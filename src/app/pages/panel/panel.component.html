@@ -172,6 +172,57 @@
     </section>
   }
 
+  <!-- ══ SEGURIDAD (con permiso sobre /api/security-stats) ═══════════════════ -->
+  @if (securitySummary() === undefined) {
+    <section class="panel-card"><div class="skeleton skeleton--row"></div></section>
+  } @else if (securitySummary(); as sec) {
+    <section class="panel-section" aria-labelledby="security-title">
+      <h2 id="security-title">Seguridad</h2>
+      <div class="kpi-grid">
+        @for (k of sec.kpis; track k.label) {
+          @if (k.route) {
+            <a class="kpi kpi--link" [routerLink]="k.route">
+              <mat-icon aria-hidden="true">{{ k.icon }}</mat-icon>
+              <span class="kpi-label">{{ k.label }}</span>
+              <span class="kpi-value">{{ k.value }}</span>
+            </a>
+          } @else {
+            <div class="kpi">
+              <mat-icon aria-hidden="true">{{ k.icon }}</mat-icon>
+              <span class="kpi-label">{{ k.label }}</span>
+              <span class="kpi-value">{{ k.value }}</span>
+            </div>
+          }
+        }
+      </div>
+      @if (sec.usersWithoutRole) {
+        <article class="panel-card">
+          <h3>{{ sec.usersWithoutRole }} usuario{{ sec.usersWithoutRole === 1 ? '' : 's' }} sin rol</h3>
+          <p class="med-caption">No pueden usar ninguna función protegida hasta que se les asigne un rol.</p>
+          <ul class="alert-list">
+            @for (u of sec.withoutRole; track u.id) {
+              <li>
+                <mat-icon aria-hidden="true">person_off</mat-icon>
+                <div>
+                  <span class="med-label">{{ u.name }}</span>
+                  <span class="med-caption">{{ u.email }}</span>
+                </div>
+                <!-- Abre Usuarios con el panel de roles de este usuario -->
+                <a class="link" routerLink="/users/list" [queryParams]="{ roles: u.id }">Asignar rol</a>
+              </li>
+            }
+          </ul>
+          @if (sec.usersWithoutRole > sec.withoutRole.length) {
+            <p class="med-caption">
+              Y {{ sec.usersWithoutRole - sec.withoutRole.length }} más ·
+              <a class="link" routerLink="/users/list">Ver usuarios</a>
+            </p>
+          }
+        </article>
+      }
+    </section>
+  }
+
   <!-- ══ PENDIENTES DE CONFIGURACIÓN ═════════════════════════════════════════ -->
   @if (alerts() === undefined) {
     <section class="panel-card"><div class="skeleton skeleton--list"></div></section>

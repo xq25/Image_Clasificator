@@ -9,6 +9,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { ActivatedRoute, Router } from '@angular/router';
 
 import { DynamicTableComponent, TableColumn, TableAction } from '@app/components/dynamic-table/dynamic-table.component';
 import { DynamicFormComponent, DynamicFormConfig } from '@app/components/dynamic-form/dynamic-form.component';
@@ -115,6 +116,12 @@ export class ListComponent implements OnInit {
     { action: 'manageRoles', icon: 'admin_panel_settings', class: 'btn-manage-roles' },
   ];
 
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+
+  /** Parámetro `?roles=<id>`: abre el panel de roles de ese usuario (aviso "sin rol" del Panel, DD-008). */
+  private static readonly ROLES_PARAM = 'roles';
+
   constructor(
     private userService: UserService,
     private roleService: RoleService,
@@ -133,6 +140,7 @@ export class ListComponent implements OnInit {
       next: (response) => {
         this.users.set(response.data ?? []);
         this.loading.set(false);
+        this.openRolesFromUrl();
       },
       error: (error) => {
         console.error('Error al cargar usuarios:', error);
@@ -285,7 +293,30 @@ export class ListComponent implements OnInit {
     });
   }
 
+  private openRolesFromUrl(): void {
+    const id = this.route.snapshot.queryParamMap.get(ListComponent.ROLES_PARAM);
+    if (!id || this.panelOpen()) return;
+    const user = this.users().find(u => u.id === id);
+    if (user) this.openManageRoles(user);
+    else {
+      this.showToast('El usuario ya no existe', 'error');
+      this.clearRolesParam();
+    }
+  }
+
+  /** Quita `?roles=` para que recargar la página no vuelva a abrir el panel. */
+  private clearRolesParam(): void {
+    if (!this.route.snapshot.queryParamMap.has(ListComponent.ROLES_PARAM)) return;
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { [ListComponent.ROLES_PARAM]: null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
+
   closePanel(): void {
+    this.clearRolesParam();
     this.panelOpen.set(false);
     this.isViewMode.set(false);
     this.isRolesMode.set(false);

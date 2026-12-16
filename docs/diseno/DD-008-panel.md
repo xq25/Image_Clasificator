@@ -13,7 +13,7 @@
 
 ## Decisión
 
-Un Panel armado con datos de ms-clasificator, **por bloques que dependen de quién entra**. Cada bloque:
+Un Panel armado con datos de ms-clasificator y ms-security, **por bloques que dependen de quién entra**. Cada bloque:
 
 - se muestra solo si el usuario tiene el permiso del endpoint que lo alimenta, con el mismo `PermissionCheckService` del menú (DD-007), así que nunca muestra un 403;
 - carga por su cuenta, con un esqueleto mientras espera; un error en un bloque no afecta a los demás;
@@ -26,6 +26,7 @@ Un Panel armado con datos de ms-clasificator, **por bloques que dependen de qui�
 | ↳ Clasificadas por ti, últimas clasificaciones, reparto por categoría | además, permiso `GET /api/image-diagnostics/doctor/?` | Total, las 5 más recientes (categoría, imagen, fecha) y barras por categoría sobre las últimas 100 |
 | **Mi salud** | el usuario es paciente | Cantidad de visitas, la última (fecha y motivo) y enlace a "Mis visitas médicas" |
 | **Resumen del sistema** | permiso `GET /api/<recurso>/count` de cada indicador | Pacientes, doctores, imágenes médicas, clasificaciones, datasets, diagnósticos CIE-10 |
+| **Seguridad** | permiso `GET /api/security-stats` (roles `admin` y `security-admin`) | Usuarios, usuarios con sesión abierta, sesiones abiertas, roles y permisos en una sola petición; usuarios, roles y permisos enlazan a su gestión. Si hay usuarios sin rol, los lista (hasta 6, con "Y N más") y cada uno tiene "Asignar rol", que abre Usuarios con su panel de roles (`/users/list?roles=<id>`) |
 | **Pendientes de configuración** | permiso `GET /api/medical-image-types` y/o `GET /api/evaluation-areas` | Tipos de imagen sin dataset activo y áreas sin doctores, cada uno con su enlace "Resolver". Muestra 6 y "Y N más"; si no hay ninguno, "Todo configurado" |
 
 ### Reparto por categoría: barras, no dona
