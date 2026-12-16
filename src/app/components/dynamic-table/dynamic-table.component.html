@@ -130,14 +130,19 @@
       <mat-icon>chevron_left</mat-icon>
     </button>
 
-    @for (page of pageNumbers(); track page) {
-      <button
-        class="page-btn"
-        [class.active]="page === effectiveCurrentPage()"
-        (click)="goToPage(page)"
-      >
-        {{ page }}
-      </button>
+    @for (page of pageNumbers(); track $index) {
+      @if (page === null) {
+        <span class="page-gap" aria-hidden="true">…</span>
+      } @else {
+        <button
+          class="page-btn"
+          [class.active]="page === effectiveCurrentPage()"
+          [attr.aria-current]="page === effectiveCurrentPage() ? 'page' : null"
+          (click)="goToPage(page)"
+        >
+          {{ page }}
+        </button>
+      }
     }
 
     <button

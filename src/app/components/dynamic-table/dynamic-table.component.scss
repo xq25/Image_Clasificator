@@ -387,4 +387,17 @@ $primary: var(--med-primary);
   color: var(--mat-app-on-surface-variant);
   margin-left: 8px;
   white-space: nowrap;
+
+  // En móvil, "61–70 de 299" va en su propia línea, centrado bajo los botones
+  @media (max-width: 599.98px) {
+    width: 100%;
+    margin-left: 0;
+    text-align: center;
+  }
+}
+
+.page-gap {
+  min-width: 20px;
+  text-align: center;
+  color: var(--mat-app-on-surface-variant);
 }
