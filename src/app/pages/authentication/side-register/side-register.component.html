@@ -188,67 +188,7 @@
             </div>
           }
 
-          <mat-label class="mat-subtitle-2 text-[10px] lg:text-xs font-semibold mb-1 block">Documento</mat-label>
-          <div class="grid grid-cols-[6.5rem_1fr] gap-2">
-            <mat-form-field appearance="outline" class="w-full" color="primary">
-              <mat-select [(ngModel)]="profileData.documentType" name="patientDocumentType" panelWidth="" aria-label="Tipo de documento">
-                <mat-select-trigger>{{ profileData.documentType }}</mat-select-trigger>
-                @for (type of documentTypes; track type.value) {
-                  <mat-option [value]="type.value">{{ type.label }}</mat-option>
-                }
-              </mat-select>
-            </mat-form-field>
-            <mat-form-field appearance="outline" class="w-full" color="primary">
-              <mat-icon matPrefix>assignment_ind</mat-icon>
-              <input
-                matInput
-                type="text"
-                inputmode="numeric"
-                maxlength="11"
-                [(ngModel)]="profileData.documentNumber"
-                name="patientDocumentNumber"
-                placeholder="Número"
-                (blur)="validateDocument()"
-              />
-            </mat-form-field>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <mat-label class="mat-subtitle-2 text-[10px] lg:text-xs font-semibold mb-1 block">Fecha de nacimiento</mat-label>
-              <mat-form-field appearance="outline" class="w-full" color="primary">
-                <input
-                  matInput
-                  type="date"
-                  [max]="today"
-                  [(ngModel)]="profileData.dob"
-                  name="patientDob"
-                  (blur)="validateDob()"
-                />
-                @if (errors.dob) {
-                  <mat-error>{{ errors.dob }}</mat-error>
-                }
-              </mat-form-field>
-            </div>
-
-            <div>
-              <mat-label class="mat-subtitle-2 text-[10px] lg:text-xs font-semibold mb-1 block">Sexo</mat-label>
-              <mat-form-field appearance="outline" class="w-full" color="primary">
-                <mat-select
-                  [(ngModel)]="profileData.sex"
-                  name="patientSex"
-                  placeholder="Selecciona"
-                  (selectionChange)="validateSex()">
-                  @for (option of sexOptions; track option.value) {
-                    <mat-option [value]="option.value">{{ option.label }}</mat-option>
-                  }
-                </mat-select>
-                @if (errors.sex) {
-                  <mat-error>{{ errors.sex }}</mat-error>
-                }
-              </mat-form-field>
-            </div>
-          </div>
+          <app-patient-profile-fields [profile]="profileData" [errors]="profileErrors" />
 
           <button
             mat-flat-button

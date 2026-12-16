@@ -7,8 +7,13 @@ import { MaterialModule } from 'src/app/material.module';
 import { SecurityService, PasswordStrength } from '@app/services/ms-security/security';
 import { RegisterRequest } from '@app/models/RegisterRequest';
 import { User } from '@app/models/User';
-import { Sex } from '@app/models/ms-clasificator/Patient/Patient';
-import { DOCUMENT_TYPES, DOCUMENT_NUMBER_PATTERN, DocumentType, joinDocument } from '@app/models/document-id';
+import {
+	emptyPatientProfile,
+	emptyPatientProfileErrors,
+	toPatientProfilePayload,
+	validatePatientProfile,
+} from '@app/models/patient-profile';
+import { PatientProfileFieldsComponent } from 'src/app/components/patient-profile-fields/patient-profile-fields.component';
 import { BRAND_FULL_NAME, brandAsset } from '@app/brand';
 import { CoreService } from '@app/services/core.service';
 
@@ -17,7 +22,7 @@ type FeedbackType = 'info' | 'success' | 'error';
 @Component({
 	selector: 'app-side-register',
 	standalone: true,
-	imports: [CommonModule, FormsModule, RouterModule, MaterialModule],
+	imports: [CommonModule, FormsModule, RouterModule, MaterialModule, PatientProfileFieldsComponent],
 	templateUrl: './side-register.component.html',
 	styleUrl: './side-register.component.scss',
 })
@@ -41,33 +46,15 @@ export class AppSideRegisterComponent {
 		confirmPassword: ''
 	};
 
-	/** Datos del paciente: van en la misma petición de registro (ADR-016). */
-	profileData = {
-		documentType: 'CC' as DocumentType,
-		documentNumber: '',
-		dob: '',          // yyyy-MM-dd, del <input type="date">
-		sex: '' as Sex | '',
-	};
-
-	readonly documentTypes = DOCUMENT_TYPES;
-
-	readonly sexOptions = [
-		{ value: Sex.FEMALE,   label: 'Femenino' },
-		{ value: Sex.MALE,     label: 'Masculino' },
-		{ value: Sex.INTERSEX, label: 'Intersexual' },
-	];
-
-	/** Hoy, para el máximo del selector de fecha. */
-	readonly today = this.toIsoDate(new Date());
+	/** Datos del paciente: van en la misma petición de registro (ADR-016, docs/diseno/DD-010). */
+	profileData = emptyPatientProfile();
+	profileErrors = emptyPatientProfileErrors();
 
 	errors = {
 		email: '',
 		name: '',
 		password: '',
-		confirmPassword: '',
-		document: '',
-		dob: '',
-		sex: ''
+		confirmPassword: ''
 	};
 
 	strength: PasswordStrength = {
@@ -125,55 +112,12 @@ export class AppSideRegisterComponent {
 		);
 	}
 
-	validateDocument(): void {
-		const number = this.profileData.documentNumber.trim();
-		if (!number) {
-			this.errors.document = 'El número de documento es requerido';
-			return;
-		}
-
-		if (!DOCUMENT_NUMBER_PATTERN.test(number)) {
-			this.errors.document = 'El número de documento debe tener solo números, de 6 a 11 dígitos';
-			return;
-		}
-
-		this.errors.document = '';
-	}
-
-	validateDob(): void {
-		const dob = this.profileData.dob;
-		if (!dob) {
-			this.errors.dob = 'La fecha de nacimiento es requerida';
-			return;
-		}
-
-		if (dob > this.today) {
-			this.errors.dob = 'La fecha no puede ser futura';
-			return;
-		}
-
-		const oldest = new Date();
-		oldest.setFullYear(oldest.getFullYear() - 120);
-		if (dob < this.toIsoDate(oldest)) {
-			this.errors.dob = 'La fecha no puede ser de hace más de 120 años';
-			return;
-		}
-
-		this.errors.dob = '';
-	}
-
-	validateSex(): void {
-		this.errors.sex = this.profileData.sex ? '' : 'Selecciona el sexo';
-	}
-
 	private isFormValid(): boolean {
 		this.validateEmail();
 		this.validateName();
 		this.validatePassword();
 		this.validateConfirmPassword();
-		this.validateDocument();
-		this.validateDob();
-		this.validateSex();
+		const profileValid = validatePatientProfile(this.profileData, this.profileErrors);
 
 		return (
 			!this.errors.email &&
@@ -181,9 +125,7 @@ export class AppSideRegisterComponent {
 			!this.errors.password &&
 			!this.errors.confirmPassword &&
 			this.strength.level === 'strong' &&
-			!this.errors.document &&
-			!this.errors.dob &&
-			!this.errors.sex
+			profileValid
 		);
 	}
 
@@ -199,7 +141,7 @@ export class AppSideRegisterComponent {
 		this.feedbackMessage = '';
 		if (!this.isFormValid()) {
 			// Los mat-error de los campos no se ven (ngModel sin validadores): se avisa el primero arriba
-			const firstError = Object.values(this.errors).find((e) => !!e)
+			const firstError = [...Object.values(this.errors), ...Object.values(this.profileErrors)].find((e) => !!e)
 				|| (this.strength.level !== 'strong' ? 'La contraseña no cumple todos los requisitos' : '');
 			this.showFeedback(firstError || 'Revisa los datos del formulario', 'error');
 			return;
@@ -211,11 +153,7 @@ export class AppSideRegisterComponent {
 				email: this.emailInput.trim(),
 				password: this.formData.password
 			} as User,
-			patient: {
-				document: joinDocument(this.profileData.documentType, this.profileData.documentNumber),
-				dob: this.profileData.dob,
-				sex: this.profileData.sex as Sex,
-			}
+			patient: toPatientProfilePayload(this.profileData)
 		};
 
 		this.loading = true;
@@ -237,12 +175,6 @@ export class AppSideRegisterComponent {
 				this.showFeedback(this.extractErrorMessage(error), 'error');
 			}
 		});
-	}
-
-	private toIsoDate(date: Date): string {
-		const m = String(date.getMonth() + 1).padStart(2, '0');
-		const d = String(date.getDate()).padStart(2, '0');
-		return `${date.getFullYear()}-${m}-${d}`;
 	}
 
 	private showFeedback(message: string, type: FeedbackType): void {

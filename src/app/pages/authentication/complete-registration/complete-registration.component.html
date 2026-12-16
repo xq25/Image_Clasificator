@@ -1,0 +1,84 @@
+<div class="flex h-screen w-full overflow-hidden bg-gray-50">
+  <div class="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-blue-50 to-indigo-100 p-12 flex-col items-center justify-center relative overflow-hidden">
+    <div class="absolute top-0 right-0 w-96 h-96 bg-gradient-to-bl from-indigo-200 to-transparent rounded-full -mr-48 -mt-48 opacity-50"></div>
+
+    <div class="max-w-md relative z-10">
+      <!-- Marca (docs/diseno/DD-006) -->
+      <img [src]="brandLogo" [alt]="brandName" class="brand-auth-logo h-20 w-auto mb-8" width="229" height="80" />
+      <div class="mb-8">
+        <h1 class="text-5xl font-bold text-gray-900 mb-4 leading-tight">Completa tu registro</h1>
+        <div class="w-16 h-1 bg-gradient-to-r from-indigo-600 to-blue-600 rounded-full"></div>
+      </div>
+
+      <p class="text-lg text-gray-700 leading-relaxed">
+        Es tu primer ingreso. Con tus datos de paciente creamos tu cuenta y entras al Panel.
+      </p>
+    </div>
+  </div>
+
+  <div class="w-full lg:w-1/2 flex p-1.5 lg:p-2 bg-white overflow-y-auto min-h-0">
+    <div class="w-full max-w-[26rem] m-auto py-2">
+      <!-- Marca en móvil (en escritorio va en el panel izquierdo) -->
+      <img [src]="brandLogo" [alt]="brandName" class="block lg:hidden h-12 w-auto mx-auto mb-3" width="137" height="48" />
+      @if (pending) {
+        <mat-card class="cardWithShadow overflow-hidden auth-card border-0 shadow-lg flex flex-col min-h-0">
+          <div class="h-1 bg-gradient-to-r from-indigo-600 to-blue-600"></div>
+
+          <div class="auth-card-body p-2.5 lg:p-3">
+            <div class="mb-3">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <div class="inline-flex items-center gap-2 rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700">
+                  <mat-icon class="!text-[16px]">person_add</mat-icon>
+                  Registro con {{ providerLabel }}
+                </div>
+              </div>
+
+              <h2 class="text-lg lg:text-xl font-bold text-gray-900 leading-tight">Hola, {{ pending.name || pending.email }}</h2>
+              <p class="mt-1 text-[11px] lg:text-xs text-gray-600 break-words">
+                Vas a crear tu cuenta con <span class="font-semibold">{{ pending.email }}</span>.
+                Completa tus datos de paciente para terminar.
+              </p>
+            </div>
+
+            @if (feedbackMessage) {
+              <div class="mb-2.5 rounded-lg px-3 py-2 text-[11px] lg:text-xs font-medium leading-snug break-words"
+                   [class.bg-blue-50]="feedbackType === 'info'"
+                   [class.text-blue-700]="feedbackType === 'info'"
+                   [class.bg-green-50]="feedbackType === 'success'"
+                   [class.text-green-700]="feedbackType === 'success'"
+                   [class.bg-red-50]="feedbackType === 'error'"
+                   [class.text-red-700]="feedbackType === 'error'">
+                {{ feedbackMessage }}
+              </div>
+            }
+
+            <app-patient-profile-fields [profile]="profileData" [errors]="profileErrors" />
+
+            <button
+              mat-flat-button
+              color="primary"
+              class="w-full mt-2.5"
+              [disabled]="loading"
+              type="button"
+              (click)="register()">
+              @if (loading) {
+                <span>Procesando...</span>
+              } @else {
+                <span>Completar registro</span>
+              }
+            </button>
+
+            <button
+              mat-stroked-button
+              class="w-full mt-2"
+              [disabled]="loading"
+              type="button"
+              (click)="cancel()">
+              Cancelar
+            </button>
+          </div>
+        </mat-card>
+      }
+    </div>
+  </div>
+</div>

@@ -13,6 +13,7 @@ Registro de las decisiones de diseño visual y de interacción del front. Cada d
 | [DD-007](DD-007-sidebar.md) | Menú lateral según permisos reales y datos de clasificación | Aceptada |
 | [DD-008](DD-008-panel.md) | Panel de inicio con datos reales según quién entra | Aceptada |
 | [DD-009](DD-009-imagenes-protegidas.md) | Imágenes médicas protegidas (`appSecureImage`, ADR-014) | Aceptada |
+| [DD-010](DD-010-registro-oauth.md) | Registro de paciente en el primer ingreso con Google, GitHub o Microsoft | Aceptada |
 
 ## Reglas rápidas para quien escribe componentes
 
