@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
-import { Auth, GoogleAuthProvider, GithubAuthProvider, OAuthProvider, signInWithPopup } from '@angular/fire/auth';
+import { Auth, AuthProvider, GoogleAuthProvider, GithubAuthProvider, OAuthProvider, signInWithPopup, signOut } from '@angular/fire/auth';
 import { environment } from '@environments/environment';
 import { AuthResponse } from '@app/services/ms-security/security';
 import { ApiResponse } from '@app/models/ms-clasificator/ApiResponse';
@@ -32,50 +32,31 @@ export class OAuthService {
   private http = inject(HttpClient);
 
   // =========================
-  // FIREBASE — GOOGLE
+  // FIREBASE — GOOGLE, GITHUB O MICROSOFT
   // =========================
-  async loginWithGoogle(): Promise<string | null> {
+  /**
+   * Abre la ventana del proveedor y devuelve el idToken de Firebase, o null si no se pudo.
+   * Luego cierra la sesión de Firebase: la app solo usa la sesión de ms-security, y así el navegador
+   * no conserva la del proveedor (IndexedDB). El idToken ya emitido sigue sirviendo hasta que vence
+   * (docs/diseno/DD-010).
+   */
+  async getIdToken(provider: OAuthProviderId): Promise<string | null> {
     try {
-      const result = await signInWithPopup(this.auth, new GoogleAuthProvider());
+      const result = await signInWithPopup(this.auth, this.firebaseProvider(provider));
       return await result.user.getIdToken();
     } catch (error) {
-      console.error('Error Google OAuth: ', error);
+      console.error(`Error ${provider} OAuth: `, error);
       return null;
+    } finally {
+      await signOut(this.auth).catch((error) => console.error('Error al cerrar la sesión de Firebase: ', error));
     }
   }
 
-  // =========================
-  // FIREBASE — GITHUB
-  // =========================
-  async loginWithGithub(): Promise<string | null> {
-    try {
-      const result = await signInWithPopup(this.auth, new GithubAuthProvider());
-      return await result.user.getIdToken();
-    } catch (error) {
-      console.error('Error GitHub OAuth: ', error);
-      return null;
-    }
-  }
-
-  // =========================
-  // FIREBASE — MICROSOFT
-  // =========================
-  async loginWithMicrosoft(): Promise<string | null> {
-    try {
-      const result = await signInWithPopup(this.auth, new OAuthProvider('microsoft.com'));
-      return await result.user.getIdToken();
-    } catch (error) {
-      console.error('Error Microsoft OAuth: ', error);
-      return null;
-    }
-  }
-
-  /** Abre la ventana del proveedor y devuelve el idToken de Firebase, o null si no se pudo. */
-  getIdToken(provider: OAuthProviderId): Promise<string | null> {
+  private firebaseProvider(provider: OAuthProviderId): AuthProvider {
     switch (provider) {
-      case 'google':    return this.loginWithGoogle();
-      case 'github':    return this.loginWithGithub();
-      case 'microsoft': return this.loginWithMicrosoft();
+      case 'google':    return new GoogleAuthProvider();
+      case 'github':    return new GithubAuthProvider();
+      case 'microsoft': return new OAuthProvider('microsoft.com');
     }
   }
 
