@@ -5,6 +5,7 @@ import { AuthLayoutComponent } from './auth-layout.component';
 import { AppSideLoginComponent } from '../../pages/authentication/side-login/side-login.component';
 import { AppSideRegisterComponent } from '../../pages/authentication/side-register/side-register.component';
 import { Validate2FAComponent } from '../../pages/authentication/validate2-fa/validate2-fa.component';
+import { CompleteRegistrationComponent } from '../../pages/authentication/complete-registration/complete-registration.component';
 
 export const AuthLayoutRoutes: Routes = [
   {
@@ -23,6 +24,11 @@ export const AuthLayoutRoutes: Routes = [
       {
         path: 'validate2fa',
         component: Validate2FAComponent,
+      },
+      {
+        // Primer ingreso con Google, GitHub o Microsoft (docs/diseno/DD-010)
+        path: 'complete-registration',
+        component: CompleteRegistrationComponent,
       },
       {
         path: 'authentication',

@@ -6,7 +6,8 @@ import { MaterialModule } from 'src/app/material.module';
 import { LoginFormComponent, LoginFormData } from 'src/app/components/login-form/login-form.component';
 import { SelectCardComponent, CardItem } from 'src/app/components/select-card/select-card.component';
 import { SecurityService } from '@app/services/ms-security/security';
-import { OAuthService } from '@app/services/ms-security/oauth-service';
+import { OAuthProviderId, OAuthService, isRegistrationRequired } from '@app/services/ms-security/oauth-service';
+import { OAuthRegistrationService } from '@app/services/ms-security/oauth-registration.service';
 import { environment } from '@environments/environment';
 import Swal from 'sweetalert2';
 import { BRAND_FULL_NAME, brandAsset } from '@app/brand';
@@ -48,7 +49,8 @@ export class AppSideLoginComponent implements OnInit {
   constructor(
     private router: Router,
     private securityService: SecurityService,
-    private oAuthService: OAuthService
+    private oAuthService: OAuthService,
+    private oAuthRegistration: OAuthRegistrationService
   ) {}
 
   ngOnInit(): void {
@@ -121,97 +123,58 @@ export class AppSideLoginComponent implements OnInit {
     });
   }
 
-  // ─── LOGIN CON GOOGLE ─────────────────────────────────────
+  // ─── LOGIN CON GOOGLE, GITHUB O MICROSOFT ────────────────
 
   onGoogleLogin(): void {
-    this.isLoading = true;
-
-    this.oAuthService.loginWithGoogle().then((idToken) => {
-      if (!idToken) {
-        Swal.fire('Error', 'No se pudo obtener el token de Google', 'error');
-        this.isLoading = false;
-        return;
-      }
-
-      this.oAuthService.loginOAuthGoogle(idToken).subscribe({
-        next: (response) => {
-          if (response.data) {
-            this.securityService.saveSession(response.data);
-          }
-          this.removeRecaptcha();
-          this.isLoading = false;
-          
-          Swal.fire('Login exitoso', response.message || 'Has iniciado sesión con Google', 'success');
-          this.router.navigate(['/dashboard']);
-        },
-        error: (error) => {
-          this.isLoading = false;
-          console.error('Error OAuth Google:', error);
-          Swal.fire('Error de login', error.error?.message || 'No se pudo autenticar con Google', 'error');
-        }
-      });
-    });
+    this.loginWithProvider('google', 'Google');
   }
-
-  // ─── LOGIN CON GITHUB ─────────────────────────────────────
 
   onGithubLogin(): void {
-    this.isLoading = true;
-
-    this.oAuthService.loginWithGithub().then((idToken) => {
-      if (!idToken) {
-        Swal.fire('Error', 'No se pudo obtener el token de GitHub', 'error');
-        this.isLoading = false;
-        return;
-      }
-
-      this.oAuthService.loginOAuthGithub(idToken).subscribe({
-        next: (response) => {
-          if (response.data) {
-            this.securityService.saveSession(response.data);
-          }
-          this.removeRecaptcha();
-          this.isLoading = false;
-          
-          Swal.fire('Login exitoso', response.message || 'Has iniciado sesión con GitHub', 'success');
-          this.router.navigate(['/dashboard']);
-        },
-        error: (error) => {
-          this.isLoading = false;
-          console.error('Error OAuth GitHub:', error);
-          Swal.fire('Error de login', error.error?.message || 'No se pudo autenticar con GitHub', 'error');
-        }
-      });
-    });
+    this.loginWithProvider('github', 'GitHub');
   }
 
-  // ─── LOGIN CON MICROSOFT ──────────────────────────────────
-
   loginWithMicrosoft(): void {
+    this.loginWithProvider('microsoft', 'Microsoft');
+  }
+
+  /**
+   * 200: sesión y Panel. 202 (`registrationRequired`): primer ingreso; sin sesión, se guarda
+   * el idToken solo en memoria y se piden los datos de paciente (docs/diseno/DD-010).
+   */
+  private loginWithProvider(provider: OAuthProviderId, label: string): void {
     this.isLoading = true;
 
-    this.oAuthService.loginWithMicrosoft().then((idToken) => {
+    this.oAuthService.getIdToken(provider).then((idToken) => {
       if (!idToken) {
-        Swal.fire('Error', 'No se pudo obtener el token de Microsoft', 'error');
+        Swal.fire('Error', `No se pudo obtener el token de ${label}`, 'error');
         this.isLoading = false;
         return;
       }
 
-      this.oAuthService.loginOAuthMicrosoft(idToken).subscribe({
+      this.oAuthService.loginOAuth(provider, idToken).subscribe({
         next: (response) => {
+          this.isLoading = false;
+
+          if (isRegistrationRequired(response.data)) {
+            const { email, name } = response.data;
+            this.oAuthRegistration.set({ provider, idToken, email, name });
+            this.removeRecaptcha();
+            this.router.navigate(['/auth/complete-registration']);
+            return;
+          }
+
           if (response.data) {
             this.securityService.saveSession(response.data);
           }
           this.removeRecaptcha();
-          this.isLoading = false;
-          
-          Swal.fire('Login exitoso', response.message || 'Has iniciado sesión con Microsoft', 'success');
+
+          Swal.fire('Login exitoso', response.message || `Has iniciado sesión con ${label}`, 'success');
           this.router.navigate(['/dashboard']);
         },
         error: (error) => {
           this.isLoading = false;
-          console.error('Error OAuth Microsoft:', error);
-          Swal.fire('Error de login', error.error?.message || 'No se pudo autenticar con Microsoft', 'error');
+          console.error(`Error OAuth ${label}:`, error);
+          Swal.fire('Error de login', error.error?.message || `No se pudo autenticar con ${label}`, 'error');
         }
       });
     });
