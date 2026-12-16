@@ -9,6 +9,9 @@ export interface PageRequest {
 export interface SearchPage<T> {
   items: T[];
   last: boolean;
+  /** Páginas y resultados en total, si el servidor los informa (para un paginador). */
+  totalPages?: number;
+  totalElements?: number;
 }
 
 /** Búsqueda en el servidor por texto y número de página (empieza en 0). */

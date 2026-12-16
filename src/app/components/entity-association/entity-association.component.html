@@ -171,14 +171,48 @@
           </ul>
         }
 
-        @if (searchFn && !loadingAvailable && !remoteLast()) {
-          <button mat-stroked-button type="button" class="load-more" [disabled]="loadingMore()" (click)="loadMore()">
-            @if (loadingMore()) { <mat-spinner diameter="16"></mat-spinner> } @else { <mat-icon>expand_more</mat-icon> }
-            Cargar más
-          </button>
+        <!-- Paginador de la búsqueda en el servidor: cada página reemplaza a la anterior -->
+        @if (searchFn && remoteTotalPages() > 1) {
+          <nav class="paginator" aria-label="Páginas de resultados">
+            <button mat-icon-button type="button" class="page-arrow" title="Página anterior"
+                    [disabled]="remoteLoading() || remotePage() === 0" (click)="goToPage(remotePage())">
+              <mat-icon>chevron_left</mat-icon>
+            </button>
+            @for (p of pageButtons(); track $index) {
+              @if (p === null) {
+                <span class="page-gap" aria-hidden="true">…</span>
+              } @else {
+                <button type="button" class="page-btn" [class.active]="p === remotePage() + 1"
+                        [attr.aria-current]="p === remotePage() + 1 ? 'page' : null"
+                        [disabled]="remoteLoading()" (click)="goToPage(p)">
+                  {{ p }}
+                </button>
+              }
+            }
+            <button mat-icon-button type="button" class="page-arrow" title="Página siguiente"
+                    [disabled]="remoteLoading() || remotePage() + 1 >= remoteTotalPages()" (click)="goToPage(remotePage() + 2)">
+              <mat-icon>chevron_right</mat-icon>
+            </button>
+            <span class="page-info">
+              Página {{ remotePage() + 1 }} de {{ remoteTotalPages() }}
+              @if (remoteTotalElements() !== null) { · {{ remoteTotalElements()!.toLocaleString('es-CO') }} en total }
+            </span>
+          </nav>
         }
       </mat-card-content>
     </mat-card>
 
   </div>
+
+  <!-- Confirmación al desasociar: el diálogo del proyecto, no el confirm() del navegador -->
+  @if (pendingDisassociate(); as item) {
+    <app-confirm-delete
+      [title]="config.disassociateTitle || 'Desasociar'"
+      [message]="disassociateMessage(item)"
+      subMessage="Podrás volver a asociarlo después."
+      confirmLabel="Desasociar"
+      (confirmed)="confirmDisassociate()"
+      (cancelled)="cancelDisassociate()"
+    />
+  }
 </div>

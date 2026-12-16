@@ -4,3 +4,30 @@
 
 html, body { height: 100%; }
 body { margin: 0; font-family: var(--med-font-body); }
+
+// ─── Listas en pantallas pequeñas ────────────────────────────────────────────
+// El encabezado (título + botón "Nuevo …") y la barra de búsqueda de las listas
+// van en una fila; en móvil el botón no cabía y se salía de la tarjeta.
+// !important: los estilos de cada componente (encapsulados) tienen más especificidad.
+@media (max-width: 599.98px) {
+  .list-header {
+    flex-wrap: wrap !important;
+    gap: 0.75rem !important;
+
+    > :first-child { min-width: 0; flex: 1 1 100%; }
+
+    .btn-new {
+      width: 100%;
+      flex-shrink: 1 !important;
+      justify-content: center;
+    }
+  }
+
+  .search-bar-row {
+    flex-wrap: wrap !important;
+    gap: 0.5rem !important;
+
+    .search-input-wrap { flex: 1 1 100% !important; min-width: 0; }
+    .search-results-label { width: 100%; }
+  }
+}
