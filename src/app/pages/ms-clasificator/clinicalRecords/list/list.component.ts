@@ -96,6 +96,14 @@ export class ListComponent implements OnInit {
   );
 
   canCreate = computed(() => this.allowed() === true);
+
+  // Volver a la lista de pacientes solo tiene sentido para quien puede verla (la misma pregunta
+  // que el menú lateral). Para el paciente "Mis visitas médicas" es su página raíz: sin flecha.
+  private static readonly LIST_PATIENTS: PermissionRequirement = { url: '/api/patients', method: 'GET' };
+  canListPatients = toSignal(
+    this.permissions.can(ListComponent.LIST_PATIENTS, this.security.activeToken),
+    { initialValue: false },
+  );
   canEdit   = signal(false);
   canDelete = signal(false);
   private rowPermissionsFor: number | null = null;
@@ -434,7 +442,7 @@ export class ListComponent implements OnInit {
 
   // ── Navegación ───────────────────────────────────────────────
   goBack(): void {
-    this.router.navigate(['/patients/list']);
+    this.router.navigate([this.canListPatients() ? '/patients/list' : '/dashboard']);
   }
 
   goToRecord(): void {

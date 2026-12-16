@@ -18,9 +18,11 @@
           <div class="list-header header-inner">
 
             <div class="header-left">
-              <button mat-icon-button class="back-btn" (click)="goBack()" title="Volver a pacientes">
-                <mat-icon>arrow_back</mat-icon>
-              </button>
+              @if (canListPatients()) {
+                <button mat-icon-button class="back-btn" (click)="goBack()" title="Volver a pacientes">
+                  <mat-icon>arrow_back</mat-icon>
+                </button>
+              }
 
               @if (patient()) {
                 <div class="patient-avatar">{{ patientInitials() }}</div>
