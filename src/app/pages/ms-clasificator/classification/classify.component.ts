@@ -67,6 +67,11 @@ function readRefinePreference(): boolean {
   try { return localStorage.getItem(REFINE_KEY) !== '0'; } catch { return true; }
 }
 
+/** Minúsculas y sin tildes, para buscar "colera" y encontrar "Cólera". */
+function normalizeSearch(text: string | null | undefined): string {
+  return (text ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+}
+
 @Component({
   selector: 'app-classify',
   standalone: true,
@@ -144,6 +149,35 @@ export class ClassifyComponent implements OnInit, OnDestroy {
       num:         i + 1,
     }))
   );
+
+  /** Búsqueda de categorías en el modo de botones (> 4). Solo filtra: nunca clasifica sola. */
+  readonly categorySearch = signal('');
+
+  /** Categorías visibles según la búsqueda; `num` sigue siendo el original (y su índice, num - 1). */
+  readonly filteredButtonSlots = computed(() => {
+    const q = normalizeSearch(this.categorySearch());
+    if (!q) return this.buttonSlots();
+    return this.buttonSlots().filter(slot => normalizeSearch([
+      String(slot.num),
+      slot.displayName,
+      slot.cat.name,
+      ...slot.cat.codes.flatMap(c => [c.diagnosticCode, c.diagnosticName]),
+    ].join(' ')).includes(q));
+  });
+
+  onCategorySearch(value: string): void {
+    this.categorySearch.set(value);
+  }
+
+  clearCategorySearch(): void {
+    this.categorySearch.set('');
+  }
+
+  /** Clasifica desde la lista; la búsqueda se limpia para la siguiente imagen. */
+  classifyFromList(num: number): void {
+    this.classifyBySlot(num - 1);
+    this.clearCategorySearch();
+  }
 
   readonly totalCodes = computed(() =>
     this.categories().reduce((sum, c) => sum + c.codes.length, 0)

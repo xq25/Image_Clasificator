@@ -319,9 +319,32 @@
           <!-- CATEGORÍAS -->
           <div class="bl-categories">
             <p class="btn-hint">Selecciona la categoría que corresponda a la imagen.</p>
+
+            <!-- Buscador: filtra por número, nombre o código CIE-10; la lista se sigue desplazando -->
+            <div class="cat-search">
+              <mat-icon class="cat-search-icon">search</mat-icon>
+              <input
+                type="search"
+                class="cat-search-input"
+                placeholder="Buscar categoría o código…"
+                aria-label="Buscar categoría"
+                autocomplete="off"
+                [value]="categorySearch()"
+                (input)="onCategorySearch($any($event.target).value)"
+                (keydown.escape)="clearCategorySearch(); $event.stopPropagation()"
+                (keydown.enter)="$event.preventDefault()"
+              />
+              @if (categorySearch()) {
+                <button type="button" class="cat-search-clear" title="Limpiar búsqueda" aria-label="Limpiar búsqueda"
+                        (click)="clearCategorySearch()">
+                  <mat-icon>close</mat-icon>
+                </button>
+              }
+            </div>
+
             <div class="cats-chips-col">
-              @for (slot of buttonSlots(); track slot.cat.categoryId) {
-                <button class="cat-chip" [style.--cat-color]="slot.color" [disabled]="classifying() || !currentImage()" (click)="classifyBySlot($index)">
+              @for (slot of filteredButtonSlots(); track slot.cat.categoryId) {
+                <button class="cat-chip" [style.--cat-color]="slot.color" [disabled]="classifying() || !currentImage()" (click)="classifyFromList(slot.num)">
                   <span class="cat-chip-dot" [style.background]="slot.color"></span>
                   <div class="cat-chip-info">
                     <span class="cat-chip-num">{{ slot.num }}.</span>
@@ -329,6 +352,8 @@
                     <span class="cat-chip-codes">{{ slot.codeCount }} código(s)</span>
                   </div>
                 </button>
+              } @empty {
+                <p class="cat-search-empty">Sin categorías para "{{ categorySearch() }}"</p>
               }
             </div>
           </div>

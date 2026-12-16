@@ -626,6 +626,64 @@ kbd {
 .cat-chip-name  { font-size: 13px; font-weight: 700; color: var(--mat-sys-on-background); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
 .cat-chip-codes { font-size: 11px; color: color-mix(in srgb, var(--mat-sys-on-background) 45%, transparent); }
 
+// Buscador de categorías (modo botones): queda arriba mientras la lista se desplaza
+.cat-search {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  padding: 0 6px 0 10px;
+  border: 1.5px solid var(--mat-sys-outline);
+  border-radius: 10px;
+  background: var(--mat-sys-surface);
+
+  &:focus-within { border-color: var(--mat-sys-primary); }
+}
+
+.cat-search-icon {
+  font-size: 18px; width: 18px; height: 18px;
+  color: color-mix(in srgb, var(--mat-sys-on-background) 45%, transparent);
+}
+
+.cat-search-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--mat-sys-on-background);
+  font-size: 13px;
+  padding: 9px 0;
+
+  &::-webkit-search-cancel-button { display: none; }
+}
+
+.cat-search-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: color-mix(in srgb, var(--mat-sys-on-background) 55%, transparent);
+  cursor: pointer;
+
+  &:hover { background: var(--mat-sys-surface-container); }
+  mat-icon { font-size: 18px; width: 18px; height: 18px; }
+}
+
+.cat-search-empty {
+  margin: 8px 0;
+  font-size: 12px;
+  text-align: center;
+  color: color-mix(in srgb, var(--mat-sys-on-background) 50%, transparent);
+}
+
 // ── BOTTOM BAR ────────────────────────────────────────────────────────────────
 .bottom-bar {
   display: flex;
@@ -844,6 +902,85 @@ kbd {
   }
 
   .bottom-btn--kbd { display: none; }
+}
+
+// ─── Móvil: la imagen es lo principal ─────────────────────────────────────────
+@media (max-width: 640px) {
+  // Progreso en una sola línea: interruptor · 0 / 3 · barra
+  .stats-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 10px;
+  }
+
+  .stats-col:first-child {
+    flex-shrink: 0;
+    border-bottom: none;
+    padding: 0;
+    margin: 0;
+
+    > .stats-label, > .stats-value { display: none; }
+    .refine-toggle { margin-top: 0; }
+  }
+
+  .stats-col--center {
+    flex: 1;
+    min-width: 0;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+
+    .stats-label, .stats-pct { display: none; }
+    .stats-bar-track { flex: 1; margin-top: 0; }
+  }
+
+  .stats-count strong { font-size: 15px; }
+
+  // 4 direcciones: las flechas se montan sobre los bordes de la imagen,
+  // que ocupa todo el espacio (antes tenía columnas y filas propias y tope de 44vh)
+  .tinder-layout {
+    grid-template-areas: "stack";
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .image-stage, .tinder-zone { grid-area: stack; }
+  .image-card { max-height: none; }
+
+  .tinder-zone {
+    width: auto;
+    z-index: 2;
+    pointer-events: none;   // el arrastre es sobre la imagen
+    background: none !important;
+  }
+
+  .tinder-top    { align-self: start;  justify-self: center; width: auto; margin-top: 6px; }
+  .tinder-bottom { align-self: end;    justify-self: center; width: auto; margin-bottom: 6px; }
+  .tinder-left   { align-self: center; justify-self: start;  margin-left: 6px; }
+  .tinder-right  { align-self: center; justify-self: end;    margin-right: 6px; }
+
+  // Botones (> 4): imagen arriba (~46vh) y la lista con su buscador ocupa el resto
+  .button-layout {
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .bl-image { height: 46vh; max-height: 46vh; }
+  .bl-categories { max-height: none; gap: 6px; padding-top: 0; }
+  .btn-hint { display: none; }
+
+  // Tarjetas más bajas: número y nombre en una línea, códigos a la derecha
+  .cat-chip { padding: 7px 12px; }
+  .cat-chip-info {
+    flex: 1;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 6px;
+  }
+  .cat-chip-name { max-width: none; flex: 1; }
+  .cat-chip-codes { flex-shrink: 0; }
 }
 
 // ─── Panel de sub-diagnósticos opcionales (tras deslizar) ─────────────────────
