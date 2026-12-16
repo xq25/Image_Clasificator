@@ -20,6 +20,7 @@ import {
   ClassificationOverviewService, DoctorOverview, toArray,
 } from '@app/services/ms-clasificator/classification-overview.service';
 import { CountableResource, StatsService } from '@app/services/ms-clasificator/stats.service';
+import { SecurityStatsService } from '@app/services/ms-security/security-stats.service';
 import { ImageDiagnostic } from '@app/models/ms-clasificator/ImageDiagnostic/ImageDiagnostic';
 import { ClinicalRecord } from '@app/models/ms-clasificator/ClinicalRecord/ClinicalRecord';
 import { EvaluationArea, MedicalImageType } from '@app/models/ms-clasificator';
@@ -29,6 +30,7 @@ interface RecentClassification { id: number; imageId?: number; date: Date | stri
 interface CategoryShare { name: string; count: number; pct: number; }
 interface ConfigAlert { icon: string; text: string; detail: string; route: string; queryParams?: Record<string, string | number>; }
 interface PatientSummary { visits: number; last: ClinicalRecord | null; route: string; }
+interface SecuritySummary { kpis: Kpi[]; usersWithoutRole: number; }
 
 /** Indicadores del sistema: cada uno se muestra solo con permiso sobre su `/count` (DD-008). */
 const KPI_DEFS: { label: string; icon: string; resource: CountableResource; route?: string }[] = [
@@ -65,6 +67,7 @@ export class PanelComponent implements OnInit {
   private areas = inject(EvaluationAreaService);
   private overviewService = inject(ClassificationOverviewService);
   private stats = inject(StatsService);
+  private securityStats = inject(SecurityStatsService);
   readonly queue = inject(ClassificationQueueStore);
 
   readonly name = this.security.getCurrentSession()?.user?.name?.split(' ')[0] ?? '';
@@ -78,6 +81,7 @@ export class PanelComponent implements OnInit {
   readonly kpis = signal<Kpi[] | undefined>(undefined);
   readonly alerts = signal<ConfigAlert[] | null | undefined>(undefined);
   readonly patient = signal<PatientSummary | null | undefined>(undefined);
+  readonly securitySummary = signal<SecuritySummary | null | undefined>(undefined);
 
   readonly roleLine = computed(() => {
     const d = this.doctor();
@@ -105,6 +109,7 @@ export class PanelComponent implements OnInit {
     this.loadPatient(userId);
     this.loadKpis(token);
     this.loadAlerts(token);
+    this.loadSecurity(token);
   }
 
   // ─── Doctor: tipos a clasificar, totales, recientes y reparto por categoría ──
@@ -202,6 +207,24 @@ export class PanelComponent implements OnInit {
       }),
       catchError(() => of([] as Kpi[])),
     ).subscribe((kpis) => this.kpis.set(kpis));
+  }
+
+  // ─── Seguridad (administrador de ms-security, con permiso sobre /api/security-stats) ─
+  private loadSecurity(token: string | null): void {
+    this.permissions.can({ url: '/api/security-stats', method: 'GET' }, token).pipe(
+      switchMap((allowed) => (allowed ? this.securityStats.get() : of(null))),
+      map((s): SecuritySummary | null => s && {
+        kpis: [
+          { label: 'Usuarios', icon: 'group', value: s.users, route: '/users/list' },
+          { label: 'Con sesión abierta', icon: 'login', value: s.activeUsers },
+          { label: 'Sesiones abiertas', icon: 'devices', value: s.openSessions },
+          { label: 'Roles', icon: 'admin_panel_settings', value: s.roles, route: '/roles/list' },
+          { label: 'Permisos', icon: 'key', value: s.permissions, route: '/permissions/list' },
+        ],
+        usersWithoutRole: s.usersWithoutRole,
+      }),
+      catchError(() => of(null)),
+    ).subscribe((summary) => this.securitySummary.set(summary));
   }
 
   // ─── Pendientes de configuración ────────────────────────────────────────────

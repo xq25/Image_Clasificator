@@ -172,6 +172,46 @@
     </section>
   }
 
+  <!-- ══ SEGURIDAD (con permiso sobre /api/security-stats) ═══════════════════ -->
+  @if (securitySummary() === undefined) {
+    <section class="panel-card"><div class="skeleton skeleton--row"></div></section>
+  } @else if (securitySummary(); as sec) {
+    <section class="panel-section" aria-labelledby="security-title">
+      <h2 id="security-title">Seguridad</h2>
+      <div class="kpi-grid">
+        @for (k of sec.kpis; track k.label) {
+          @if (k.route) {
+            <a class="kpi kpi--link" [routerLink]="k.route">
+              <mat-icon aria-hidden="true">{{ k.icon }}</mat-icon>
+              <span class="kpi-label">{{ k.label }}</span>
+              <span class="kpi-value">{{ k.value }}</span>
+            </a>
+          } @else {
+            <div class="kpi">
+              <mat-icon aria-hidden="true">{{ k.icon }}</mat-icon>
+              <span class="kpi-label">{{ k.label }}</span>
+              <span class="kpi-value">{{ k.value }}</span>
+            </div>
+          }
+        }
+      </div>
+      @if (sec.usersWithoutRole) {
+        <article class="panel-card">
+          <ul class="alert-list">
+            <li>
+              <mat-icon aria-hidden="true">person_off</mat-icon>
+              <div>
+                <span class="med-label">{{ sec.usersWithoutRole }} usuario{{ sec.usersWithoutRole === 1 ? '' : 's' }} sin rol</span>
+                <span class="med-caption">No pueden usar ninguna función protegida</span>
+              </div>
+              <a class="link" routerLink="/users/list">Resolver</a>
+            </li>
+          </ul>
+        </article>
+      }
+    </section>
+  }
+
   <!-- ══ PENDIENTES DE CONFIGURACIÓN ═════════════════════════════════════════ -->
   @if (alerts() === undefined) {
     <section class="panel-card"><div class="skeleton skeleton--list"></div></section>
