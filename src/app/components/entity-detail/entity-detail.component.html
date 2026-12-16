@@ -1,4 +1,4 @@
-<div class="detail-root">
+<div class="detail-root" [class.detail-root--sheet]="closable">
 
   <!-- ══════════ HEADER ══════════ -->
   <div class="detail-header">
@@ -15,11 +15,19 @@
         }
       </div>
     </div>
-    @if (config.statusBadge) {
-      <span [class]="'status-badge status-badge-' + (config.statusBadge.color ?? 'neutral')">
-        {{ config.statusBadge.label }}
-      </span>
-    }
+    <div class="detail-header-right">
+      @if (config.statusBadge) {
+        <span [class]="'status-badge status-badge-' + (config.statusBadge.color ?? 'neutral')">
+          {{ config.statusBadge.label }}
+        </span>
+      }
+      @if (closable) {
+        <button mat-icon-button type="button" class="detail-close" title="Cerrar" aria-label="Cerrar"
+                (click)="close.emit()">
+          <mat-icon>close</mat-icon>
+        </button>
+      }
+    </div>
   </div>
 
   <!-- ══════════ CAMPOS PRINCIPALES ══════════ -->

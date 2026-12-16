@@ -73,14 +73,17 @@
     @if (panelOpen()) {
       <app-bottom-sheet ariaLabel="Panel de tipo de imagen" (closed)="closePanel()">
 
-        <div class="panel-header">
-          <h3 class="panel-title">
-            @if (panelMode() === 'create')      { Nuevo tipo de imagen médica }
-            @else if (panelMode() === 'edit')   { Editar tipo de imagen }
-            @else if (panelMode() === 'view')   { Detalle del tipo de imagen }
-            @else                               { Gestionar área de evaluación }
-          </h3>
-          <button mat-icon-button (click)="closePanel()"><mat-icon>close</mat-icon></button>
+        <!-- Encabezado fijo de la hoja -->
+        <div sheetHeader>
+          <div class="panel-header">
+            <h3 class="panel-title">
+              @if (panelMode() === 'create')      { Nuevo tipo de imagen médica }
+              @else if (panelMode() === 'edit')   { Editar tipo de imagen }
+              @else if (panelMode() === 'view')   { Detalle del tipo de imagen }
+              @else                               { Gestionar área de evaluación }
+            </h3>
+            <button mat-icon-button (click)="closePanel()"><mat-icon>close</mat-icon></button>
+          </div>
         </div>
 
         <div class="panel-body">

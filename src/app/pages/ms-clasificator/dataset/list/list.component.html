@@ -53,42 +53,45 @@
   @if (panelOpen()) {
     <app-bottom-sheet ariaLabel="Detalle del dataset" size="xl" (closed)="requestClosePanel()">
 
-      <!-- Encabezado -->
-      <div class="panel-header">
-        <div class="panel-header-left">
-          <mat-icon class="panel-icon">dataset</mat-icon>
-          <h3 class="panel-title">{{ viewDataset()?.name ?? 'Detalle del dataset' }}</h3>
-        </div>
-        <button mat-icon-button (click)="requestClosePanel()" title="Cerrar">
-          <mat-icon>close</mat-icon>
-        </button>
-      </div>
-
-      <!-- Cerrar con categorías vacías: se pregunta dentro de la hoja -->
-      @if (confirmingClose()) {
-        <div class="sheet-alert sheet-alert--warning" role="alertdialog" aria-label="Confirmar cierre">
-          <mat-icon>warning_amber</mat-icon>
-          <span class="sheet-alert__text">
-            Hay categorías sin sub-diagnósticos. ¿Cerrar de todos modos?
-          </span>
-          <div class="sheet-alert__actions">
-            <button mat-stroked-button type="button" (click)="confirmingClose.set(false)">Seguir editando</button>
-            <button mat-flat-button color="warn" type="button" (click)="closePanel()">Cerrar</button>
+      <!-- Encabezado fijo de la hoja -->
+      <div sheetHeader>
+        <!-- Encabezado -->
+        <div class="panel-header">
+          <div class="panel-header-left">
+            <mat-icon class="panel-icon">dataset</mat-icon>
+            <h3 class="panel-title">{{ viewDataset()?.name ?? 'Detalle del dataset' }}</h3>
           </div>
-        </div>
-      }
-
-      <!-- Aviso de lo que se hace en la hoja (el de la página queda tapado por ella) -->
-      @if (sheetAlert(); as alert) {
-        <div class="sheet-alert" [ngClass]="'sheet-alert--' + alert.type"
-             [attr.role]="alert.type === 'error' ? 'alert' : 'status'">
-          <mat-icon>{{ alert.type === 'error' ? 'error_outline' : 'check_circle' }}</mat-icon>
-          <span class="sheet-alert__text">{{ alert.message }}</span>
-          <button mat-icon-button type="button" class="sheet-alert__close" title="Cerrar aviso" (click)="dismissSheetAlert()">
+          <button mat-icon-button (click)="requestClosePanel()" title="Cerrar">
             <mat-icon>close</mat-icon>
           </button>
         </div>
-      }
+
+        <!-- Cerrar con categorías vacías: se pregunta dentro de la hoja -->
+        @if (confirmingClose()) {
+          <div class="sheet-alert sheet-alert--warning" role="alertdialog" aria-label="Confirmar cierre">
+            <mat-icon>warning_amber</mat-icon>
+            <span class="sheet-alert__text">
+              Hay categorías sin sub-diagnósticos. ¿Cerrar de todos modos?
+            </span>
+            <div class="sheet-alert__actions">
+              <button mat-stroked-button type="button" (click)="confirmingClose.set(false)">Seguir editando</button>
+              <button mat-flat-button color="warn" type="button" (click)="closePanel()">Cerrar</button>
+            </div>
+          </div>
+        }
+
+        <!-- Aviso de lo que se hace en la hoja (el de la página queda tapado por ella) -->
+        @if (sheetAlert(); as alert) {
+          <div class="sheet-alert" [ngClass]="'sheet-alert--' + alert.type"
+               [attr.role]="alert.type === 'error' ? 'alert' : 'status'">
+            <mat-icon>{{ alert.type === 'error' ? 'error_outline' : 'check_circle' }}</mat-icon>
+            <span class="sheet-alert__text">{{ alert.message }}</span>
+            <button mat-icon-button type="button" class="sheet-alert__close" title="Cerrar aviso" (click)="dismissSheetAlert()">
+              <mat-icon>close</mat-icon>
+            </button>
+          </div>
+        }
+      </div>
 
       @if (panelLoading()) {
         <div class="panel-loading">

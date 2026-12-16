@@ -41,6 +41,14 @@
   background: var(--med-border-strong);
 }
 
+// Zona fija: lo marcado con el atributo `sheetHeader` no se desplaza con el contenido.
+.sheet-header {
+  flex-shrink: 0;
+
+  // Un contenedor sheetHeader sin contenido (p. ej. en modo ver) no ocupa espacio
+  ::ng-deep > [sheetHeader]:empty { display: none; }
+}
+
 .sheet-content {
   flex: 1;
   min-height: 0;

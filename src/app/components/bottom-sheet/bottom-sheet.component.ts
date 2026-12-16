@@ -6,10 +6,11 @@ import {
  * Hoja inferior única para ver, crear y editar un elemento (docs/diseno/DD-004).
  *
  * Uso: la página decide cuándo mostrarla con @if y proyecta su cabecera y cuerpo.
+ * Lo marcado con `sheetHeader` (título, X, avisos) queda fijo arriba; el resto se desplaza.
  *
  *   @if (panelOpen()) {
  *     <app-bottom-sheet ariaLabel="Detalle del tipo de imagen" (closed)="closePanel()">
- *       <div class="panel-header">…</div>
+ *       <div sheetHeader class="panel-header">…</div>
  *       <div class="panel-body">…</div>
  *     </app-bottom-sheet>
  *   }

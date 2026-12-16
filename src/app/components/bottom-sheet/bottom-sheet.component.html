@@ -9,6 +9,10 @@
   tabindex="-1"
 >
   <div class="sheet-handle" aria-hidden="true"></div>
+  <!-- Encabezado fijo (título, X, avisos): fuera del scroll, siempre a la mano -->
+  <div class="sheet-header">
+    <ng-content select="[sheetHeader]" />
+  </div>
   <div class="sheet-content">
     <ng-content />
   </div>
