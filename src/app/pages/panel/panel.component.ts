@@ -20,7 +20,7 @@ import {
   ClassificationOverviewService, DoctorOverview, toArray,
 } from '@app/services/ms-clasificator/classification-overview.service';
 import { CountableResource, StatsService } from '@app/services/ms-clasificator/stats.service';
-import { SecurityStatsService } from '@app/services/ms-security/security-stats.service';
+import { SecurityStatsService, UserWithoutRole } from '@app/services/ms-security/security-stats.service';
 import { ImageDiagnostic } from '@app/models/ms-clasificator/ImageDiagnostic/ImageDiagnostic';
 import { ClinicalRecord } from '@app/models/ms-clasificator/ClinicalRecord/ClinicalRecord';
 import { EvaluationArea, MedicalImageType } from '@app/models/ms-clasificator';
@@ -30,7 +30,7 @@ interface RecentClassification { id: number; imageId?: number; date: Date | stri
 interface CategoryShare { name: string; count: number; pct: number; }
 interface ConfigAlert { icon: string; text: string; detail: string; route: string; queryParams?: Record<string, string | number>; }
 interface PatientSummary { visits: number; last: ClinicalRecord | null; route: string; }
-interface SecuritySummary { kpis: Kpi[]; usersWithoutRole: number; }
+interface SecuritySummary { kpis: Kpi[]; usersWithoutRole: number; withoutRole: UserWithoutRole[]; }
 
 /** Indicadores del sistema: cada uno se muestra solo con permiso sobre su `/count` (DD-008). */
 const KPI_DEFS: { label: string; icon: string; resource: CountableResource; route?: string }[] = [
@@ -222,6 +222,7 @@ export class PanelComponent implements OnInit {
           { label: 'Permisos', icon: 'key', value: s.permissions, route: '/permissions/list' },
         ],
         usersWithoutRole: s.usersWithoutRole,
+        withoutRole: s.usersWithoutRoleSample ?? [],
       }),
       catchError(() => of(null)),
     ).subscribe((summary) => this.securitySummary.set(summary));

@@ -15,6 +15,14 @@ export interface SecurityStats {
   roles: number;
   permissions: number;
   usersWithoutRole: number;
+  /** Los primeros usuarios sin rol, por nombre (hasta 6). */
+  usersWithoutRoleSample: UserWithoutRole[];
+}
+
+export interface UserWithoutRole {
+  id: string;
+  name: string;
+  email: string;
 }
 
 /** Conteos de ms-security para el Panel (docs/diseno/DD-008). Ante cualquier error devuelve null. */
