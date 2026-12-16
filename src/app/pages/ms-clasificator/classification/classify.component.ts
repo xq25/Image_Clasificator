@@ -496,12 +496,16 @@ export class ClassifyComponent implements OnInit, OnDestroy {
           cats.map(c => this.diagnosticCategoryDatasetService.findByDatasetCategoryId(c.id!))
         ).subscribe({
           next: (assocResults) => {
-            const built: ClassifyCategory[] = cats.map((c, i) => ({
-              categoryId: c.id!,
-              numValue:   c.numValue,
-              name:       c.name ?? '',
-              codes:      (assocResults[i].data ?? []).map(a => a.medicalDiagnostic),
-            }));
+            // Solo las categorías con sub-diagnósticos: clasificar en una vacía deja la imagen
+            // sin diagnósticos (el backend también lo rechaza).
+            const built: ClassifyCategory[] = cats
+              .map((c, i) => ({
+                categoryId: c.id!,
+                numValue:   c.numValue,
+                name:       c.name ?? '',
+                codes:      (assocResults[i].data ?? []).map(a => a.medicalDiagnostic),
+              }))
+              .filter(c => c.codes.length > 0);
             this.categories.set(built);
             this.loading.set(false);
           },

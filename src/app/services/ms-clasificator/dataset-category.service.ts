@@ -7,6 +7,13 @@ import { DatasetCategory, DatasetCategoryExtended } from '@models/ms-clasificato
 
 const apiUrl = `${environment.url_backend_clasificator}/api/dataset-categories`;
 
+/** Cuerpo de POST /api/dataset-categories */
+export interface DatasetCategoryCreate {
+  name: string;
+  numValue: number;
+  datasetId: number;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -29,8 +36,11 @@ export class DatasetCategoryService {
     return this.http.get<ApiResponse<DatasetCategory[]>>(`${apiUrl}/dataset/${datasetId}`);
   }
 
-  /** Crear una nueva categoría de dataset → DatasetCategoryResponseDTO */
-  create(datasetCategory: Partial<DatasetCategory>): Observable<ApiResponse<DatasetCategoryExtended>> {
+  /**
+   * Crear una nueva categoría de dataset → DatasetCategoryResponseDTO.
+   * Los tres campos son obligatorios en el backend (DatasetCategoryCreateDTO).
+   */
+  create(datasetCategory: DatasetCategoryCreate): Observable<ApiResponse<DatasetCategoryExtended>> {
     return this.http.post<ApiResponse<DatasetCategoryExtended>>(`${apiUrl}`, datasetCategory);
   }
 

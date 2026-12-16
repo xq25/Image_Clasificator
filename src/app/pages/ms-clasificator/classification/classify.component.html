@@ -137,6 +137,14 @@
       </div>
     }
 
+    @if (categories().length === 0) {
+      <!-- Sin categorías con sub-diagnósticos: no hay a dónde clasificar -->
+      <div class="loading-state no-categories">
+        <mat-icon>category</mat-icon>
+        <p>Este dataset no tiene categorías con sub-diagnósticos; pide a un administrador que las complete.</p>
+      </div>
+    } @else {
+
     <!-- ── INSTRUCCIÓN ──────────────────────────────────────────────────────── -->
     <div class="instruction-block">
       <span class="instruction-title">Arrastra la imagen hacia la categoría que corresponda</span>
@@ -348,6 +356,7 @@
       </button>
     </div>
 
+    }
   }
 
 </div>
