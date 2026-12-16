@@ -1,5 +1,5 @@
 import {
-  Component, OnInit, signal, inject, ChangeDetectorRef,
+  Component, OnInit, signal, inject, ChangeDetectorRef, computed,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -93,6 +93,10 @@ export class DatasetListComponent implements OnInit {
   /** Nombre de la categoría que se está creando; null = tarjeta cerrada. */
   newCategoryName = signal<string | null>(null);
   savingCategory  = signal(false);
+  /** Categorías sin sub-diagnósticos: como en el paso 2 de crear, cada una necesita al menos uno. */
+  emptyCategories = computed(() => this.viewCategories().filter(cv => cv.diagnostics.length === 0));
+  /** Se pidió cerrar la hoja editando con categorías vacías: se pregunta antes. */
+  confirmingClose = signal(false);
 
   // ─── CONFIRM DELETE ───────────────────────────────────────────────────────────
   showDeleteConfirm    = signal(false);
@@ -237,6 +241,7 @@ export class DatasetListComponent implements OnInit {
     this.editingGeneral.set(false);
     this.editingCategories.set(false);
     this.newCategoryName.set(null);
+    this.confirmingClose.set(false);
     this.dismissSheetAlert();
   }
 
@@ -364,7 +369,28 @@ export class DatasetListComponent implements OnInit {
     })));
   }
 
+  /** Cierra la hoja; editando categorías con alguna vacía, primero pregunta. */
+  requestClosePanel(): void {
+    if (this.editingCategories() && this.emptyCategories().length > 0 && !this.confirmingClose()) {
+      this.confirmingClose.set(true);
+      return;
+    }
+    this.closePanel();
+  }
+
   cancelEditCategories(): void {
+    const empty = this.emptyCategories();
+    if (empty.length > 0) {
+      const names = empty.map(cv => `"${cv.category.name || 'Categoría ' + cv.category.numValue}"`).join(', ');
+      this.showSheetAlert(
+        empty.length === 1
+          ? `La categoría ${names} no tiene sub-diagnósticos: agrégale al menos uno o retírala.`
+          : `Las categorías ${names} no tienen sub-diagnósticos: agrégales al menos uno o retíralas.`,
+        'error');
+      document.getElementById(`cat-card-${empty[0].category.id}`)
+        ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
     this.editingCategories.set(false);
     this.newCategoryName.set(null);
     this.viewCategories.update(cats => cats.map(cv => ({

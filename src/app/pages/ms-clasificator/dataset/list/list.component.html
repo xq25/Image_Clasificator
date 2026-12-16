@@ -51,7 +51,7 @@
 
   <!-- ══ PANEL INFERIOR ══════════════════════════════════════════════════════ -->
   @if (panelOpen()) {
-    <app-bottom-sheet ariaLabel="Detalle del dataset" size="xl" (closed)="closePanel()">
+    <app-bottom-sheet ariaLabel="Detalle del dataset" size="xl" (closed)="requestClosePanel()">
 
       <!-- Encabezado -->
       <div class="panel-header">
@@ -59,10 +59,24 @@
           <mat-icon class="panel-icon">dataset</mat-icon>
           <h3 class="panel-title">{{ viewDataset()?.name ?? 'Detalle del dataset' }}</h3>
         </div>
-        <button mat-icon-button (click)="closePanel()" title="Cerrar">
+        <button mat-icon-button (click)="requestClosePanel()" title="Cerrar">
           <mat-icon>close</mat-icon>
         </button>
       </div>
+
+      <!-- Cerrar con categorías vacías: se pregunta dentro de la hoja -->
+      @if (confirmingClose()) {
+        <div class="sheet-alert sheet-alert--warning" role="alertdialog" aria-label="Confirmar cierre">
+          <mat-icon>warning_amber</mat-icon>
+          <span class="sheet-alert__text">
+            Hay categorías sin sub-diagnósticos. ¿Cerrar de todos modos?
+          </span>
+          <div class="sheet-alert__actions">
+            <button mat-stroked-button type="button" (click)="confirmingClose.set(false)">Seguir editando</button>
+            <button mat-flat-button color="warn" type="button" (click)="closePanel()">Cerrar</button>
+          </div>
+        </div>
+      }
 
       <!-- Aviso de lo que se hace en la hoja (el de la página queda tapado por ella) -->
       @if (sheetAlert(); as alert) {
@@ -232,7 +246,8 @@
               } @else {
                 <div class="cat-edit-actions">
                   <button mat-flat-button color="primary" type="button" (click)="addCategory()"
-                          [disabled]="newCategoryName() !== null">
+                          [disabled]="newCategoryName() !== null || emptyCategories().length > 0"
+                          [title]="emptyCategories().length > 0 ? 'Primero agrega sub-diagnósticos a las categorías vacías' : ''">
                     <mat-icon>add</mat-icon> Agregar categoría
                   </button>
                   <button mat-stroked-button type="button" (click)="cancelEditCategories()" class="btn-cancel-cats">
@@ -258,7 +273,9 @@
             } @else {
               <div class="categories-grid">
                 @for (cv of viewCategories(); track cv.category.id; let i = $index) {
-                  <div class="cat-card" [style.border-left-color]="getCategoryColor(i)">
+                  <div class="cat-card" [id]="'cat-card-' + cv.category.id"
+                       [class.cat-card--empty]="editingCategories() && cv.diagnostics.length === 0"
+                       [style.border-left-color]="getCategoryColor(i)">
 
                     <!-- Cabecera de categoría -->
                     <div class="cat-card-header" [style.background]="getCategoryColor(i) + '18'">
@@ -283,7 +300,13 @@
                     <!-- Chips de diagnósticos -->
                     <div class="cat-chips-wrap">
                       @if (cv.diagnostics.length === 0) {
-                        <span class="no-diag">Sin diagnósticos asociados</span>
+                        @if (editingCategories()) {
+                          <span class="no-diag no-diag--required">
+                            <mat-icon>error_outline</mat-icon> Añade al menos un sub-diagnóstico
+                          </span>
+                        } @else {
+                          <span class="no-diag">Sin diagnósticos asociados</span>
+                        }
                       }
                       @for (d of cv.diagnostics; track d.id) {
                         <span class="diag-chip"
