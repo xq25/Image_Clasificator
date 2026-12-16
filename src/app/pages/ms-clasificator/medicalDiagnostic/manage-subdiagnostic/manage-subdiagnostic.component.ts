@@ -40,6 +40,8 @@ export class ManageSubDiagnosticComponent implements OnInit {
     associatedPanelTitle:  'Sub-diagnósticos asignados',
     availablePanelTitle:   'Sub-diagnósticos disponibles',
     searchPlaceholder:     'Buscar por código (J70) o nombre...',
+    disassociateTitle:     'Desasociar sub-diagnóstico',
+    disassociateFrom:      'de este diagnóstico',
   };
 
   constructor(

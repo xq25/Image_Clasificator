@@ -203,4 +203,16 @@
     </mat-card>
 
   </div>
+
+  <!-- Confirmación al desasociar: el diálogo del proyecto, no el confirm() del navegador -->
+  @if (pendingDisassociate(); as item) {
+    <app-confirm-delete
+      [title]="config.disassociateTitle || 'Desasociar'"
+      [message]="disassociateMessage(item)"
+      subMessage="Podrás volver a asociarlo después."
+      confirmLabel="Desasociar"
+      (confirmed)="confirmDisassociate()"
+      (cancelled)="cancelDisassociate()"
+    />
+  }
 </div>

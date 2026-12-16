@@ -54,6 +54,8 @@ export class ManageAreasComponent implements OnInit {
     associatedPanelTitle: 'Áreas asignadas',
     availablePanelTitle: 'Áreas disponibles',
     searchPlaceholder: 'Buscar área...',
+    disassociateTitle: 'Desasociar área',
+    disassociateFrom: 'de este doctor',
   };
 
   constructor(

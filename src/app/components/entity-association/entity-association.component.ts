@@ -21,6 +21,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { Observable, Subject, merge, of } from 'rxjs';
 import { catchError, debounceTime, distinctUntilChanged, map, switchMap, tap } from 'rxjs/operators';
 import { SearchFn, SearchPage } from '@app/models/ms-clasificator';
+import { ConfirmDeleteComponent } from '@app/components/confirm-delete/confirm-delete.component';
 
 export interface AssociationConfig<T> {
   /** Clave del objeto que actúa como identificador único */
@@ -39,6 +40,10 @@ export interface AssociationConfig<T> {
   availablePanelTitle?: string;
   /** Placeholder del buscador */
   searchPlaceholder?: string;
+  /** Título del diálogo al desasociar, p. ej. "Desasociar sub-diagnóstico" */
+  disassociateTitle?: string;
+  /** De qué se quita el ítem, para el mensaje: p. ej. "de este diagnóstico" */
+  disassociateFrom?: string;
 }
 
 interface Toast {
@@ -59,6 +64,7 @@ interface Toast {
     MatInputModule,
     MatFormFieldModule,
     MatTooltipModule,
+    ConfirmDeleteComponent,
   ],
   templateUrl: './entity-association.component.html',
   styleUrl: './entity-association.component.scss',
@@ -237,13 +243,31 @@ export class EntityAssociationComponent<T extends Record<string, any>>
     });
   }
 
+  /** Ítem que espera confirmación para desasociarse (diálogo app-confirm-delete); null = cerrado. */
+  pendingDisassociate = signal<T | null>(null);
+
   disassociate(item: T): void {
+    if (this.processingId() === item[this.config.idKey]) return;
+    this.pendingDisassociate.set(item);
+  }
+
+  disassociateMessage(item: T): string {
+    const desc = this.getDescription(item);
+    const from = this.config.disassociateFrom ? ` ${this.config.disassociateFrom}` : '';
+    return `¿Quitar «${this.getLabel(item)}»${desc ? ` (${desc})` : ''}${from}?`;
+  }
+
+  cancelDisassociate(): void {
+    this.pendingDisassociate.set(null);
+  }
+
+  confirmDisassociate(): void {
+    const item = this.pendingDisassociate();
+    this.pendingDisassociate.set(null);
+    if (!item) return;
+
     const id = item[this.config.idKey];
-    if (this.processingId() === id) return;
-
     const label = item[this.config.labelKey];
-    if (!confirm(`¿Desasociar "${label}"?`)) return;
-
     this.processingId.set(id);
 
     this.onDisassociate(item).subscribe({
